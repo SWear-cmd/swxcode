@@ -2254,7 +2254,7 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
   const ALL_POS = POSISI['6 RODA'];
   const CABANG = ['DAF','ABP','KSI','TFDAF'];
   const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-  let D = { today: '', mobil: [], ban: [], aki: [], service: [], sparepart_master: [] };
+  let D = { today: '', mobil: [], ban: [], ban_aju: [], aki: [], service: [], sparepart_master: [] };
   let sub = 'mobil';
   let modal = null;   // {kind, data}
 
@@ -2286,6 +2286,10 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
   }
   const lastBan = (mid, pos) => D.ban.find(b => b.mobil_id === mid && b.posisi === pos);   // data urut terbaru dulu
   const lastAki = mid => D.aki.find(a => a.mobil_id === mid);
+  const banAju = (mid, pos) => D.ban_aju.find(a => a.mobil_id === mid && a.posisi === pos && a.status === 'MENUNGGU');
+  // hanya ban hasil request yang di-approve wajib kode & foto (data lama tanpa foto tidak ditandai)
+  const banBelumIsi = l => !!l && !!l.dari_aju && (!l.kode || !l.has_foto);
+  const akiBelumIsi = a => !!a && !!a.dari_aju && (!a.merk || !a.has_foto);
   const mobilById = id => D.mobil.find(m => m.id === id);
   const posOf = m => POSISI[m.tipe] || POSISI['4 RODA'];
   const brPill = c => c ? '<span class="ia-br ' + esc(c) + '">' + esc(c) + '</span>' : '';
@@ -2300,7 +2304,7 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
     $('am_info').textContent = 'Memuat...';
     try{
       const r = await rpc('armada_get', {});
-      D = { today: r.today || todayWIT(), mobil: r.mobil||[], ban: r.ban||[], aki: r.aki||[], service: r.service||[], sparepart_master: r.sparepart_master||[] };
+      D = { today: r.today || todayWIT(), mobil: r.mobil||[], ban: r.ban||[], ban_aju: r.ban_aju||[], aki: r.aki||[], service: r.service||[], sparepart_master: r.sparepart_master||[] };
       window._amLoaded = true;
       $('am_info').textContent = D.mobil.length + ' mobil';
     }catch(e){
@@ -2366,9 +2370,12 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
         const mp = posOf(m);
         return '<tr><td><b>' + esc(m.plat) + '</b><br>' + brPill(m.cabang) + '</td><td>' + esc(m.tipe) + '</td>' + cols.map(p => {
           if (!mp.includes(p)) return '<td class="muted">—</td>';
-          const l = lastBan(m.id, p), c = cek(l);
+          const l = lastBan(m.id, p), c = cek(l), aj = banAju(m.id, p), isi = banBelumIsi(l);
           return '<td><div class="am-tire">' + (l ? '<b>' + esc(l.kode || '-') + '</b><br>Pasang ' + dmy(l.tgl_pasang) + ' · ' + umur(l.tgl_pasang) + '' : c.html) +
-            '<br><button class="sm" style="margin-top:4px" onclick="amBan(' + m.id + ',\'' + p + '\')">Ganti / Riwayat</button></div></td>';
+            (aj ? '<br><span class="pill" style="background:#fff3cd;color:#8a6d00">⏳ Menunggu approve</span>' : '') +
+            (isi ? '<br><span class="pill absent">⚠ Kode / foto ban belum diisi</span>' : '') +
+            '<br><button class="sm" style="margin-top:4px" onclick="amBan(' + m.id + ',\'' + p + '\')">' +
+            (isi ? 'Isi kode & foto' : aj ? 'Lihat request' : 'Request / Riwayat') + '</button></div></td>';
         }).join('') + '</tr>';
       }).join('') || '<tr><td colspan="10" class="muted">Belum ada mobil aktif.</td></tr>';
       return;
@@ -2377,13 +2384,16 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
     if (sub === 'aki'){
       const list = rows.filter(m => m.aktif);
       N.textContent = 'Patokan ganti aki ± ' + MIN_BULAN + ' bulan (lebih lama tidak apa-apa).';
-      H.innerHTML = '<tr><th>Plat</th><th>Tipe</th><th>Cabang</th><th>Merk Aki</th><th>Tgl Pasang</th><th>Umur</th><th>Status</th><th>Patokan Ganti</th><th></th></tr>';
+      H.innerHTML = '<tr><th>Plat</th><th>Tipe</th><th>Cabang</th><th>Merk Aki</th><th>Tgl Pasang</th><th>Umur</th><th></th></tr>';
       B.innerHTML = list.map(m => {
-        const a = lastAki(m.id), c = cek(a);
+        const a = lastAki(m.id), c = cek(a), aj = banAju(m.id, 'Aki'), isi = akiBelumIsi(a);
         return '<tr><td><b>' + esc(m.plat) + '</b></td><td>' + esc(m.tipe) + '</td><td>' + brPill(m.cabang) + '</td><td>' + esc(a ? a.merk : '') +
-          '</td><td>' + (a ? dmy(a.tgl_pasang) : '') + '</td><td>' + (a ? umur(a.tgl_pasang) : '') + '</td><td>' + c.html + '</td><td>' + (c.boleh ? dmy(c.boleh) : '') +
-          '</td><td><button class="' + (c.ok ? '' : 'secondary ') + 'sm" onclick="amAki(' + m.id + ')">Ganti / Riwayat</button></td></tr>';
-      }).join('') || '<tr><td colspan="9" class="muted">Belum ada mobil aktif.</td></tr>';
+          '</td><td>' + (a ? dmy(a.tgl_pasang) : '') + '</td><td>' + (a ? umur(a.tgl_pasang) : '') + '</td><td>' +
+          (aj ? '<span class="pill" style="background:#fff3cd;color:#8a6d00">⏳ Menunggu approve</span> ' : '') +
+          (isi ? '<span class="pill absent">⚠ Merk / foto aki belum diisi</span> ' : '') +
+          '<button class="' + (c.ok || isi ? '' : 'secondary ') + 'sm" onclick="amAki(' + m.id + ')">' +
+          (isi ? 'Isi merk & foto' : aj ? 'Lihat request' : 'Request / Riwayat') + '</button></td></tr>';
+      }).join('') || '<tr><td colspan="7" class="muted">Belum ada mobil aktif.</td></tr>';
       return;
     }
 
@@ -2519,21 +2529,30 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
   function histTable(list, kind){
     if (!list.length) return '<p class="muted">Belum ada riwayat.</p>';
     const ban = kind === 'ban';
-    return '<table class="am-hist"><thead><tr><th>Tgl Pasang</th><th>' + (ban ? 'Kode Ban</th><th>Foto Kode' : 'Merk Aki') + '</th><th></th></tr></thead><tbody>' +
+    const J = ban ? 'BAN' : 'AKI';
+    return '<table class="am-hist"><thead><tr><th>Tgl Pasang</th><th>' + (ban ? 'Kode Ban</th><th>Foto Kode' : 'Merk Aki</th><th>Foto Aki') + '</th><th></th></tr></thead><tbody>' +
       list.map((x,i) => '<tr><td>' + dmy(x.tgl_pasang) + (i === 0 ? ' <span class="pill ok">terpasang</span>' : '') + '</td><td>' + esc(ban ? x.kode : x.merk) + '</td>' +
-        (ban ? '<td>' + (x.has_foto ? '<button class="secondary sm" onclick="amFotoView(\'BAN\',' + x.id + ',\'' + esc(x.kode) + '\')">Lihat</button>' : '<span class="muted">-</span>') + '</td>' : '') +
+        '<td>' + (x.has_foto ? '<button class="secondary sm" onclick="amFotoView(\'' + J + '\',' + x.id + ',\'' + esc(ban ? x.kode : x.merk) + '\')">Lihat</button>' : '<span class="muted">-</span>') + '</td>' +
         '<td><button class="secondary sm" title="Hapus (salah input)" onclick="amDelHist(\'' + kind + '\',' + x.id + ')">✕</button></td></tr>').join('') + '</tbody></table>';
   }
+  // request dulu (ban/aki belum dibeli) — tanpa kode/merk, foto, tanggal. Tgl pasang = tanggal approve.
   function gantiForm(c, kind){
-    const t = D.today || todayWIT();
-    const tgl = inp('amf_tgl', 'Tanggal pasang *', t, 'type="date" max="' + t + '"');
-    if (kind === 'ban') return inp('amf_kode', 'Kode ban *', '', 'style="text-transform:uppercase"') + tgl +
-      '<label class="full">Foto kode ban (opsional)<input type="file" id="amf_foto" accept="image/*" capture="environment"></label>';
-    return inp('amf_merk', 'Merk aki *', '') + tgl;
+    return inp('amf_catatan', 'Catatan (opsional)', '', 'placeholder="' + (kind === 'ban' ? 'mis. ban gundul / bocor' : 'mis. aki soak / tidak bisa start') + '"', true);
+  }
+  // riwayat request (menunggu / ditolak / batal) untuk posisi ini
+  function ajuTable(list, judul){
+    if (!list.length) return '';
+    const ST = { MENUNGGU: '<span class="pill" style="background:#fff3cd;color:#8a6d00">Menunggu approve</span>',
+      DISETUJUI: '<span class="pill ok">Disetujui</span>', DITOLAK: '<span class="pill absent">Ditolak</span>', BATAL: '<span class="muted">Dibatalkan</span>' };
+    return '<h3 style="font-size:13px;margin:8px 0 4px">Request ganti ' + (judul || 'ban') + '</h3><table class="am-hist"><thead><tr><th>Diajukan</th><th>Catatan</th><th>Status</th><th></th></tr></thead><tbody>' +
+      list.map(a => '<tr><td>' + dmy(String(a.diajukan_at).slice(0,10)) + '<br><span class="muted">' + esc(a.diajukan_oleh || '') + '</span></td><td>' + esc(a.catatan || '') + '</td>' +
+        '<td>' + (ST[a.status] || esc(a.status)) + (a.putus_alasan ? '<br><span class="muted">' + esc(a.putus_alasan) + '</span>' : '') +
+        (a.putus_oleh && a.status !== 'MENUNGGU' ? '<br><span class="muted">' + esc(a.putus_oleh) + ' · ' + dmy(String(a.putus_at).slice(0,10)) + '</span>' : '') + '</td>' +
+        '<td>' + (a.status === 'MENUNGGU' ? '<button class="secondary sm" onclick="amAjuBatal(' + a.id + ')">Batalkan</button>' : '') + '</td></tr>').join('') + '</tbody></table>';
   }
 
   // ---------- foto ----------
-  const FOTO_LBL = { PAJAK: 'Foto Pajak', STNK: 'Foto STNK', BAN: 'Foto Kode Ban' };
+  const FOTO_LBL = { PAJAK: 'Foto Pajak', STNK: 'Foto STNK', BAN: 'Foto Kode Ban', AKI: 'Foto Aki' };
   window.amFotoPick = function(jenis, refId){
     const f = document.createElement('input');
     f.type = 'file'; f.accept = 'image/*';
@@ -2557,7 +2576,7 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
       $('ami_sub').textContent = 'Diupload ' + dmy(String(r.uploaded_at).slice(0,10));
       $('ami_img').src = r.image;
       const g = $('ami_ganti');
-      g.style.display = jenis === 'BAN' ? 'none' : '';
+      g.style.display = (jenis === 'BAN' || jenis === 'AKI') ? 'none' : '';
       g.onclick = () => amFotoPick(jenis, refId);
       $('amImgModal').style.display = 'flex';
     }catch(e){ toast('Gagal: ' + e.message); }
@@ -2565,15 +2584,55 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
 
   window.amBan = function(mid, pos){
     const m = mobilById(mid), list = D.ban.filter(b => b.mobil_id === mid && b.posisi === pos), c = cek(list[0]);
-    openModal('ban', pos + ' — ' + m.plat, m.tipe + (m.merk ? ' · ' + esc(m.merk) : ''),
-      gantiForm(c, 'ban') + '<div class="full"><h3 style="font-size:13px;margin:8px 0 4px">Riwayat ' + esc(pos) + '</h3>' + histTable(list, 'ban') + '</div>',
-      'Simpan Ganti Ban', { mid, pos });
+    // ganti ban = request → approve Full Access di Pusat Issue; tgl pasang = tanggal approve
+    const aj = banAju(mid, pos), ajList = D.ban_aju.filter(a => a.mobil_id === mid && a.posisi === pos && a.status !== 'DISETUJUI');
+    const l = list[0], isi = banBelumIsi(l);
+    let head, kind = 'ban', label = 'Kirim Request Ganti Ban';
+    if (isi){
+      // sudah di-approve, ban sudah dibeli → kode & foto wajib diisi, tanggal tetap (tanggal approve)
+      kind = 'banisi'; label = 'Simpan Kode & Foto';
+      head = inp('amf_kode', 'Kode ban *', l.kode || '', 'style="text-transform:uppercase"') +
+        '<label>Tanggal pasang<input value="' + dmy(l.tgl_pasang) + ' (tanggal approve)" disabled></label>' +
+        '<label class="full">Foto kode ban *' + (l.has_foto ? ' <span class="muted">(sudah ada, pilih lagi kalau mau ganti)</span>' : '') +
+        '<input type="file" id="amf_foto" accept="image/*" capture="environment"></label>';
+    } else if (aj){
+      label = '';
+      head = '<div class="full muted">Request ganti ban masih menunggu approve Full Access (Pusat Issue). Setelah di-approve, isi kode & foto ban di sini.</div>';
+    } else {
+      head = gantiForm(c, 'ban') + '<div class="full muted">Request dikirim ke Full Access (Pusat Issue › Approval). Setelah di-approve, ban tercatat dengan tanggal approve, lalu kode & foto ban wajib diisi.</div>';
+    }
+    openModal(kind, pos + ' — ' + m.plat, m.tipe + (m.merk ? ' · ' + esc(m.merk) : ''),
+      head + '<div class="full">' + ajuTable(ajList) + '<h3 style="font-size:13px;margin:8px 0 4px">Riwayat ' + esc(pos) + '</h3>' + histTable(list, 'ban') + '</div>',
+      label, { mid, pos, banId: l && l.id, hasFoto: l && l.has_foto });
   };
+  window.amAjuBatal = async function(id){
+    if (!confirm('Batalkan request ganti ban ini?')) return;
+    try{
+      await rpc('armada_ban_aju_batal', { p_id: id });
+      const d = modal.data; await amLoad(); d.pos === 'Aki' ? amAki(d.mid) : amBan(d.mid, d.pos); toast('Request dibatalkan');
+    }catch(e){ $('amm_err').textContent = e.message; }
+  };
+  // ganti aki = request → approve Full Access di Pusat Issue; tgl pasang = tanggal approve → merk & foto wajib diisi
   window.amAki = function(mid){
     const m = mobilById(mid), list = D.aki.filter(a => a.mobil_id === mid), c = cek(list[0]);
-    openModal('aki', 'Aki — ' + m.plat, m.tipe + (m.merk ? ' · ' + esc(m.merk) : ''),
-      gantiForm(c, 'aki') + '<div class="full"><h3 style="font-size:13px;margin:8px 0 4px">Riwayat aki</h3>' + histTable(list, 'aki') + '</div>',
-      'Simpan Ganti Aki', { mid });
+    const aj = banAju(mid, 'Aki'), ajList = D.ban_aju.filter(a => a.mobil_id === mid && a.posisi === 'Aki' && a.status !== 'DISETUJUI');
+    const l = list[0], isi = akiBelumIsi(l);
+    let head, kind = 'aki', label = 'Kirim Request Ganti Aki';
+    if (isi){
+      kind = 'akiisi'; label = 'Simpan Merk & Foto';
+      head = inp('amf_merk', 'Merk aki *', l.merk || '') +
+        '<label>Tanggal pasang<input value="' + dmy(l.tgl_pasang) + ' (tanggal approve)" disabled></label>' +
+        '<label class="full">Foto aki *' + (l.has_foto ? ' <span class="muted">(sudah ada, pilih lagi kalau mau ganti)</span>' : '') +
+        '<input type="file" id="amf_foto" accept="image/*" capture="environment"></label>';
+    } else if (aj){
+      label = '';
+      head = '<div class="full muted">Request ganti aki masih menunggu approve Full Access (Pusat Issue). Setelah di-approve, isi merk & foto aki di sini.</div>';
+    } else {
+      head = gantiForm(c, 'aki') + '<div class="full muted">Request dikirim ke Full Access (Pusat Issue › Approval). Setelah di-approve, aki tercatat dengan tanggal approve, lalu merk & foto aki wajib diisi.</div>';
+    }
+    openModal(kind, 'Aki — ' + m.plat, m.tipe + (m.merk ? ' · ' + esc(m.merk) : ''),
+      head + '<div class="full">' + ajuTable(ajList, 'aki') + '<h3 style="font-size:13px;margin:8px 0 4px">Riwayat aki</h3>' + histTable(list, 'aki') + '</div>',
+      label, { mid, pos: 'Aki', akiId: l && l.id, hasFoto: l && l.has_foto });
   };
   window.amDelHist = async function(kind, id){
     if (!confirm('Hapus riwayat ' + kind + ' ini? (hanya untuk salah input)')) return;
@@ -2653,19 +2712,35 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
         $('amModal').style.display = 'none'; toast(msg); await amLoad();
       }catch(e){ err.textContent = e.message; sv.disabled = false; amLoad(); }
       return;
-    } else if (modal.kind === 'ban' || modal.kind === 'aki'){
-      const ban = modal.kind === 'ban', tgl = v('amf_tgl');
-      const isi = ban ? v('amf_kode') : v('amf_merk');
-      if (!isi || !tgl){ err.textContent = (ban ? 'Kode ban' : 'Merk aki') + ' dan tanggal wajib diisi'; return; }
-      if (tgl > (D.today || todayWIT())){ err.textContent = 'Tanggal tidak boleh di masa depan'; return; }
-      const p = { mobil_id: d.mid, tgl_pasang: tgl };
-      if (ban){
-        sv.disabled = true;
-        try{ const f = $('amf_foto').files[0]; if (f) p.foto = await kyCompress(f); }
-        catch(e){ err.textContent = e.message; sv.disabled = false; return; }
-        p.posisi = d.pos; p.kode = isi.toUpperCase(); name = 'armada_ganti_ban'; msg = 'Ganti ban tersimpan';
-      } else { p.merk = isi; name = 'armada_ganti_aki'; msg = 'Ganti aki tersimpan'; }
-      args = { p_data: p };
+    } else if (modal.kind === 'ban'){
+      // request ganti ban (ban belum dibeli): tanpa kode/foto/tanggal
+      name = 'armada_ban_aju_kirim'; msg = 'Request ganti ban terkirim, menunggu approve';
+      args = { p_data: { mobil_id: d.mid, posisi: d.pos, catatan: v('amf_catatan') } };
+    } else if (modal.kind === 'banisi'){
+      // sesudah approve: kode + foto wajib (foto boleh tidak dipilih kalau sudah ada)
+      const kode = v('amf_kode'), f = $('amf_foto').files[0];
+      if (!kode){ err.textContent = 'Kode ban wajib diisi'; return; }
+      if (!f && !d.hasFoto){ err.textContent = 'Foto kode ban wajib diisi'; return; }
+      sv.disabled = true;
+      let foto = null;
+      try{ if (f) foto = await kyCompress(f); }
+      catch(e){ err.textContent = e.message; sv.disabled = false; return; }
+      name = 'armada_ban_isi'; msg = 'Kode & foto ban tersimpan';
+      args = { p_ban_id: d.banId, p_kode: kode.toUpperCase(), p_foto: foto };
+    } else if (modal.kind === 'aki'){
+      // request ganti aki (aki belum dibeli): tanpa merk/foto/tanggal
+      name = 'armada_ban_aju_kirim'; msg = 'Request ganti aki terkirim, menunggu approve';
+      args = { p_data: { mobil_id: d.mid, posisi: 'Aki', catatan: v('amf_catatan') } };
+    } else if (modal.kind === 'akiisi'){
+      const merk = v('amf_merk'), f = $('amf_foto').files[0];
+      if (!merk){ err.textContent = 'Merk aki wajib diisi'; return; }
+      if (!f && !d.hasFoto){ err.textContent = 'Foto aki wajib diisi'; return; }
+      sv.disabled = true;
+      let foto = null;
+      try{ if (f) foto = await kyCompress(f); }
+      catch(e){ err.textContent = e.message; sv.disabled = false; return; }
+      name = 'armada_aki_isi'; msg = 'Merk & foto aki tersimpan';
+      args = { p_aki_id: d.akiId, p_merk: merk, p_foto: foto };
     } else {
       if (!v('amf_mobil') || !v('amf_tgl')){ err.textContent = 'Mobil dan tanggal wajib diisi'; return; }
       const items = [...document.querySelectorAll('#amf_sp tr')].map(tr => ({
