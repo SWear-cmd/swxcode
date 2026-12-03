@@ -1212,6 +1212,7 @@
               { content: j === 0 ? label[0] : '', styles: { halign: 'center', fontStyle: 'bold' } },
               { content: j === 0 ? label[1] : '', styles: { halign: 'center' } },
               { content: j === 0 ? label[2] : '', styles: { halign: 'center' } },
+              { content: r.grnNumber || '', styles: { halign: 'center', valign: 'middle' } },
               { content: inv || '', styles: { halign: 'center' } },
               { content: (!sameJt || j === 0) ? jts[j] : '', styles: { halign: 'center' } },
               { content: rp(r.netAmount), styles: { halign: 'right' } },
@@ -1220,16 +1221,16 @@
             meta.push({ label, jt: sameJt ? { first: j === 0, last: j === nItems - 1, text: jts[0] } : null });
           });
           b.extra.forEach(([ket, n]) => {
-            body.push(['', '', '', { content: ket, colSpan: 2, styles: { halign: 'center', fontStyle: 'italic' } },
+            body.push(['', '', '', { content: ket, colSpan: 3, styles: { halign: 'center', fontStyle: 'italic' } },
               { content: rp(n), styles: { halign: 'right', fontStyle: 'italic' } }, '']);
             meta.push({ label });
           });
-          body.push(['', '', '', { content: '', colSpan: 2 }, { content: rp(b.total), styles: Object.assign({ halign: 'right' }, bold) }, '']);
+          body.push(['', '', '', { content: '', colSpan: 3 }, { content: rp(b.total), styles: Object.assign({ halign: 'right' }, bold) }, '']);
           meta.push({ label });
           for (let k = n0; k < body.length; k++) { meta[k].first = k === n0; meta[k].last = k === body.length - 1; }
         });
         const grand = built.reduce((s, b) => s + b.total, 0);
-        body.push([{ content: 'TOTAL', colSpan: 5, styles: { halign: 'right', fontStyle: 'bold', fillColor: HIJAU } },
+        body.push([{ content: 'TOTAL', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold', fillColor: HIJAU } },
           { content: rp(grand), styles: { halign: 'right', fontStyle: 'bold', fillColor: HIJAU } }, { content: '', styles: { fillColor: HIJAU } }]);
 
         const LW = 0.2;
@@ -1237,18 +1238,18 @@
         let curPage = 0, pageFirstRow = -1;
         doc.autoTable({
           startY: 28, margin: { left: 10, right: 10, bottom: 14 },
-          head: [['NO', 'TGL\nBAYAR', 'NAMA\nSUPPLIER', 'NO. INVOICE', 'TGL JT\nSEBENAR\nNYA', 'NOMINAL', 'tgl terima']],
+          head: [['NO', 'TGL\nBAYAR', 'NAMA\nSUPPLIER', 'NO GRN', 'NO. INVOICE', 'TGL JT\nSEBENAR\nNYA', 'NOMINAL', 'tgl terima']],
           body,
           theme: 'grid',
           styles: { fontSize: 9, cellPadding: 1.4, lineColor: 0, lineWidth: LW, textColor: 0, font: 'helvetica' },
           headStyles: { fillColor: HIJAU, textColor: 0, fontStyle: 'bold', halign: 'center', valign: 'middle', lineColor: 0, lineWidth: LW },
-          columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 24 }, 2: { cellWidth: 30 }, 3: { cellWidth: 40 }, 4: { cellWidth: 24 }, 5: { cellWidth: 34 }, 6: { cellWidth: 26 } },
+          columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 20 }, 2: { cellWidth: 28 }, 3: { cellWidth: 28 }, 4: { cellWidth: 30 }, 5: { cellWidth: 20 }, 6: { cellWidth: 32 }, 7: { cellWidth: 22 } },
           didParseCell: d => {
             if (d.section !== 'body') return;
             const m = meta[d.row.index]; if (!m) return;
             const c = d.column.index;
             if (c <= 2) d.cell.styles.lineWidth = lw(m.first, m.last);
-            else if (c === 4 && m.jt) d.cell.styles.lineWidth = lw(m.jt.first, m.jt.last);
+            else if (c === 5 && m.jt) d.cell.styles.lineWidth = lw(m.jt.first, m.jt.last);
           },
           didDrawCell: d => {
             if (d.section !== 'body') return;
@@ -1259,7 +1260,7 @@
             const c = d.column.index;
             let t = null;
             if (c <= 2 && !m.first) t = m.label[c];
-            else if (c === 4 && m.jt && !m.jt.first) t = m.jt.text;
+            else if (c === 5 && m.jt && !m.jt.first) t = m.jt.text;
             if (t == null) return;
             doc.setFont('helvetica', c === 0 ? 'bold' : 'normal'); doc.setFontSize(9); doc.setTextColor(0);
             doc.text(String(t), d.cell.x + d.cell.width / 2, d.cell.y + d.cell.height / 2, { align: 'center', baseline: 'middle' });
