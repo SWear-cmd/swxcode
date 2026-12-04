@@ -6,8 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root{
-    --bg:#0b0c10; --panel:#15161c; --panel-border:#24262e; --text:#e7e8ea; --text-dim:#8b8d97; --text-faint:#5c5e68;
-    --blue:#5b8cff; --red:#f16565; --orange:#e8a33d; --green:#5fd08a; --row-hover:#1b1d25;
+    --bg:#f3f5f8; --panel:#ffffff; --panel-border:#dde1e8; --text:#1f2430; --text-dim:#5b6272; --text-faint:#8a91a0;
+    --blue:#2f6bdb; --red:#d93b3b; --orange:#c47a12; --green:#1e9a52; --row-hover:#eef3fb; --field:#f8f9fb;
+    color-scheme:light;
     --mono:'SF Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
   }
   *{box-sizing:border-box;}
@@ -40,12 +41,12 @@
   .tab-bar{display:flex;gap:6px;margin-bottom:12px;align-items:center;}
   .tab-btn{background:transparent;border:1px solid var(--panel-border);color:var(--text-dim);padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;}
   .tab-btn.active{border-color:var(--blue);color:var(--blue);background:rgba(79,140,255,0.08);}
-  .count-pill{display:inline-block;background:rgba(255,255,255,0.08);border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px;}
-  .count-pill.warn{background:var(--orange);color:#111;font-weight:700;}
+  .count-pill{display:inline-block;background:rgba(0,0,0,0.07);border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px;}
+  .count-pill.warn{background:var(--orange);color:#fff;font-weight:700;}
 
   .table-wrap{background:var(--panel);border:1px solid var(--panel-border);border-radius:10px;overflow:auto;}
   table{border-collapse:collapse;width:100%;font-size:13px;}
-  thead th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:11px;letter-spacing:.5px;color:var(--text-faint);text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--panel-border);white-space:nowrap;z-index:2;}
+  thead th{position:sticky;top:0;background:#f7f8fb;text-align:left;font-size:11px;letter-spacing:.5px;color:var(--text-faint);text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--panel-border);white-space:nowrap;z-index:2;}
   tbody td{padding:10px 12px;border-bottom:1px solid var(--panel-border);white-space:nowrap;vertical-align:top;}
   tbody tr:hover{background:var(--row-hover);}
   .num{text-align:right;font-family:var(--mono);}
@@ -55,13 +56,13 @@
   .th-filter{display:block;margin-bottom:6px;background:var(--bg);color:var(--text);border:1px solid var(--panel-border);border-radius:6px;font-size:11px;padding:3px 6px;text-transform:none;letter-spacing:0;cursor:pointer;}
   .th-filter.active{border-color:var(--blue);color:var(--blue);}
   .br{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;}
-  .br-KSI{background:rgba(232,163,61,.14);color:#f3c27a;}
-  .br-ABP{background:rgba(91,140,255,.14);color:#9db8ff;}
-  .br-DAF,.br-TFDAF{background:rgba(95,208,138,.14);color:#93e2b0;}
+  .br-KSI{background:#fdebd3;color:#b0650a;}
+  .br-ABP{background:#dde8ff;color:#2856b8;}
+  .br-DAF,.br-TFDAF{background:#d9f3e3;color:#17803f;}
   .age{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;color:var(--text-dim);}
   .age.red{color:var(--red);background:rgba(241,101,101,0.12);}
   .lunas{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;background:rgba(95,208,138,0.12);color:var(--green);}
-  .lunas.warn{background:rgba(255,196,0,0.14);color:#ffc400;}
+  .lunas.warn{background:#fff1c7;color:#a57400;}
   .belum{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;color:var(--text-faint);}
   .paydoc{color:var(--blue);cursor:pointer;text-decoration:underline dotted;}
   .empty,.loading{text-align:center;color:var(--text-faint);padding:50px 0;font-size:13px;}
@@ -71,32 +72,52 @@
   td.net-cell{cursor:cell;user-select:none;-webkit-user-select:none;}
   td.net-cell.net-sent{background:rgba(95,208,138,0.16);color:var(--green);cursor:pointer;}
   td.net-cell.net-sel{background:rgba(91,140,255,0.18);box-shadow:inset 0 0 0 1px var(--blue);color:var(--text);}
-  td.info-cell{cursor:text;font-family:var(--mono);font-size:12px;}
+  /* lebar & tinggi tetap: tabel tidak bergeser saat sel diisi */
+  td.info-cell{cursor:text;font-family:var(--mono);font-size:12px;width:150px;min-width:150px;max-width:150px;overflow:hidden;text-overflow:ellipsis;}
+  td.info-cell[data-f="jt"]{width:100px;min-width:100px;max-width:100px;cursor:pointer;}
   td.info-cell:hover{box-shadow:inset 0 0 0 1px var(--panel-border);}
-  td.info-cell input{width:130px;padding:4px 6px;background:var(--bg);color:var(--text);border:1px solid var(--blue);border-radius:5px;font:inherit;}
+  td.info-cell input{display:block;width:100%;height:20px;margin:-2px 0;padding:0 6px;background:var(--bg);color:var(--text);border:1px solid var(--blue);border-radius:5px;font:inherit;line-height:18px;}
   .info-empty{color:var(--text-faint);font-family:inherit;}
+  td.info-cell.cal-on{box-shadow:inset 0 0 0 1px var(--blue);}
+  input[type=date]{cursor:pointer;}
+  /* kalender pop-up (TGL JT) */
+  #calPop{position:fixed;z-index:9999;background:var(--panel);border:1px solid var(--panel-border);border-radius:10px;padding:10px;width:252px;box-shadow:0 10px 30px rgba(20,30,50,.18);user-select:none;}
+  #calPop .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700;font-size:13px;}
+  #calPop .cal-nav{background:transparent;border:1px solid var(--panel-border);color:var(--text);width:28px;height:26px;border-radius:6px;cursor:pointer;font-size:14px;}
+  #calPop .cal-nav:hover{border-color:var(--blue);}
+  #calPop .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;}
+  #calPop .cal-dow{font-size:10px;color:var(--text-faint);padding:3px 0;font-weight:700;}
+  #calPop .cal-d{font-size:12px;padding:6px 0;border-radius:6px;cursor:pointer;color:var(--text);}
+  #calPop .cal-d:hover{background:var(--row-hover);outline:1px solid var(--blue);}
+  #calPop .cal-d.out{color:var(--text-faint);}
+  #calPop .cal-d.sun{color:var(--red);}
+  #calPop .cal-d.today{outline:1px solid var(--orange);}
+  #calPop .cal-d.sel{background:var(--blue);color:#fff;}
+  #calPop .cal-foot{display:flex;justify-content:space-between;margin-top:8px;}
+  #calPop .cal-foot button{background:transparent;border:none;color:var(--blue);cursor:pointer;font-size:12px;font-weight:600;padding:4px 6px;}
+  #calPop .cal-foot button.del{color:var(--red);}
   td.tf-date{color:var(--green);font-family:var(--mono);font-size:12px;}
 
-  .sum-bar{position:fixed;bottom:20px;left:24px;background:var(--panel);border:1px solid var(--blue);border-radius:8px;padding:8px 10px 8px 14px;font-size:13px;display:flex;align-items:center;gap:12px;z-index:55;box-shadow:0 6px 20px rgba(0,0,0,.4);}
+  .sum-bar{position:fixed;bottom:20px;left:24px;background:var(--panel);border:1px solid var(--blue);border-radius:8px;padding:8px 10px 8px 14px;font-size:13px;display:flex;align-items:center;gap:12px;z-index:55;box-shadow:0 6px 20px rgba(20,30,50,.15);}
   .sum-bar .lbl{color:var(--text-faint);font-size:11px;text-transform:uppercase;letter-spacing:.5px;}
   .sum-bar .val{font-family:var(--mono);font-weight:700;font-size:15px;cursor:copy;}
   .sum-bar .x{background:transparent;border:none;color:var(--text-dim);font-size:16px;cursor:pointer;padding:0 4px;}
   .sum-bar .tf{background:var(--blue);border:none;color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:6px;cursor:pointer;}
 
-  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:50;}
+  .overlay{position:fixed;inset:0;background:rgba(20,25,35,0.45);display:none;align-items:center;justify-content:center;z-index:50;}
   .overlay.open{display:flex;}
   .modal{background:var(--panel);border:1px solid var(--panel-border);border-radius:10px;padding:20px;width:440px;max-width:92vw;max-height:92vh;overflow:auto;}
   .modal.wide{width:640px;}
   .modal h3{margin:0 0 4px;font-size:15px;}
   .modal .sub{font-size:12px;color:var(--text-faint);margin-bottom:14px;white-space:pre-line;}
-  .modal textarea{width:100%;min-height:90px;background:#0e0f13;border:1px solid var(--panel-border);border-radius:8px;color:var(--text);padding:10px;font-size:13px;font-family:inherit;resize:vertical;}
+  .modal textarea{width:100%;min-height:90px;background:var(--field);border:1px solid var(--panel-border);border-radius:8px;color:var(--text);padding:10px;font-size:13px;font-family:inherit;resize:vertical;}
   .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
   .fld{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--text-faint);margin-bottom:12px;position:relative;}
-  .fld input{background:#0e0f13;border:1px solid var(--panel-border);border-radius:6px;color:var(--text);padding:9px 10px;font-size:14px;font-family:inherit;}
+  .fld input{background:var(--field);border:1px solid var(--panel-border);border-radius:6px;color:var(--text);padding:9px 10px;font-size:14px;font-family:inherit;}
   .fld input.num{font-family:var(--mono);text-align:right;font-weight:700;}
   .hint{font-size:11px;color:var(--text-faint);font-family:var(--mono);}
   .brs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-  .brs button{background:#0e0f13;border:1px solid var(--panel-border);color:var(--text);padding:9px 0;border-radius:6px;font-weight:700;cursor:pointer;}
+  .brs button{background:var(--field);border:1px solid var(--panel-border);color:var(--text);padding:9px 0;border-radius:6px;font-weight:700;cursor:pointer;}
   .brs button.active{background:var(--blue);border-color:var(--blue);color:#fff;}
   .suggest{position:absolute;top:100%;left:0;right:0;background:var(--panel);border:1px solid var(--panel-border);border-radius:6px;margin-top:2px;max-height:220px;overflow:auto;z-index:70;}
   .suggest div{padding:8px 10px;font-size:13px;cursor:pointer;}
@@ -113,11 +134,11 @@
   .um-chk b{color:var(--blue);}
   .form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:6px;}
   .form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--text-faint);}
-  .form input{background:#0e0f13;border:1px solid var(--panel-border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:13px;font-family:inherit;width:150px;}
+  .form input{background:var(--field);border:1px solid var(--panel-border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:13px;font-family:inherit;width:150px;}
   .form input.num{font-family:var(--mono);text-align:right;font-weight:700;}
   .form .wide input{width:240px;}
 
-  #tabAdj tbody td{border:1px solid #3a4250;}
+  #tabAdj tbody td{border:1px solid var(--panel-border);}
   #tabAdj td.wrap{white-space:normal;word-break:break-word;}
   #tabAdj td.adj-grn{min-width:200px;font-size:12px;}
   tr.editing input,tr.editing select{width:100%;min-width:90px;padding:5px 7px;background:var(--bg);color:var(--text);border:1px solid var(--panel-border);border-radius:6px;font:inherit;}
@@ -131,7 +152,7 @@
   .st-MENUNGGU{background:rgba(232,163,61,.16);color:var(--orange);}
   .st-DISETUJUI{background:rgba(95,208,138,.14);color:var(--green);}
   .st-DITOLAK{background:rgba(241,101,101,.14);color:var(--red);}
-  .st-DIBATALKAN{background:rgba(255,255,255,.06);color:var(--text-faint);}
+  .st-DIBATALKAN{background:rgba(0,0,0,.06);color:var(--text-faint);}
 
   .toast{position:fixed;bottom:24px;right:24px;background:var(--panel);border:1px solid var(--blue);color:var(--text);padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(8px);transition:all .2s ease;z-index:90;max-width:520px;}
   .toast.show{opacity:1;transform:translateY(0);}
@@ -187,8 +208,8 @@
       <table>
         <thead><tr>
           <th><select class="th-filter" id="branchFilter"><option value="">All</option></select>Branch</th>
-          <th>Vendor Name</th><th>GRN Number</th><th title="Klik untuk isi">No Invoice</th><th>Recvd Date</th><th class="num">Age</th><th>Warehouse</th>
-          <th class="num">Net Amount</th><th>Tgl TF</th><th title="TGL JT sebenarnya — klik untuk isi">TGL JT</th>
+          <th>Vendor Name</th><th>GRN Number</th><th title="Klik untuk isi">No Invoice</th><th title="TGL JT sebenarnya — klik untuk pilih tanggal">TGL JT</th><th>Recvd Date</th><th class="num">Age</th><th>Warehouse</th>
+          <th class="num">Net Amount</th><th>Tgl TF</th>
           <th>Lunas</th><th>Payment Doc</th>
         </tr></thead>
         <tbody id="tbody"><tr><td colspan="12" class="loading">Loading…</td></tr></tbody>
@@ -622,12 +643,12 @@
         <td class="vendor" title="${esc(r.vendorName)}">${esc(r.vendorName)}</td>
         <td class="grn">${esc(r.grnNumber)}</td>
         <td class="info-cell" data-id="${esc(r.id)}" data-f="inv">${infoMap[r.id] && infoMap[r.id].no_invoice ? esc(infoMap[r.id].no_invoice) : '<span class="info-empty">+ isi</span>'}</td>
+        <td class="info-cell" data-id="${esc(r.id)}" data-f="jt">${infoMap[r.id] && infoMap[r.id].tgl_jt ? esc(fmtDate(infoMap[r.id].tgl_jt)) : '<span class="info-empty">+ isi</span>'}</td>
         <td>${esc(fmtDate(r.recvdDate))}</td>
         <td class="num"><span class="age${age !== null && age > 5 ? ' red' : ''}">${age === null ? '—' : age}</span></td>
         <td>${esc(r.warehouse)}</td>
         <td class="num net-cell${netSel.has(r.id) ? ' net-sel' : ''}${t ? ' net-sent' : ''}" data-id="${esc(r.id)}"${t ? ` title="${esc(sentTitle(t))}"` : ''}>${fmtNum(r.netAmount)}</td>
         <td class="tf-date">${t ? esc(fmtDate(t.tgl)) : '—'}${pend[r.id] ? ' <span class="wait" title="Batal transfer menunggu approval">⏳ batal</span>' : ''}</td>
-        <td class="info-cell" data-id="${esc(r.id)}" data-f="jt">${infoMap[r.id] && infoMap[r.id].tgl_jt ? esc(fmtDate(infoMap[r.id].tgl_jt)) : '<span class="info-empty">+ isi</span>'}</td>
         <td>${lunas}</td>
         <td>${pel && pel.paymentDoc ? `<span class="paydoc" data-br="${esc(r.branch)}" data-doc="${esc(pel.paymentDoc)}">${esc(pel.paymentDoc)}</span>` : '—'}</td>
       </tr>`;
@@ -639,30 +660,96 @@
   $('yearFilter').addEventListener('change', async () => { $('tbody').innerHTML = '<tr><td colspan="12" class="loading">Loading…</td></tr>'; try { await loadRows(); populateFilters(); renderTable(); } catch (e) { showToast(e.message, true); } });
   $('belumLunasToggle').addEventListener('click', e => { showBelumLunas = !showBelumLunas; e.target.classList.toggle('toggle-active', showBelumLunas); renderTable(); });
 
-  /* No Invoice & TGL JT: klik sel -> isi, Enter / pindah = simpan, Esc = batal */
+  /* Kalender pop-up: klik -> muncul kalender -> klik tanggal */
+  const CAL_BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const pad2 = n => String(n).padStart(2, '0');
+  const ymd = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+  function todayWIT() { const t = new Date(Date.now() + 9 * 3600e3); return ymd(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()); }
+  let calClose = null;
+  function openCal(anchor, value, onPick) {
+    if (calClose) calClose();
+    const today = todayWIT();
+    const base = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : today;
+    let y = +base.slice(0, 4), m = +base.slice(5, 7) - 1;
+    const pop = document.createElement('div'); pop.id = 'calPop';
+    document.body.appendChild(pop);
+    const draw = () => {
+      const first = new Date(Date.UTC(y, m, 1)).getUTCDay();     // 0 = Minggu
+      const start = (first + 6) % 7;                              // mulai Senin
+      const nDays = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      let cells = '';
+      for (let i = 0; i < 42; i++) {
+        const dt = new Date(Date.UTC(y, m, i - start + 1));
+        const s = ymd(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+        const cls = ['cal-d', dt.getUTCMonth() !== m ? 'out' : '', dt.getUTCDay() === 0 ? 'sun' : '', s === today ? 'today' : '', s === value ? 'sel' : ''].join(' ');
+        cells += `<div class="${cls}" data-d="${s}">${dt.getUTCDate()}</div>`;
+        if (i >= 34 && i - start + 1 >= nDays) break;
+      }
+      pop.innerHTML = `<div class="cal-head"><button class="cal-nav" data-n="-1">‹</button><span>${CAL_BLN[m]} ${y}</span><button class="cal-nav" data-n="1">›</button></div>
+        <div class="cal-grid">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d => `<div class="cal-dow">${d}</div>`).join('')}${cells}</div>
+        <div class="cal-foot"><button data-act="today">Hari ini</button>${value ? '<button class="del" data-act="clear">Hapus</button>' : ''}</div>`;
+      const r = anchor.getBoundingClientRect(), ph = pop.offsetHeight, pw = pop.offsetWidth;
+      let top = r.bottom + 4; if (top + ph > innerHeight - 6) top = Math.max(6, r.top - ph - 4);
+      pop.style.top = top + 'px'; pop.style.left = Math.max(6, Math.min(r.left, innerWidth - pw - 6)) + 'px';
+    };
+    const close = () => { pop.remove(); document.removeEventListener('mousedown', outside, true); document.removeEventListener('keydown', esc_, true); calClose = null; anchor.classList.remove('cal-on'); };
+    const outside = ev => { if (!pop.contains(ev.target) && !anchor.contains(ev.target)) close(); };
+    const esc_ = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } };
+    pop.addEventListener('click', ev => {
+      const nav = ev.target.closest('.cal-nav');
+      if (nav) { m += +nav.dataset.n; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); return; }
+      const d = ev.target.closest('.cal-d');
+      const act = ev.target.closest('[data-act]');
+      const v = d ? d.dataset.d : act ? (act.dataset.act === 'today' ? today : '') : null;
+      if (v === null) return;
+      close(); onPick(v);
+    });
+    document.addEventListener('mousedown', outside, true);
+    document.addEventListener('keydown', esc_, true);
+    anchor.classList.add('cal-on');
+    calClose = close;
+    draw();
+  }
+  // semua kotak tanggal lain: klik di mana saja pada kotak -> kalender langsung muncul
+  document.addEventListener('click', e => {
+    const el = e.target;
+    if (el instanceof HTMLInputElement && el.type === 'date' && !el.disabled && !el.readOnly && el.showPicker) { try { el.showPicker(); } catch (_) {} }
+  });
+
+  async function saveInfo(id, f, v) {
+    const cur = infoMap[id] || {};
+    const old = f === 'jt' ? String(cur.tgl_jt || '').slice(0, 10) : (cur.no_invoice || '');
+    if (v.toUpperCase() === String(old).toUpperCase()) { renderTable(); return; }
+    const inv = f === 'inv' ? v.toUpperCase() : (cur.no_invoice || '');
+    const jt = f === 'jt' ? (v || null) : (cur.tgl_jt ? String(cur.tgl_jt).slice(0, 10) : null);
+    try {
+      await call('hutang_info_simpan', { p_ba_id: id, p_no_invoice: inv || null, p_tgl_jt: jt });
+      if (!inv && !jt) delete infoMap[id]; else infoMap[id] = { ba_id: id, no_invoice: inv || null, tgl_jt: jt };
+      showToast(f === 'jt' ? 'TGL JT tersimpan' : 'No invoice tersimpan');
+    } catch (err) { showToast('Gagal simpan: ' + err.message, true); }
+    renderTable();
+  }
+
+  /* No Invoice: klik sel -> isi, Enter / pindah = simpan, Esc = batal. TGL JT: klik -> kalender */
   $('tbody').addEventListener('click', e => {
     const td = e.target.closest('td.info-cell');
     if (!td || td.querySelector('input')) return;
     const id = td.dataset.id, f = td.dataset.f, cur = infoMap[id] || {};
+    if (f === 'jt') {
+      if (td.classList.contains('cal-on')) { calClose && calClose(); return; }
+      openCal(td, String(cur.tgl_jt || '').slice(0, 10), v => saveInfo(id, 'jt', v));
+      return;
+    }
     const inp = document.createElement('input');
-    inp.type = f === 'jt' ? 'date' : 'text';
-    inp.value = f === 'jt' ? String(cur.tgl_jt || '').slice(0, 10) : (cur.no_invoice || '');
-    if (f === 'inv') inp.placeholder = 'No invoice';
+    inp.type = 'text';
+    inp.value = cur.no_invoice || '';
+    inp.placeholder = 'No invoice';
     td.innerHTML = ''; td.appendChild(inp); inp.focus();
     let done = false;
-    const finish = async save => {
+    const finish = save => {
       if (done) return; done = true;
-      const v = inp.value.trim();
-      const old = f === 'jt' ? String(cur.tgl_jt || '').slice(0, 10) : (cur.no_invoice || '');
-      if (!save || v.toUpperCase() === String(old).toUpperCase()) { renderTable(); return; }
-      const inv = f === 'inv' ? v.toUpperCase() : (cur.no_invoice || '');
-      const jt = f === 'jt' ? (v || null) : (cur.tgl_jt ? String(cur.tgl_jt).slice(0, 10) : null);
-      try {
-        await call('hutang_info_simpan', { p_ba_id: id, p_no_invoice: inv || null, p_tgl_jt: jt });
-        if (!inv && !jt) delete infoMap[id]; else infoMap[id] = { ba_id: id, no_invoice: inv || null, tgl_jt: jt };
-        showToast(f === 'jt' ? 'TGL JT tersimpan' : 'No invoice tersimpan');
-      } catch (err) { showToast('Gagal simpan: ' + err.message, true); }
-      renderTable();
+      if (!save) { renderTable(); return; }
+      saveInfo(id, 'inv', inp.value.trim());
     };
     inp.addEventListener('keydown', ev => {
       if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
