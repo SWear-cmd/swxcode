@@ -2181,8 +2181,16 @@
     const kf = document.getElementById('kolFilter').value;
     // tab Tagihan Kasus: search juga cari di alasan & kategori kasus
     const hay = r => pScope === 'kasus' ? r._q + ' ' + (r.kasusAlasan + ' ' + r.kasusKat).toLowerCase() : r._q;
+    // bulk: banyak no faktur (dipisah spasi/enter/koma/titik koma) → cocok kalau salah satu ada
+    const mk = q => {
+      if (!q) return null;
+      const t = q.split(/[\s,;]+/).filter(Boolean);
+      if (t.length > 1 && t.every(x => x.length >= 6 && /\d/.test(x))) return s => t.some(x => s.includes(x));
+      return s => s.includes(q);
+    };
+    const m1 = mk(q1), m2 = mk(q2);
     return rows.filter(r => (pScope === 'kasus' ? r.kasus : pScope === 'retur' ? r.retur : pScope === 'cash' ? (!r.kasus && !r.retur && r.isCash) : (!r.kasus && !r.retur && !r.isCash))
-      && (!fBranch || r.branch === fBranch) && (!q1 || hay(r).includes(q1)) && (!q2 || hay(r).includes(q2))
+      && (!fBranch || r.branch === fBranch) && (!m1 || m1(hay(r))) && (!m2 || m2(hay(r)))
       && (!kf || (kf === '-' ? !r.kolId : r.kolId === kf)));
   }
   const pFiltered = base => base.filter(r => (!fAge || r.age === fAge) && (!fJenis || r.jenis === fJenis));
@@ -3837,7 +3845,7 @@
       if (i.hasil === 'BAYAR') selisih += Math.round(+i.sisa || 0) - Math.round(sumBy(pays, p => +p.nilai));
       rows.push(({
         cust: first ? esc(tokoName(i.customer)) : '', inv: esc(i.invoice_no), jt: dShort(jtDate(i)),
-        od: daysBetween(jtDate(i), todayD()), div: esc(divOf(i.salesman)), nilai: fmt(i.sisa),
+        od: daysBetween(jtDate(i), todayD()), div: esc(divOf(i.salesman)), nilai: fmt(+i.amount || +i.sisa), // nilai faktur penuh (bukan sisa)
         bayar: i.hasil === 'BAYAR' ? 'Y' : i.hasil === 'SEBAGIAN' ? 'C' : '', tunai: cash ? fmt(cash) : '',
         ...(show[0] ? payCols(show[0]) : {}), ket: ket.join('; ')
       }));
