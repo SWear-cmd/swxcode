@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SWX App</title>
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SWX App">
+<link rel="manifest" href="app_manifest.json">
+<link rel="icon" href="img/diary_icon_192.png">
+<link rel="apple-touch-icon" href="img/diary_icon_192.png">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#f4f4f8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{display:flex;flex-direction:column}
+  #isi{flex:1;position:relative}
+  #isi iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+  #isi iframe.on{display:block}
+  nav{display:flex;background:#fff;border-top:1px solid #e4e5ec;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:12px;color:#7a7f8e;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button b{font-size:22px;line-height:1}
+  nav button.on{color:#4f46e5;font-weight:600}
+  #pesan{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#1f2330;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;display:none;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div id="isi"></div>
+<nav id="nav"></nav>
+<div id="pesan"></div>
+<script>
+// Daftar halaman di aplikasi. Tambah halaman = tambah 1 baris.
+const HAL = [
+  { id:'diary', label:'Diary',       icon:'📔', file:'diary.html' },
+  { id:'issue', label:'Pusat Issue', icon:'⚠️', file:'pusat_issue.html' },
+];
+const isi = document.getElementById('isi'), nav = document.getElementById('nav');
+const frames = {};
+
+function buka(id){
+  const h = HAL.find(x => x.id === id) || HAL[0];
+  if (!frames[h.id]) {                       // dimuat sekali, lalu disimpan (tidak login ulang)
+    const f = document.createElement('iframe');
+    f.src = h.file; isi.appendChild(f); frames[h.id] = f;
+  }
+  Object.entries(frames).forEach(([k, f]) => f.classList.toggle('on', k === h.id));
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === h.id));
+  document.title = h.label;
+  try { localStorage.setItem('swxapp_hal', h.id); } catch (e) {}
+}
+
+HAL.forEach(h => {
+  const b = document.createElement('button');
+  b.dataset.id = h.id; b.innerHTML = `<b>${h.icon}</b>${h.label}`;
+  b.onclick = () => buka(h.id);
+  nav.appendChild(b);
+});
+
+// Pusat Issue kadang minta buka tool lain (di PC lewat master.html). Di aplikasi ini tool lain tidak ada.
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'office:openTool') {
+    const p = document.getElementById('pesan');
+    p.textContent = 'Tool ini hanya bisa dibuka di PC (master.html).';
+    p.style.display = 'block'; clearTimeout(p._t); p._t = setTimeout(() => p.style.display = 'none', 3000);
+  }
+});
+
+let awal = 'diary';
+try { awal = localStorage.getItem('swxapp_hal') || 'diary'; } catch (e) {}
+buka(awal);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('app_sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

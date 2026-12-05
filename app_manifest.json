@@ -1,0 +1,14 @@
+{
+  "name": "SWX App",
+  "short_name": "SWX App",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f4f8",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "img/diary_icon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/diary_icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
