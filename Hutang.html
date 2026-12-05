@@ -134,6 +134,7 @@
   .um-chk b{color:var(--blue);}
   .form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:6px;}
   .form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--text-faint);}
+  .form select{background:var(--field);border:1px solid var(--panel-border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:13px;font-family:inherit;width:110px;}
   .form input{background:var(--field);border:1px solid var(--panel-border);border-radius:6px;color:var(--text);padding:8px 10px;font-size:13px;font-family:inherit;width:150px;}
   .form input.num{font-family:var(--mono);text-align:right;font-weight:700;}
   .form .wide input{width:240px;}
@@ -234,8 +235,9 @@
 
   <!-- ===== Uang Muka ===== -->
   <div class="pane hidden" id="tabUm">
-    <div class="subtitle" style="margin-bottom:8px;">Uang muka per divisi = dana pending. Dipakai saat pelunasan (→ Transfer) untuk divisi yang sama. Tidak dikirim ke Transfer2.</div>
+    <div class="subtitle" style="margin-bottom:8px;">Uang muka per divisi = dana pending. Dipakai saat pelunasan (→ Transfer) untuk divisi yang sama. Uang muka baru otomatis ditulis ke Transfer2 (nilai minus, Toko "UANG MUKA &lt;divisi&gt;"); hapus uang muka = baris Transfer2-nya ikut dihapus.</div>
     <div class="form">
+      <label>Cabang<select id="umBranch"><option value="">— pilih —</option><option>KSI</option><option>ABP</option><option>DAF</option><option>TFDAF</option></select></label>
       <label>Divisi<input id="umDivisi" type="text" list="umDivList" placeholder="mis. M1" autocomplete="off"></label>
       <datalist id="umDivList"></datalist>
       <label>Tgl TF<input id="umTgl" type="date"></label>
@@ -1104,17 +1106,18 @@
   $('umSave').addEventListener('click', async () => {
     const errEl = $('umErr'); errEl.textContent = '';
     const div = $('umDivisi').value.trim().toUpperCase().replace(/\s+/g, ' ');
-    const tgl = $('umTgl').value, n = parseNum($('umNilaiIn').value), ket = $('umKet').value.trim();
+    const tgl = $('umTgl').value, n = parseNum($('umNilaiIn').value), ket = $('umKet').value.trim(), br = $('umBranch').value;
+    if (!br) { errEl.textContent = 'Pilih cabang dulu.'; return; }
     if (!div) { errEl.textContent = 'Isi divisi dulu.'; return; }
     if (!tgl) { errEl.textContent = 'Isi tgl TF dulu.'; return; }
     if (isNaN(n) || n <= 0) { errEl.textContent = 'Nilai uang muka tidak valid — tulis ulang angkanya (lebih dari 0).'; return; }
-    if (!confirm('Simpan uang muka ' + div + ' · ' + fmtNum(n) + ' · tgl ' + fmtDate(tgl) + '?')) return;
+    if (!confirm('Simpan uang muka ' + div + ' · ' + br + ' · ' + fmtNum(n) + ' · tgl ' + fmtDate(tgl) + '?\n\nIkut ditulis ke Transfer2: ' + fmtNum(-n) + ' · Toko "UANG MUKA ' + div + (ket ? ' - ' + ket.toUpperCase() : '') + '"')) return;
     $('umSave').disabled = true;
     try {
-      await call('hutang_um_tambah', { p_divisi: div, p_tgl: tgl, p_nilai: n, p_keterangan: ket || null });
+      const r = await call('hutang_um_tambah', { p_divisi: div, p_tgl: tgl, p_nilai: n, p_keterangan: ket || null, p_branch: br });
       $('umNilaiIn').value = ''; $('umKet').value = '';
       await loadUm(); renderUm();
-      showToast('Uang muka ' + div + ' tersimpan: ' + fmtNum(n));
+      showToast('Uang muka ' + div + ' tersimpan: ' + fmtNum(n) + ' · Transfer2 ' + br + ' ' + fmtNum(-n) + (r && r.toko ? ' · ' + r.toko : ''));
     } catch (err) { errEl.textContent = 'Gagal: ' + err.message; }
     finally { $('umSave').disabled = false; }
   });
@@ -1124,7 +1127,7 @@
     const pk = a.jenis === 'pakai';
     const ring = (pk ? 'Pemakaian UM ' : 'Uang muka ') + (a.divisi || '') + ' ' + fmtNum(a.nilai) + ' · ' + fmtDate(a.tgl) + (pk && a.toko ? ' · ' + a.toko : '');
     const alasan = await askAlasan('Ajukan hapus ' + (pk ? 'pemakaian uang muka' : 'uang muka'), ring +
-      (pk ? '\nKalau disetujui: sisa uang muka kembali bertambah. Transfer2 & tanda TF tidak berubah.' : '\nDitolak server kalau uang muka ini sudah terpakai.'));
+      (pk ? '\nKalau disetujui: sisa uang muka kembali bertambah. Transfer2 & tanda TF tidak berubah.' : '\nKalau disetujui: baris Transfer2 uang muka ini ikut dihapus. Ditolak server kalau uang muka sudah terpakai / Transfer2 sudah cocok bank.'));
     if (!alasan) return;
     await ajukan('UM_HAPUS', { jenis: a.jenis, id: a.id, lama: a }, 'Hapus ' + ring, alasan);
   });
@@ -1241,7 +1244,12 @@
         if (!grp.has(k)) grp.set(k, { iso, br, toko: t.toko, nilai: Math.abs(Number(t.nilai) || 0), ids: [] });
         grp.get(k).ids.push(id);
       });
-      if (!grp.size) { errEl.textContent = 'Tidak ada pembayaran di periode ini.'; return; }
+      // uang muka (tab Uang Muka) dalam periode: ikut filter cabang (uang muka lama tanpa cabang selalu tampil)
+      const umIso = a => String(a.tgl || '').slice(0, 10);
+      const umList = umData.filter(a => { const d = umIso(a); if (!d || d < dari || d > sampai) return false;
+        return !pdfBranch || !a.branch || String(a.branch || '').toUpperCase().replace(/\s/g, '') === pdfBranch; })
+        .sort((a, b) => umIso(a).localeCompare(umIso(b)) || String(a.divisi || '').localeCompare(String(b.divisi || '')));
+      if (!grp.size && !umList.length) { errEl.textContent = 'Tidak ada pembayaran / uang muka di periode ini.'; return; }
       // data GRN: yang belum ada di layar (beda tahun / filter) diambil semua
       let byId = new Map(rows.map(r => [r.id, r]));
       if ([...grp.values()].some(g => g.ids.some(id => !byId.has(id)))) {
@@ -1361,6 +1369,53 @@
           }
         });
       });
+
+      // ---- Uang Muka: daftar dalam periode + sisa per divisi s/d tanggal sampai ----
+      if (umList.length || Object.keys(umSaldo()).length) {
+        const H = doc.internal.pageSize.getHeight();
+        let y = groups.length ? doc.lastAutoTable.finalY + 10 : 10;
+        if (!groups.length || y > H - 50) { if (groups.length) doc.addPage(); y = 10; }
+        doc.setFillColor(...HIJAU); doc.setDrawColor(0); doc.rect(10, y, W - 20, 12, 'FD');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(0);
+        doc.text('UANG MUKA  ' + periodeTeks(dari, sampai), W / 2, y + 7.5, { align: 'center' });
+        const umStyle = { theme: 'grid', margin: { left: 10, right: 10, bottom: 14 },
+          styles: { fontSize: 9, cellPadding: 1.4, lineColor: 0, lineWidth: 0.2, textColor: 0, font: 'helvetica' },
+          headStyles: { fillColor: HIJAU, textColor: 0, fontStyle: 'bold', halign: 'center', valign: 'middle', lineColor: 0, lineWidth: 0.2 },
+          didDrawPage: () => { doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.text('Hal ' + doc.internal.getNumberOfPages(), W - 22, H - 6); } };
+        const tot = umList.reduce((s, a) => s + (a.jenis === 'pakai' ? -1 : 1) * (Number(a.nilai) || 0), 0);
+        doc.autoTable(Object.assign({}, umStyle, {
+          startY: y + 12,
+          head: [['NO', 'TGL TF', 'JENIS', 'DIVISI', 'KETERANGAN / SUPPLIER', 'CABANG', 'NILAI']],
+          body: umList.length ? umList.map((a, i) => {
+            const pk = a.jenis === 'pakai';
+            return [{ content: String(i + 1), styles: { halign: 'center' } }, { content: dmy(umIso(a)), styles: { halign: 'center' } },
+              pk ? 'Pakai' : 'Uang muka', a.divisi || '',
+              [a.keterangan, pk ? supplierName(a.toko) : '', pk && a.grn ? 'GRN ' + a.grn : ''].filter(Boolean).join(' · '),
+              { content: a.branch || '', styles: { halign: 'center' } },
+              { content: rp(pk ? -Number(a.nilai) : Number(a.nilai)), styles: { halign: 'right' } }];
+          }).concat([[{ content: 'TOTAL', colSpan: 6, styles: { halign: 'right', fontStyle: 'bold', fillColor: HIJAU } },
+            { content: rp(tot), styles: { halign: 'right', fontStyle: 'bold', fillColor: HIJAU } }]])
+            : [[{ content: 'Tidak ada uang muka / pemakaian di periode ini', colSpan: 7, styles: { halign: 'center', fontStyle: 'italic' } }]],
+          columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 20 }, 2: { cellWidth: 22 }, 3: { cellWidth: 22 }, 5: { cellWidth: 18 }, 6: { cellWidth: 30 } }
+        }));
+        // sisa per divisi s/d tanggal sampai
+        const sal = {};
+        umData.forEach(x => { const d = umIso(x); if (!d || d > sampai) return; const k = x.divisi || '';
+          if (!sal[k]) sal[k] = { masuk: 0, pakai: 0 }; sal[k][x.jenis === 'pakai' ? 'pakai' : 'masuk'] += Number(x.nilai) || 0; });
+        const ks = Object.keys(sal).sort();
+        if (ks.length) {
+          const s = ks.reduce((t, k) => ({ masuk: t.masuk + sal[k].masuk, pakai: t.pakai + sal[k].pakai }), { masuk: 0, pakai: 0 });
+          doc.autoTable(Object.assign({}, umStyle, {
+            startY: doc.lastAutoTable.finalY + 6,
+            head: [['DIVISI', 'UANG MUKA', 'TERPAKAI', 'SISA s/d ' + dmy(sampai)]],
+            body: ks.map(k => [k, { content: rp(sal[k].masuk), styles: { halign: 'right' } }, { content: rp(sal[k].pakai), styles: { halign: 'right' } },
+              { content: rp(sal[k].masuk - sal[k].pakai), styles: { halign: 'right', fontStyle: 'bold' } }])
+              .concat([[{ content: 'TOTAL', styles: { fontStyle: 'bold', fillColor: HIJAU } },
+                ...[s.masuk, s.pakai, s.masuk - s.pakai].map(v => ({ content: rp(v), styles: { halign: 'right', fontStyle: 'bold', fillColor: HIJAU } }))]]),
+            tableWidth: 130
+          }));
+        }
+      }
       doc.save('Pembayaran_' + (pdfBranch || 'SEMUA') + '_' + dari + (sampai !== dari ? '_sd_' + sampai : '') + '.pdf');
       $('pdfOverlay').classList.remove('open');
     } catch (err) { errEl.textContent = 'Gagal: ' + (err.message || err); }
