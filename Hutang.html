@@ -1370,8 +1370,8 @@
         });
       });
 
-      // ---- Uang Muka: daftar dalam periode + sisa per divisi s/d tanggal sampai ----
-      if (umList.length || Object.keys(umSaldo()).length) {
+      // ---- Uang Muka: daftar uang muka + pemakaian dalam periode ----
+      if (umList.length) {
         const H = doc.internal.pageSize.getHeight();
         let y = groups.length ? doc.lastAutoTable.finalY + 10 : 10;
         if (!groups.length || y > H - 50) { if (groups.length) doc.addPage(); y = 10; }
@@ -1398,23 +1398,6 @@
             : [[{ content: 'Tidak ada uang muka / pemakaian di periode ini', colSpan: 7, styles: { halign: 'center', fontStyle: 'italic' } }]],
           columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 20 }, 2: { cellWidth: 22 }, 3: { cellWidth: 22 }, 5: { cellWidth: 18 }, 6: { cellWidth: 30 } }
         }));
-        // sisa per divisi s/d tanggal sampai
-        const sal = {};
-        umData.forEach(x => { const d = umIso(x); if (!d || d > sampai) return; const k = x.divisi || '';
-          if (!sal[k]) sal[k] = { masuk: 0, pakai: 0 }; sal[k][x.jenis === 'pakai' ? 'pakai' : 'masuk'] += Number(x.nilai) || 0; });
-        const ks = Object.keys(sal).sort();
-        if (ks.length) {
-          const s = ks.reduce((t, k) => ({ masuk: t.masuk + sal[k].masuk, pakai: t.pakai + sal[k].pakai }), { masuk: 0, pakai: 0 });
-          doc.autoTable(Object.assign({}, umStyle, {
-            startY: doc.lastAutoTable.finalY + 6,
-            head: [['DIVISI', 'UANG MUKA', 'TERPAKAI', 'SISA s/d ' + dmy(sampai)]],
-            body: ks.map(k => [k, { content: rp(sal[k].masuk), styles: { halign: 'right' } }, { content: rp(sal[k].pakai), styles: { halign: 'right' } },
-              { content: rp(sal[k].masuk - sal[k].pakai), styles: { halign: 'right', fontStyle: 'bold' } }])
-              .concat([[{ content: 'TOTAL', styles: { fontStyle: 'bold', fillColor: HIJAU } },
-                ...[s.masuk, s.pakai, s.masuk - s.pakai].map(v => ({ content: rp(v), styles: { halign: 'right', fontStyle: 'bold', fillColor: HIJAU } }))]]),
-            tableWidth: 130
-          }));
-        }
       }
       doc.save('Pembayaran_' + (pdfBranch || 'SEMUA') + '_' + dari + (sampai !== dari ? '_sd_' + sampai : '') + '.pdf');
       $('pdfOverlay').classList.remove('open');
