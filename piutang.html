@@ -678,7 +678,7 @@
         <thead><tr><th>#</th><th>Kolektor</th><th>Branch</th><th>No Faktur</th><th>Customer</th><th class="num">Nilai</th></tr></thead>
         <tbody id="stkAjuBody"></tbody></table></div>
       <div style="display:grid;grid-template-columns:130px 1fr;gap:10px 12px;align-items:start;">
-        <label class="small" style="padding-top:8px;"><b>Alasan</b></label>
+        <div id="stkAjuRowAl" style="display:contents;"><label class="small" style="padding-top:8px;"><b>Alasan</b></label>
         <select class="inp" id="stkAjuAlasan">
           <option value="">— pilih alasan —</option>
           <option>Tertinggal di toko</option>
@@ -687,11 +687,11 @@
           <option>Hilang</option>
           <option>Rusak / basah</option>
           <option>Lainnya</option>
-        </select>
-        <label class="small" style="padding-top:8px;"><b>Keterangan</b></label>
+        </select></div>
+        <label class="small" style="padding-top:8px;"><b id="stkAjuKetLbl">Keterangan</b></label>
         <textarea class="inp" id="stkAjuKet" rows="2" placeholder="mis. toko minta faktur ditinggal untuk dicek pemilik, kembali Senin" style="resize:vertical;"></textarea>
-        <label class="small" style="padding-top:8px;"><b>Tindakan</b></label>
-        <textarea class="inp" id="stkAjuTdk" rows="2" placeholder="mis. kolektor ambil faktur ke toko besok pagi, serahkan ke admin piutang sebelum jam 12" style="resize:vertical;"></textarea>
+        <div id="stkAjuRowTdk" style="display:contents;"><label class="small" style="padding-top:8px;"><b>Tindakan</b></label>
+        <textarea class="inp" id="stkAjuTdk" rows="2" placeholder="mis. kolektor ambil faktur ke toko besok pagi, serahkan ke admin piutang sebelum jam 12" style="resize:vertical;"></textarea></div>
       </div>
       <div class="small" id="stkAjuErr" style="color:var(--urgent);margin-top:10px;"></div>
     </div>
@@ -1424,6 +1424,16 @@
   const stkCanCek = () => role === 'full' || role === 'adminpiu';
   const stkLewat = i => i.jadwal && stkData.today && String(i.jadwal) < String(stkData.today);
   const STK_HASIL = { GAGAL: 'Gagal', SEBAGIAN: 'Bayar sebagian', KOSONG: 'Tidak diisi' };
+  /* batas faktur TIDAK ADA harus kembali = H+1 sesudah dicatat (Minggu → Senin), mulai 10-Des-2026.
+     Lewat batas & belum disetujui kembali → Rekap Tagih dikunci (server: _stk_blokir 'telat_kembali') */
+  const stkBatasKembali = i => {
+    if (!i.dicek_at) return null;
+    const w = stWit(i.dicek_at); if (isNaN(w)) return null;
+    const d0 = w.toISOString().slice(0, 10); if (d0 < '2026-12-10') return null;
+    const d = new Date(d0 + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + (d.getUTCDay() === 6 ? 2 : 1));
+    return d.toISOString().slice(0, 10);
+  };
+  const stkTelat = i => { const b = stkBatasKembali(i); return !!(b && stkData.today && b < String(stkData.today).slice(0, 10)); };
   async function stkLoad() {
     const err = document.getElementById('stkErr');
     try { stkData = (await rpc('stk_get', { p_days: stkDays })) || {}; err.innerHTML = ''; }
@@ -1450,15 +1460,18 @@
     if (stkKol && !kols.includes(stkKol)) stkKol = '';
     const subNote = stkData.belum_submit.length ? `<div class="errNote">Hasil tagih <b>belum di-submit</b>: ${stkData.belum_submit.map(x =>
       `${stDm(x.tgl_tagih)} ${esc(x.kolektor || '')} (${x.n} faktur)`).join(', ')}. Admin kolektor submit dulu di tab Hasil Tagih — selama belum, Rekap Tagih dikunci.</div>` : '';
+    const telat = stkData.sudah.filter(i => i.status === 'TIDAK ADA' && stkTelat(i) && !/HASAN|KATENAN/i.test(i.kolektor || ''));
+    const telatNote = telat.length ? `<div class="errNote">🔒 <b>${telat.length} faktur tidak kembali sudah lewat H+1</b>: ${telat.map(i => esc(i.invoice_no)).join(', ')} —
+      Rekap Tagih dikunci sampai faktur kembali (sub-tab Sudah dicek → Ajukan sudah kembali → approve Full Access).</div>` : '';
     const AJU_ST = { MENUNGGU: '<span class="badge" style="background:rgba(230,170,40,.18);color:#b07a00;">⏳ MENUNGGU</span>',
       DISETUJUI: '<b style="color:var(--ok)">✓ DISETUJUI</b>', DITOLAK: '<span class="badge URGENT">DITOLAK</span>', BATAL: '<span class="muted">BATAL</span>' };
-    const ajuF = stkAju.filter(a => (a.items || []).some(i => stkFilt({ ...i, catatan: a.alasan + ' ' + a.keterangan + ' ' + a.tindakan })));
+    const ajuF = stkAju.filter(a => (a.items || []).some(i => stkFilt({ ...i, catatan: [a.alasan, a.keterangan, a.tindakan].join(' ') })));
     const table = isA
       ? `<thead><tr><th>#</th><th>Status</th><th>Faktur</th><th>Alasan</th><th>Tindakan</th><th>Diajukan</th><th>Diputus</th><th></th></tr></thead>
           <tbody>${stkAjuErr ? `<tr><td colspan="8"><div class="errNote">Gagal memuat pengajuan: ${esc(stkAjuErr)} (SQL stk_tidak_kembali_aju.sql sudah di-run?)</div></td></tr>` : ''}${ajuF.map(a => `<tr>
-            <td>${a.id}</td><td>${AJU_ST[a.status] || esc(a.status)}</td>
+            <td>${a.id}</td><td>${a.jenis === 'KEMBALI' ? '<b style="color:var(--ok)">↩ Sudah kembali</b>' : '<b style="color:var(--urgent)">✗ Tidak kembali</b>'}<br>${AJU_ST[a.status] || esc(a.status)}</td>
             <td class="small">${(a.items || []).map(i => `<span class="brTag ${esc(i.branch)}">${esc(i.branch)}</span> <span class="invNo">${esc(i.invoice_no)}</span> ${esc(i.customer || '')} · ${esc(i.kolektor || '')} · ${fmt(i.amount)}`).join('<br>')}</td>
-            <td class="wrapTxt small"><b>${esc(a.alasan)}</b><br>${esc(a.keterangan)}</td><td class="wrapTxt small">${esc(a.tindakan)}</td>
+            <td class="wrapTxt small"><b>${esc(a.alasan || '')}</b><br>${esc(a.keterangan || '')}</td><td class="wrapTxt small">${esc(a.tindakan || '')}</td>
             <td class="small">${stTime(a.diajukan_at)} · ${esc(a.diajukan_oleh || '')}</td>
             <td class="small">${a.putus_at ? `${stTime(a.putus_at)} · ${esc(a.putus_oleh || '')}${a.putus_alasan ? `<br><i>${esc(a.putus_alasan)}</i>` : ''}` : ''}</td>
             <td class="actions">${a.status === 'MENUNGGU' && stkCanCek() ? `<button class="btn sm" data-stkajubatal="${a.id}">Batal</button>` : ''}</td></tr>`).join('')
@@ -1476,19 +1489,23 @@
       : `<thead><tr><th>Tgl tagih</th><th>Kolektor</th><th>Branch</th><th>No Faktur</th><th>Customer</th><th class="num">Nilai</th><th>Fisik</th><th>Catatan</th><th>Dicek</th><th></th></tr></thead>
           <tbody>${sudah.map(i => `<tr><td>${stDm(i.tgl_tagih)}</td><td>${esc(i.kolektor || '')}</td><td><span class="brTag ${esc(i.branch)}">${esc(i.branch)}</span></td>
             <td class="invNo">${esc(i.invoice_no)}</td><td class="wrapTxt">${esc(i.customer)}</td><td class="num">${fmt(i.amount)}</td>
-            <td>${i.status === 'TIDAK ADA' ? '<span class="badge URGENT">TIDAK ADA</span>' : `<b style="color:var(--ok)">ADA</b>${i.ketemu_at ? ' <span class="small muted">(ketemu)</span>' : ''}`}</td>
+            <td>${i.status === 'TIDAK ADA' ? '<span class="badge URGENT">TIDAK ADA</span>' + (stkBatasKembali(i) ? `<div class="small" style="margin-top:3px;${stkTelat(i) ? 'color:var(--urgent);font-weight:700;' : ''}">batas kembali ${stHari(stkBatasKembali(i))}${stkTelat(i) ? ' · LEWAT 🔒' : ''}</div>` : '')
+              : `<b style="color:var(--ok)">ADA</b>${i.ketemu_at ? ' <span class="small muted">(ketemu)</span>' : ''}`}</td>
             <td class="wrapTxt small">${esc(i.catatan || '')}</td>
             <td class="small">${stTime(i.dicek_at)} · ${esc(i.dicek_oleh || '')}${i.ketemu_at ? `<br>ketemu ${stTime(i.ketemu_at)} · ${esc(i.ketemu_oleh || '')}` : ''}</td>
-            <td class="actions">${i.status === 'TIDAK ADA' && stkCanCek() ? `<button class="btn sm primary" data-stkfound="${i.item_id}">Ketemu</button>` : ''}
+            <td class="actions">${i.status !== 'TIDAK ADA' || !stkCanCek() ? ''
+              : stkAjuMap.has(String(i.item_id)) ? '<span class="small" style="color:#b07a00;">⏳ menunggu approval kembali</span>'
+              : role === 'full' ? `<button class="btn sm primary" data-stkfound="${i.item_id}">Ketemu</button>`
+              : `<button class="btn sm primary" data-stkback="${i.item_id}">Ajukan sudah kembali</button>`}
               ${role === 'full' ? `<button class="btn sm" data-stkun="${i.id}">Batal</button>` : ''}</td></tr>`).join('')
             || '<tr><td colspan="10" class="muted" style="text-align:center;padding:20px;">Belum ada faktur dicek.</td></tr>'}</tbody>`;
-    document.getElementById('stkBody').innerHTML = subNote + `
+    document.getElementById('stkBody').innerHTML = subNote + telatNote + `
       <div class="card"><div class="hd" style="flex-wrap:wrap;gap:10px;">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <div class="seg" id="stkViewSeg" style="height:34px;">
               <button data-stkv="belum" class="${isB ? 'active' : ''}">Belum dicek (${stkData.belum.length})</button>
               <button data-stkv="sudah" class="${stkView === 'sudah' ? 'active' : ''}">Sudah dicek${hilangN ? ` · <span style="color:var(--urgent)">${hilangN} tidak ada</span>` : ''}</button>
-              <button data-stkv="aju" class="${isA ? 'active' : ''}">Pengajuan tidak kembali${ajuN ? ` · <span style="color:#b07a00">${ajuN} menunggu</span>` : ''}</button></div>
+              <button data-stkv="aju" class="${isA ? 'active' : ''}">Pengajuan${ajuN ? ` · <span style="color:#b07a00">${ajuN} menunggu</span>` : ''}</button></div>
             ${isB ? '' : `<select class="inp" id="stkDaysSel" style="height:34px;width:auto;">${[[30, '30 hari terakhir'], [90, '90 hari terakhir'], [365, '1 tahun terakhir'], [36500, 'Semua']].map(([v, t]) => `<option value="${v}" ${stkDays === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`}
             <div id="stkBranchPills">${['', 'KSI', 'ABP', 'DAF'].map(b => `<button class="pill ${stkBr === b ? 'active' : ''}" data-b="${b}">${b || 'Semua'}</button>`).join('')}</div>
             <input type="text" class="inp" id="stkQ" placeholder="Search..." autocomplete="off" style="min-width:220px;height:34px;"></div>
@@ -1595,10 +1612,35 @@
   }
   /* Pengajuan faktur tidak kembali: admin piutang ajukan (alasan + keterangan + tindakan) → Full Access approve
      di Pusat Issue tab Approval. Full Access sendiri = langsung dicatat TIDAK ADA (form sama). */
-  function stkAjuOpen() {
-    const sel = stkBelumList().filter(i => stkSel.has(stkKey(i)) && !stkAjuMap.has(stkKey(i)));
+  function stkAjuOpen(kembali) {
+    // kembali = [faktur TIDAK ADA] → pengajuan "sudah kembali" (hanya keterangan, boleh kosong)
+    const sel = kembali || stkBelumList().filter(i => stkSel.has(stkKey(i)) && !stkAjuMap.has(stkKey(i)));
     if (!sel.length || stkBusy) return;
-    const m = document.getElementById('stkAjuModal'), full = role === 'full';
+    const m = document.getElementById('stkAjuModal'), full = role === 'full' && !kembali;
+    document.getElementById('stkAjuRowAl').style.display = document.getElementById('stkAjuRowTdk').style.display = kembali ? 'none' : 'contents';
+    document.getElementById('stkAjuKetLbl').textContent = kembali ? 'Catatan' : 'Keterangan';
+    document.getElementById('stkAjuKet').placeholder = kembali ? 'mis. diantar kolektor 11-Des pagi (boleh kosong)' : 'mis. toko minta faktur ditinggal untuk dicek pemilik, kembali Senin';
+    if (kembali) {
+      document.getElementById('stkAjuTitle').textContent = `Ajukan ${sel.length} faktur sudah kembali`;
+      document.getElementById('stkAjuMeta').textContent = 'Fisik faktur asli sudah di tangan admin piutang. Full Access approve → faktur jadi ADA.';
+      document.getElementById('stkAjuOk').textContent = 'Kirim pengajuan';
+      document.getElementById('stkAjuBody').innerHTML = sel.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.kolektor || '')}</td><td><span class="brTag ${esc(i.branch)}">${esc(i.branch)}</span></td>
+        <td class="invNo">${esc(i.invoice_no)}</td><td class="wrapTxt">${esc(i.customer)}</td><td class="num">${fmt(i.amount)}</td></tr>`).join('');
+      document.getElementById('stkAjuKet').value = ''; document.getElementById('stkAjuErr').textContent = '';
+      m.classList.remove('hidden'); document.getElementById('stkAjuKet').focus();
+      document.getElementById('stkAjuOk').onclick = async () => {
+        const er = document.getElementById('stkAjuErr'), b = document.getElementById('stkAjuOk');
+        b.disabled = true; er.textContent = '';
+        try {
+          await rpc('stk_aju_kembali_kirim', { p_items: sel.map(i => ({ item_id: i.item_id })), p_catatan: document.getElementById('stkAjuKet').value.trim() || null });
+          m.classList.add('hidden');
+          await stkLoad();
+          stkMsg(`✓ Pengajuan sudah kembali (${sel.length} faktur) dikirim — menunggu approval Full Access.`, true);
+        } catch (e) { er.textContent = 'Gagal: ' + (e.message || e); }
+        finally { b.disabled = false; }
+      };
+      return;
+    }
     document.getElementById('stkAjuTitle').textContent = full ? `${sel.length} faktur TIDAK ADA` : `Ajukan ${sel.length} faktur tidak kembali`;
     document.getElementById('stkAjuMeta').textContent = full ? 'Full Access: langsung dicatat TIDAK ADA (tanpa approval)'
       : 'Full Access harus approve dulu — selama menunggu, Rekap Tagih (tagihan besok) tetap dikunci';
@@ -1628,7 +1670,9 @@
     };
   }
   document.getElementById('tab-kembali').addEventListener('click', async e => {
-    const f = e.target.closest('[data-stkfound]'), un = e.target.closest('[data-stkun]'), ab = e.target.closest('[data-stkajubatal]');
+    const f = e.target.closest('[data-stkfound]'), un = e.target.closest('[data-stkun]'), ab = e.target.closest('[data-stkajubatal]'),
+          bk = e.target.closest('[data-stkback]');
+    if (bk) { const i = stkData.sudah.find(x => String(x.item_id) === bk.dataset.stkback); if (i) stkAjuOpen([i]); return; }
     if (ab) {
       const a = stkAju.find(x => String(x.id) === ab.dataset.stkajubatal);
       if (!a || !confirm(`Batalkan pengajuan #${a.id} (${(a.items || []).length} faktur)? Faktur kembali ke daftar belum dicek.`)) return;
@@ -1654,13 +1698,15 @@
   async function stkLoadBlok(tgl) {
     try { rkBlok = (await rpc('stk_status_rekap', { p_tgl: tgl || null })) || null; } catch (e) { rkBlok = null; }
   }
-  const rkBlocked = () => !!(rkBlok && !rkBlok.bebas && ((rkBlok.belum_cek || []).length || (rkBlok.belum_submit || []).length || (rkBlok.menunggu || []).length));
+  const rkBlocked = () => !!(rkBlok && !rkBlok.bebas && ((rkBlok.belum_cek || []).length || (rkBlok.belum_submit || []).length || (rkBlok.menunggu || []).length || (rkBlok.telat_kembali || []).length));
   function rkBlokNote() {
     if (!rkBlok || rkBlok.bebas) return '';   // Full Access tidak dikunci -> tidak perlu peringatan
     const f = a => (a || []).map(x => `${stDm(x.tgl_tagih)} ${esc(x.kolektor || '')} (${x.n} faktur)`).join(', ');
     const s = [];
     if ((rkBlok.belum_submit || []).length) s.push(`Hasil tagih <b>belum di-submit</b>: ${f(rkBlok.belum_submit)} — submit dulu di tab Hasil Tagih.`);
     if ((rkBlok.belum_cek || []).length) s.push(`Faktur gagal tagih <b>belum dicek fisik</b> admin piutang: ${f(rkBlok.belum_cek)} — tunggu dicek di tab Cek Faktur Kembali.`);
+    if ((rkBlok.telat_kembali || []).length) s.push(`Faktur <b>tidak kembali lewat H+1</b>: ${(rkBlok.telat_kembali || []).map(x =>
+      `${stDm(x.tgl_tagih)} ${esc(x.kolektor || '')} (${x.n} faktur, batas ${stDm(x.batas)})`).join(', ')} — Rekap Tagih dibuka setelah faktur kembali (Ajukan sudah kembali → approve Full Access).`);
     if ((rkBlok.menunggu || []).length) s.push(`Faktur <b>tidak kembali menunggu approval Full Access</b>: ${f(rkBlok.menunggu)} — Rekap Tagih dibuka setelah di-approve.`);
     if (!s.length) return '';
     return `<div class="errNote">${rkBlok.bebas ? '⚠ (Full Access tidak dikunci) ' : '🔒 Rekap Tagih dikunci. '}${s.join('<br>')}</div>`;
