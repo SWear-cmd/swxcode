@@ -63,6 +63,51 @@
   .item .pic{border:0;background:var(--pri2);border-radius:10px;font-size:18px;padding:6px 9px;align-self:flex-start}
   .kosong{color:var(--mut);text-align:center;padding:16px;font-size:14px}
 
+  /* Tab Tulis / Baca */
+  .seg{display:flex;background:#e6e7ef;border-radius:12px;padding:3px;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px;font-size:15px;font-weight:600;color:var(--mut)}
+  .seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .hide{display:none!important}
+
+  /* Baca */
+  .cari{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .cari input{flex:1;border:0;outline:0;font:inherit;padding:11px 0;background:none;color:var(--ink)}
+  .cari button{border:0;background:none;color:var(--mut);font-size:18px;padding:4px}
+  .fcats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+  .fcats::-webkit-scrollbar{display:none}
+  .fcats button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 12px;font-size:14px;color:var(--ink)}
+  .fcats button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  .hari{font-size:13px;font-weight:700;color:var(--mut);margin:16px 4px 6px;text-transform:uppercase;letter-spacing:.3px}
+  .grp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .ent{display:flex;gap:10px;padding:11px 12px;border-top:1px solid var(--line);cursor:pointer}
+  .ent:first-child{border-top:0}
+  .ent:active{background:#f7f7fb}
+  .ent .em{font-size:20px;line-height:1.35}
+  .ent .t{flex:1;min-width:0}
+  .ent .tt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ent .pv{font-size:14px;color:var(--mut);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .ent .meta{font-size:12px;color:var(--mut);margin-top:3px}
+  .ent .ic{font-size:15px;align-self:center;opacity:.7}
+  .lagi{display:block;width:100%;margin:14px 0;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px;font-size:15px;color:var(--pri);font-weight:600}
+
+  /* Lembar detail */
+  #sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:25}
+  #sheet .pane{background:var(--card);width:100%;max-width:560px;max-height:88vh;border-radius:18px 18px 0 0;
+    display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  #sheet .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  #sheet .hd .em{font-size:26px}
+  #sheet .hd .k{flex:1;font-size:14px;color:var(--mut)}
+  #sheet .hd .k b{display:block;color:var(--ink);font-size:15px}
+  #sheet .hd button{border:0;background:#f0f1f5;border-radius:50%;width:34px;height:34px;font-size:18px;color:var(--mut)}
+  #sheet .bd{overflow-y:auto;padding:14px 16px 20px}
+  #sheet .jd{font-size:19px;font-weight:700;margin-bottom:8px;word-break:break-word}
+  #sheet .isi{font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+  #sheet .isi a, .ent a{color:var(--pri)}
+  #sheet .tag{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:8px;padding:3px 8px;font-size:13px;margin:0 6px 8px 0}
+  #sheet .ft{margin-top:12px}
+  #sheet .ft img{width:100%;border-radius:12px;display:block}
+  #sheet .ft .kosong{padding:8px 0;text-align:left}
+
   #login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
   #login .card{background:var(--card);border-radius:18px;padding:24px;width:100%;max-width:340px;text-align:center;border:1px solid var(--line)}
   #login img{width:72px;height:72px;border-radius:18px}
@@ -91,6 +136,9 @@
     <button class="iconbtn" id="keluarBtn" title="Keluar">⏻</button>
   </header>
 
+  <div class="seg" id="seg"><button data-v="tulis" class="on">✏️ Tulis</button><button data-v="baca">📖 Baca</button></div>
+
+  <div id="vTulis">
   <div class="cats" id="cats"></div>
 
   <div class="box">
@@ -102,9 +150,21 @@
     </div>
   </div>
 
-  <h2><span>Catatan terakhir</span><button class="iconbtn" id="muatBtn" title="Muat ulang">⟳</button></h2>
+  <h2><span>Baru disimpan</span><button class="iconbtn" id="lihatSemua" style="font-size:14px;color:var(--pri);font-weight:600">Lihat semua ›</button></h2>
   <div id="list"><div class="kosong">Memuat...</div></div>
+  </div>
+
+  <div id="vBaca" class="hide">
+    <div class="cari"><span>🔍</span><input id="cariIn" type="search" placeholder="Search..."><button id="cariX" class="hide">×</button></div>
+    <div class="fcats" id="fcats"></div>
+    <div id="bList"><div class="kosong">Memuat...</div></div>
+  </div>
 </div>
+
+<div id="sheet"><div class="pane">
+  <div class="hd"><div class="em" id="shEm"></div><div class="k" id="shK"></div><button id="shX">×</button></div>
+  <div class="bd" id="shBd"></div>
+</div></div>
 
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undoBtn">Batal</button></div>
 <div id="viewer"><img id="viewerImg" alt=""></div>
@@ -253,38 +313,141 @@ $("undoBtn").onclick = async () => {
   catch(e){ alert("Gagal batal: " + e.message); }
 };
 
-// ---------- Daftar terakhir ----------
-$("muatBtn").onclick = () => muat();
+// ---------- Data catatan ----------
+const ROWS = new Map();          // id → baris (untuk lembar detail)
+let FOTO = new Set();            // id yang punya foto
+async function ambil(opt){
+  const rows = (await rpc("diary_search", {
+    p_category: opt.cat || null, p_keyword: opt.q || null, p_date_from: null, p_date_to: null,
+    p_status: null, p_location: null, p_entity: null, p_review_state: null, p_limit: opt.limit
+  }) || []).sort((a,b) => String(b.event_date||"").localeCompare(String(a.event_date||"")) || (b.id||0) - (a.id||0));
+  rows.forEach(r => ROWS.set(Number(r.id), r));
+  if (rows.length) {
+    try { (await rpc("diary_foto_ada", { p_ids: rows.map(r => r.id) }) || []).forEach(i => FOTO.add(Number(i))); } catch(e){}
+  }
+  return rows;
+}
+// isi tanpa baris judul (judul = baris pertama isi)
+function isiSaja(r){
+  let d = String(r.detail || "").trim(), t = String(r.title || "").trim();
+  if (d === t) return "";
+  if (t && d.startsWith(t)) d = d.slice(t.length).trim();
+  return d;
+}
+function linkify(s){ return esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`); }
+function ekstra(r){
+  return [r.status, r.kalori != null ? r.kalori + " kkal" : "", r.nominal != null ? "Rp " + Number(r.nominal).toLocaleString("id-ID") : ""].filter(Boolean);
+}
+function barisHtml(r, tampilTgl){
+  const pv = isiSaja(r).replace(/\s+/g, " ");
+  const meta = [esc(r.category), tampilTgl ? fmtTgl(r.event_date) : "", ...ekstra(r).map(esc)].filter(Boolean).join(" · ");
+  const ic = (FOTO.has(Number(r.id)) ? "📷" : "") + (/https?:\/\//.test(r.detail || "") ? "🔗" : "");
+  return `<div class="ent" data-id="${r.id}"><div class="em">${EMOJI[r.category] || "📝"}</div>
+    <div class="t"><div class="tt">${esc(r.title)}</div>${pv ? `<div class="pv">${esc(pv)}</div>` : ""}<div class="meta">${meta}</div></div>
+    ${ic ? `<div class="ic">${ic}</div>` : ""}</div>`;
+}
+function namaHari(iso){
+  if (!iso) return "Tanpa tanggal";
+  const h = hariIni(), k = new Date(Date.parse(h) - 864e5).toISOString().slice(0,10);
+  if (iso.slice(0,10) === h) return "Hari ini";
+  if (iso.slice(0,10) === k) return "Kemarin";
+  const HR = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  return HR[new Date(iso.slice(0,10) + "T00:00:00Z").getUTCDay()] + ", " + fmtTgl(iso);
+}
+
+// ---------- Tab Tulis: 3 catatan terakhir ----------
 async function muat(){
   try {
-    const rows = (await rpc("diary_search", {
-      p_category: null, p_keyword: null, p_date_from: null, p_date_to: null,
-      p_status: null, p_location: null, p_entity: null, p_review_state: null, p_limit: 30
-    }) || []).sort((a,b) => (b.id||0) - (a.id||0));
-    let adaFoto = new Set();
-    if (rows.length) {
-      try { adaFoto = new Set((await rpc("diary_foto_ada", { p_ids: rows.map(r => r.id) }) || []).map(Number)); } catch(e){}
-    }
-    $("list").innerHTML = rows.length ? rows.map(r => {
-      const det = r.detail && r.detail !== r.title ? `<div class="det">${esc(r.detail)}</div>` : "";
-      const ext = [r.status, r.kalori != null ? r.kalori + " kkal" : "", r.nominal != null ? "Rp " + Number(r.nominal).toLocaleString("id-ID") : ""].filter(Boolean).join(" · ");
-      return `<div class="item"><div class="em">${EMOJI[r.category] || "📝"}</div>
-        <div class="t"><div class="tt">${esc(r.title)}</div>
-        <div class="dt">${esc(r.category)} · ${fmtTgl(r.event_date)}${ext ? " · " + esc(ext) : ""}</div>${det}</div>
-        ${adaFoto.has(Number(r.id)) ? `<button class="pic" data-id="${r.id}">🖼️</button>` : ""}</div>`;
-    }).join("") : `<div class="kosong">Belum ada catatan</div>`;
+    const rows = (await ambil({ limit: 3 })).sort((a,b) => (b.id||0) - (a.id||0));
+    $("list").innerHTML = rows.length ? `<div class="grp">${rows.map(r => barisHtml(r, true)).join("")}</div>` : `<div class="kosong">Belum ada catatan</div>`;
   } catch(e){
     $("list").innerHTML = `<div class="kosong">Gagal memuat: ${esc(e.message)}</div>`;
   }
+  if (VIEW === "baca") muatBaca();
 }
-$("list").onclick = async e => {
-  const b = e.target.closest(".pic"); if (!b) return;
-  b.textContent = "…";
-  try { const d = await rpc("diary_foto_get", { p_entry_id: +b.dataset.id }); if (d) { $("viewerImg").src = d; $("viewer").style.display = "flex"; } }
-  catch(err){ alert(err.message); }
-  b.textContent = "🖼️";
+
+// ---------- Tab Baca ----------
+let VIEW = "tulis", bCat = null, bQ = "", bLimit = 50, bTimer = null, bNo = 0;
+function pindah(v){
+  VIEW = v; lsSet("diary_tab", v);
+  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("vTulis").classList.toggle("hide", v !== "tulis");
+  $("vBaca").classList.toggle("hide", v !== "baca");
+  if (v === "baca" && PIN) muatBaca();
+}
+$("seg").onclick = e => { const b = e.target.closest("button"); if (b) pindah(b.dataset.v); };
+$("lihatSemua").onclick = () => pindah("baca");
+
+$("fcats").innerHTML = `<button data-c="" class="on">Semua</button>` + CATS.map(([n,e]) => `<button data-c="${n}">${e} ${n}</button>`).join("");
+$("fcats").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  bCat = b.dataset.c || null; bLimit = 50;
+  document.querySelectorAll("#fcats button").forEach(x => x.classList.toggle("on", x === b));
+  muatBaca();
+};
+$("cariIn").oninput = () => {
+  $("cariX").classList.toggle("hide", !$("cariIn").value);
+  clearTimeout(bTimer); bTimer = setTimeout(() => { bQ = $("cariIn").value.trim(); bLimit = 50; muatBaca(); }, 350);
+};
+$("cariX").onclick = () => { $("cariIn").value = ""; $("cariIn").oninput(); };
+
+async function muatBaca(){
+  const no = ++bNo;
+  if (!$("bList").querySelector(".grp")) $("bList").innerHTML = `<div class="kosong">Memuat...</div>`;
+  try {
+    const rows = await ambil({ cat: bCat, q: bQ, limit: bLimit });
+    if (no !== bNo) return;
+    if (!rows.length) { $("bList").innerHTML = `<div class="kosong">${bQ || bCat ? "Tidak ada yang cocok" : "Belum ada catatan"}</div>`; return; }
+    let html = "", hari = null;
+    rows.forEach(r => {
+      const h = String(r.event_date || "").slice(0,10);
+      if (h !== hari) { html += (hari !== null ? "</div>" : "") + `<div class="hari">${namaHari(h)}</div><div class="grp">`; hari = h; }
+      html += barisHtml(r, false);
+    });
+    html += "</div>";
+    if (rows.length >= bLimit) html += `<button class="lagi" id="lagiBtn">Muat lebih banyak</button>`;
+    $("bList").innerHTML = html;
+  } catch(e){
+    if (no === bNo) $("bList").innerHTML = `<div class="kosong">Gagal memuat: ${esc(e.message)}</div>`;
+  }
+}
+$("bList").addEventListener("click", e => {
+  if (e.target.id === "lagiBtn") { bLimit += 50; e.target.textContent = "Memuat..."; muatBaca(); }
+});
+
+// ---------- Lembar detail ----------
+document.addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const el = e.target.closest(".ent"); if (!el) return;
+  bukaDetail(Number(el.dataset.id));
+});
+async function bukaDetail(id){
+  const r = ROWS.get(id); if (!r) return;
+  $("shEm").textContent = EMOJI[r.category] || "📝";
+  $("shK").innerHTML = `<b>${esc(r.category)}</b>${namaHari(r.event_date)}`;
+  const isi = isiSaja(r);
+  const tags = [...ekstra(r), r.location, r.entity].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join("");
+  const adaFoto = FOTO.has(id);
+  $("shBd").innerHTML = `<div class="jd">${linkify(r.title)}</div>${tags ? `<div>${tags}</div>` : ""}
+    ${isi ? `<div class="isi">${linkify(isi)}</div>` : ""}
+    ${adaFoto ? `<div class="ft" id="shFt"><div class="kosong">Memuat foto...</div></div>` : ""}`;
+  $("shBd").scrollTop = 0;
+  $("sheet").style.display = "flex";
+  if (adaFoto) {
+    try {
+      const d = await rpc("diary_foto_get", { p_entry_id: id });
+      if ($("shFt")) $("shFt").innerHTML = d ? `<img src="${d}" alt="" id="shImg">` : `<div class="kosong">Foto tidak ada</div>`;
+    } catch(err){ if ($("shFt")) $("shFt").innerHTML = `<div class="kosong">Foto gagal: ${esc(err.message)}</div>`; }
+  }
+}
+function tutupDetail(){ $("sheet").style.display = "none"; $("shBd").innerHTML = ""; }
+$("shX").onclick = tutupDetail;
+$("sheet").onclick = e => {
+  if (e.target === $("sheet")) return tutupDetail();
+  if (e.target.id === "shImg") { $("viewerImg").src = e.target.src; $("viewer").style.display = "flex"; }
 };
 $("viewer").onclick = () => { $("viewer").style.display = "none"; $("viewerImg").src = ""; };
+pindah(lsGet("diary_tab") === "baca" ? "baca" : "tulis");
 
 // ---------- Mulai ----------
 if ("serviceWorker" in navigator && location.protocol === "https:") {
