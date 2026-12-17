@@ -110,6 +110,7 @@
   .subnav button{background:none;color:var(--muted);border:none;border-bottom:2px solid transparent;border-radius:0;padding:8px 14px;}
   .subnav button.active{color:var(--accent);border-bottom-color:var(--accent);}
   #bpjsTable td.num,#bpjsTable th.num{text-align:right;}
+  #thrTable tr.foot td{font-weight:700;background:#f6f8fa;position:sticky;bottom:0;}
   #bpjsTable tr.foot td{font-weight:700;background:#f6f8fa;position:sticky;bottom:0;}
   #bpjsBhTable td.num,#bpjsBhTable th.num{text-align:right;}
   #bpjsBhTable tr.foot td{font-weight:700;background:#f6f8fa;}
@@ -249,6 +250,7 @@
     <div class="nav-btns">
       <button data-tab="karyawan">Data Karyawan</button>
       <button data-tab="bpjs">BPJS</button>
+      <button data-tab="thr">THR</button>
     </div>
   </div>
   <div class="nav-grp">
@@ -309,6 +311,7 @@
         <button data-am="aki" onclick="amSub('aki')">Aki <span class="ia-cnt" id="amCntAki" style="display:none;background:var(--ok)"></span></button>
         <button data-am="service" onclick="amSub('service')">Request Service <span class="ia-cnt" id="amCntSvc" style="display:none"></span></button>
         <button data-am="sparepart" onclick="amSub('sparepart')">Sparepart <span class="ia-cnt" id="amCntSp" style="display:none"></span></button>
+        <button data-am="oli" onclick="amSub('oli')">Oli Bulanan <span class="ia-cnt" id="amCntOli" style="display:none"></span></button>
       </div>
       <div class="row">
         <button class="secondary" onclick="amLoad()">Muat / Refresh</button>
@@ -456,6 +459,45 @@
       </div>
     </div>
   </div>
+  <div class="modal-bg" id="thrHModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal" style="width:min(440px,94vw)">
+      <h3 id="thrh_title">Tambah Karyawan Harian (THR)</h3>
+      <label>Nama<input id="thrh_nama" style="width:100%"></label>
+      <div class="row" style="margin-top:10px">
+        <label class="chk"><input type="radio" name="thrh_bag" value="GUDANG" checked> Karyawan Gudang</label>
+        <label class="chk"><input type="radio" name="thrh_bag" value="MOBIL"> Karyawan Mobil</label>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label class="chk"><input type="radio" name="thrh_agama" value="ISLAM" onchange="thrHCalc()"> Islam</label>
+        <label class="chk"><input type="radio" name="thrh_agama" value="KRISTEN" onchange="thrHCalc()"> Kristen</label>
+      </div>
+      <label style="display:block;margin-top:8px">Tanggal masuk<input type="date" id="thrh_tgl" oninput="thrHCalc()"></label>
+      <p class="muted" id="thrh_masa" style="margin:6px 0"></p>
+      <p id="thrh_err" style="color:var(--danger);min-height:1em"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="secondary" onclick="document.getElementById('thrHModal').style.display='none'">Batal</button>
+        <button id="thrh_save" onclick="thrHSave()">Simpan</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-bg" id="thrAjuModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal" style="width:min(460px,94vw)">
+      <h3 id="thra_title">Ajukan THR</h3>
+      <p class="muted" id="thra_sub"></p>
+      <table style="width:100%">
+        <tr><td>Karyawan bulanan</td><td class="num" id="thra_bul"></td></tr>
+        <tr><td>Karyawan harian</td><td class="num" id="thra_har"></td></tr>
+        <tr><td><b>Total</b></td><td class="num"><b id="thra_tot"></b></td></tr>
+      </table>
+      <label style="display:block;margin-top:10px">Tanggal bayar<input type="date" id="thra_tgl"></label>
+      <label style="display:block;margin-top:8px">Catatan<input id="thra_cat" style="width:100%"></label>
+      <p id="thra_err" style="color:var(--danger);min-height:1em"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="secondary" onclick="document.getElementById('thrAjuModal').style.display='none'">Batal</button>
+        <button id="thra_save" onclick="thrAjuSave()">Ajukan</button>
+      </div>
+    </div>
+  </div>
   <div class="modal-bg" id="ajuModal" onclick="if(event.target===this)this.style.display='none'">
     <div class="modal" style="width:min(460px,94vw)">
       <h3 id="aju_title">Ajukan Pembayaran BPJS</h3>
@@ -510,6 +552,34 @@
       <table id="bpjsTable"><thead><tr><th class="num" style="width:40px">No</th><th>Nama</th><th>Cabang</th><th>Jabatan</th>
         <th class="num">Potongan Gaji</th><th class="num">Dibayar Perusahaan</th><th class="num">Total</th><th style="width:40px"></th></tr></thead>
       <tbody id="bpjsBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- THR (pengajuan per agama, SQL sql/thr.sql) -->
+  <div class="tab" id="tab-thr">
+    <div class="card">
+      <div class="subnav">
+        <button class="active" data-thr="ISLAM" onclick="thrSub('ISLAM')">Islam</button>
+        <button data-thr="KRISTEN" onclick="thrSub('KRISTEN')">Kristen</button>
+        <button data-thr="HARIAN" onclick="thrSub('HARIAN')">Karyawan Harian (manual)</button>
+        <button data-thr="AUDIT" onclick="thrSub('AUDIT')">🔍 Audit <span id="thr_audit_n"></span></button>
+      </div>
+      <div class="row">
+        <label>Tahun <input id="thr_year" type="number" style="width:90px" onchange="loadThr()"></label>
+        <label title="Masa kerja dihitung dari tanggal masuk sampai tanggal ini">Hitung s/d <input id="thr_tgl" type="date" onchange="renderThr()"></label>
+        <label>UMR <input id="thr_umr" inputmode="numeric" style="width:120px" onchange="thrUmrFix()"></label>
+        <button class="secondary" onclick="loadThr()">Muat / Refresh</button>
+        <input id="thr_q" placeholder="Search..." oninput="renderThr()" style="min-width:200px">
+        <span class="muted" id="thr_info"></span>
+        <button class="secondary" id="thr_addbtn" style="margin-left:auto;display:none" onclick="thrHOpen()">+ Karyawan Harian</button>
+        <button id="thr_ajubtn" onclick="thrAjuOpen()">Ajukan THR</button>
+      </div>
+      <p class="muted" id="thr_rule">Masa kerja ≥ 12 bulan = 1 × UMR. Di bawah 12 bulan = (hari kerja ÷ 30, dibulatkan ke bawah) ÷ 12 × UMR. Kelompok Kristen termasuk Katolik.</p>
+      <p class="muted" id="thr_aju" style="margin-top:-4px"></p>
+      <p id="thr_warn" style="margin-top:-4px;color:#92620a"></p>
+      <div class="tbl-wrap">
+      <table id="thrTable"><thead id="thrHead"></thead><tbody id="thrBody"></tbody></table>
       </div>
     </div>
   </div>
@@ -760,6 +830,7 @@ document.querySelectorAll('nav button').forEach(btn=>{
     if (btn.dataset.tab === 'slip' && PIN && !(window._slipData||[]).length) slipRefresh();
     if (btn.dataset.tab === 'karyawan' && PIN) kyReload();
     if (btn.dataset.tab === 'bpjs' && PIN && !window._bpjsData) loadBpjs();
+    if (btn.dataset.tab === 'thr' && PIN && !window._thrLoaded) loadThr();
     if (btn.dataset.tab === 'gajimingguan' && PIN) gmInit();
     if (btn.dataset.tab === 'issueadmin' && PIN) loadIssueAdmin();
     if (btn.dataset.tab === 'armada' && PIN && !window._amLoaded) amLoad();
@@ -1803,14 +1874,17 @@ async function loadBpjs(){
   if (!m || !y) return;
   if (!employees.length) await loadEmployees();
   const sb = getSupabase();
-  const [pd, kd, hd, ad] = await Promise.all([
+  const [pd, kd, hd, ad, gd] = await Promise.all([
     sb.rpc('get_payroll_detail', { p_pin: PIN, p_month: m, p_year: y }),
     sb.rpc('get_bpjs_kes_kali', { p_pin: PIN }),
     sb.rpc('bpjs_harian_list', { p_pin: PIN }),
-    sb.rpc('bpjs_pengajuan_get', { p_pin: PIN, p_month: m, p_year: y })
+    sb.rpc('bpjs_pengajuan_get', { p_pin: PIN, p_month: m, p_year: y }),
+    sb.rpc('gm_bpjs_bulan', { p_pin: PIN, p_month: m, p_year: y })
   ]);
   if (pd.error) { toast('Gagal load: '+pd.error.message); return; }
   if (hd.error) toast('Gagal load karyawan harian (sudah run sql/bpjs_harian_pengajuan.sql?): ' + hd.error.message);
+  if (gd.error) toast('Gagal load potongan BPJS Gaji Mingguan (sudah run sql/gaji_mingguan_bpjs.sql?): ' + gd.error.message);
+  window._bpjsGM = gd.error ? [] : (gd.data || []);
   const pay = {}; (pd.data||[]).forEach(r => pay[r.employee_id] = r);
   const kali = kd.data || {};
   window._bpjsData = employees.filter(e => e.aktif !== false).map(e => {
@@ -1838,7 +1912,17 @@ function bpjsRows(tab){
     .map(r => { const pot = r[c.field], k = tab === 'kes' ? r.kali : 1, per = bpjsPerusahaan(pot / k, c); return { ...r, pot, per, tot: pot + per }; })
     .sort((a,b) => String(a.cabang).localeCompare(b.cabang) || String(a.nama).localeCompare(b.nama));
   const pot1 = Math.round(BH_UMP * c.pekerja / 100), per1 = Math.round(BH_UMP * c.perusahaan / 100);
-  (window._bpjsHarian||[]).filter(h => h[tab]).forEach(h => rows.push({
+  // 1) otomatis: yang dipotong di Gaji Mingguan bulan ini (nilai = yang benar-benar dipotong)
+  const nm = n => String(n||'').trim().replace(/\s+/g,' ').toUpperCase();
+  const gmNama = new Set();
+  (window._bpjsGM||[]).filter(g => g[tab] && Number(g['nilai_' + tab]) > 0).forEach(g => {
+    gmNama.add(nm(g.nama));
+    const pot = Number(g['nilai_' + tab]), jml = Math.max(1, Number(g['jml_' + tab]) || 1);
+    rows.push({ isH: true, gm: true, nama: g.nama, cabang: g.bagian, jabatan: 'KARYAWAN HARIAN',
+      sabtu: g.sabtu || [], jml, pot, per: per1 * jml, tot: pot + per1 * jml, adaGaji: true, kali: 1 });
+  });
+  // 2) manual (list lama) yang tidak dipotong di Gaji Mingguan bulan ini
+  (window._bpjsHarian||[]).filter(h => h[tab] && !gmNama.has(nm(h.nama))).forEach(h => rows.push({
     isH: true, hid: h.id, nama: h.nama, cabang: h.bagian, jabatan: 'KARYAWAN HARIAN',
     pot: pot1, per: per1, tot: pot1 + per1, adaGaji: true, kali: 1 }));
   return rows;
@@ -1857,13 +1941,13 @@ function renderBpjs(){
     : '<span class="pill late">Belum diajukan</span> pembayaran bulan ini';
   const rows = bpjsRows(bpjsTab).filter(r => q.every(t => acNorm(`${r.nama} ${r.cabang} ${r.jabatan}`).includes(t)));
   const t = rows.reduce((s,r) => ({ pot: s.pot+r.pot, per: s.per+r.per, tot: s.tot+r.tot }), { pot:0, per:0, tot:0 });
-  const nH = rows.filter(r => r.isH).length, noGaji = rows.filter(r => !r.adaGaji).length;
-  document.getElementById('bp_info').textContent = `${rows.length - nH} karyawan bulanan + ${nH} harian` + (noGaji ? ` · ${noGaji} belum ada hasil gajian periode ini` : '');
+  const nH = rows.filter(r => r.isH).length, nGM = rows.filter(r => r.gm).length, noGaji = rows.filter(r => !r.adaGaji).length;
+  document.getElementById('bp_info').textContent = `${rows.length - nH} karyawan bulanan + ${nH} harian (${nGM} otomatis dari Gaji Mingguan, ${nH - nGM} manual)` + (noGaji ? ` · ${noGaji} belum ada hasil gajian periode ini` : '');
   document.getElementById('bpjsBody').innerHTML = rows.map((r,i) => `<tr>
-    <td class="num muted">${i+1}</td><td><b>${acEsc(r.nama)}</b>${bpjsTab === 'kes' && r.kali > 1 ? ` <span class="pill ok">${r.kali}x</span>` : ''}${r.adaGaji ? '' : ' <span class="pill late">belum gajian</span>'}</td>
+    <td class="num muted">${i+1}</td><td><b>${acEsc(r.nama)}</b>${r.jml > 1 ? ` <span class="pill ok" title="Tim sopir: ${r.jml} orang ikut BPJS">${r.jml} orang</span>` : ''}${bpjsTab === 'kes' && r.kali > 1 ? ` <span class="pill ok">${r.kali}x</span>` : ''}${r.adaGaji ? '' : ' <span class="pill late">belum gajian</span>'}${r.gm ? ` <span class="pill ok" title="Dipotong di Gaji Mingguan Sabtu ${r.sabtu.map(bpDm).join(', ')}">Gaji Mingguan ${r.sabtu.map(bpDm).join(', ')}</span>` : (r.isH ? ' <span class="pill late" title="Tidak ada potongan BPJS di Gaji Mingguan bulan ini">manual</span>' : '')}</td>
     <td>${acEsc(r.cabang)}</td><td>${acEsc(r.jabatan)}</td>
     <td class="num neg">${numID(r.pot)}</td><td class="num">${numID(r.per)}</td><td class="num"><b>${numID(r.tot)}</b></td>
-    <td>${r.isH ? `<button class="secondary" title="Hapus dari list harian" style="padding:2px 8px" onclick="bhDel(${r.hid})">✕</button>` : ''}</td>
+    <td>${r.hid ? `<button class="secondary" title="Hapus dari list harian" style="padding:2px 8px" onclick="bhDel(${r.hid})">✕</button>` : ''}</td>
   </tr>`).join('') + (rows.length ? `<tr class="foot"><td></td><td>TOTAL</td><td></td><td></td>
     <td class="num">${numID(t.pot)}</td><td class="num">${numID(t.per)}</td><td class="num">${numID(t.tot)}</td><td></td></tr>`
     : '<tr><td colspan="8" class="muted">Tidak ada karyawan.</td></tr>');
@@ -1933,12 +2017,297 @@ async function ajuSave(){
   if (!rows.length) { err.textContent = 'Tidak ada nilai untuk diajukan'; return; }
   btn.disabled = true;
   const p = { tahun: Number(val('bp_year')), bulan: Number(val('bp_month')), tgl_bayar: tgl, catatan: val('aju_cat').trim(),
-    rincian: rows.map(r => ({ jenis: r.jenis, nama: r.nama, cabang: r.cabang, jabatan: r.jabatan, harian: !!r.isH, pot: r.pot, per: r.per, tot: r.tot })) };
+    rincian: rows.map(r => ({ jenis: r.jenis, nama: r.nama, cabang: r.cabang, jabatan: r.jabatan, harian: !!r.isH, gaji_mingguan: !!r.gm, pot: r.pot, per: r.per, tot: r.tot })) };
   const { error } = await getSupabase().rpc('bpjs_pengajuan_simpan', { p_pin: PIN, p_data: p });
   if (error) { err.textContent = error.message; btn.disabled = false; return; }
   document.getElementById('ajuModal').style.display = 'none';
   toast('Pengajuan pembayaran BPJS tersimpan');
   loadBpjs();
+}
+
+// ---------- THR per agama (SQL sql/thr.sql) ----------
+// Kelompok: ISLAM (Islam/Muslim), KRISTEN (Kristen + Katolik). Agama lain / kosong = peringatan.
+let thrTab = 'ISLAM';
+const THR = { emps: [], all: [], harian: [], aju: [] };
+function thrKel(a){
+  a = String(a||'').trim().toUpperCase();
+  if (a === 'ISLAM' || a === 'MUSLIM') return 'ISLAM';
+  if (a === 'KRISTEN' || a === 'KATOLIK' || a === 'PROTESTAN') return 'KRISTEN';
+  return '';
+}
+function thrUmr(){ return Number(String(val('thr_umr')).replace(/\D/g,'')) || 0; }
+function thrUmrFix(){ const v = thrUmr(); document.getElementById('thr_umr').value = v ? numID(v) : ''; renderThr(); }
+function thrFmtInput(el){ const v = String(el.value).replace(/\D/g,''); el.value = v ? numID(Number(v)) : ''; }
+// masa kerja dari tanggal masuk s/d tanggal hitung
+function thrMasa(tglMasuk, tglHitung){
+  const a = String(tglMasuk||'').slice(0,10), b = String(tglHitung||'').slice(0,10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || !/^\d{4}-\d{2}-\d{2}$/.test(b)) return null;
+  const hari = Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 86400000));
+  return { hari, bulan: Math.floor(hari / 30) };
+}
+function thrHitung(m, umr){
+  if (!m) return 0;
+  return m.bulan >= 12 ? Math.round(umr) : Math.round(m.bulan / 12 * umr);
+}
+function thrMasaTxt(m){
+  if (!m) return '-';
+  return `${m.hari} hari (${(m.hari/30).toLocaleString('id-ID',{maximumFractionDigits:1})} bln)`;
+}
+function thrSub(t){
+  thrTab = t;
+  document.querySelectorAll('#tab-thr .subnav button').forEach(b => b.classList.toggle('active', b.dataset.thr === t));
+  document.getElementById('thr_addbtn').style.display = t === 'HARIAN' ? '' : 'none';
+  document.getElementById('thr_ajubtn').style.display = (t === 'HARIAN' || t === 'AUDIT') ? 'none' : '';
+  renderThr();
+}
+async function loadThr(){
+  const yEl = document.getElementById('thr_year');
+  const today = bpToday();
+  if (!yEl.value) yEl.value = today.slice(0,4);
+  if (!val('thr_tgl')) document.getElementById('thr_tgl').value = today;
+  if (!thrUmr()) { await loadBpjsSetting(); document.getElementById('thr_umr').value = numID(BH_UMP); }
+  const y = Number(yEl.value), sb = getSupabase();
+  const [e, h, a] = await Promise.all([
+    sb.rpc('get_employees_full', { p_pin: PIN }),
+    sb.rpc('thr_harian_list', { p_pin: PIN, p_tahun: y }),
+    sb.rpc('thr_pengajuan_get', { p_pin: PIN, p_tahun: y })
+  ]);
+  if (e.error) { toast('Gagal load karyawan: ' + e.error.message); return; }
+  if (h.error) toast('Gagal load THR (sudah run sql/thr.sql?): ' + h.error.message);
+  THR.all = e.data || [];
+  THR.emps = THR.all.filter(x => x.aktif !== false);
+  THR.harian = h.error ? [] : (h.data || []);
+  THR.aju = a.error ? [] : (a.data || []);
+  window._thrLoaded = true;
+  renderThr();
+}
+// semua baris 1 kelompok: bulanan (otomatis) + harian (nilai manual)
+function thrRows(kel){
+  const tgl = val('thr_tgl'), umr = thrUmr();
+  const rows = THR.emps.filter(e => thrKel(e.agama) === kel).map(e => {
+    const m = thrMasa(e.tanggal_masuk, tgl);
+    return { nama: e.nama, cabang: e.cabang || '', jabatan: e.jabatan || '', agama: String(e.agama||'').toUpperCase(),
+      tgl_masuk: e.tanggal_masuk ? String(e.tanggal_masuk).slice(0,10) : '', m, thr: thrHitung(m, umr), harian: false };
+  }).sort((a,b) => String(a.cabang).localeCompare(b.cabang) || String(a.nama).localeCompare(b.nama));
+  THR.harian.filter(h => h.agama === kel).forEach(h => rows.push({ hid: h.id, nama: h.nama,
+    cabang: h.bagian === 'MOBIL' ? 'MOBIL' : 'GUDANG', jabatan: 'KARYAWAN HARIAN', agama: h.agama,
+    tgl_masuk: String(h.tgl_masuk).slice(0,10), m: thrMasa(h.tgl_masuk, tgl), thr: thrHitung(thrMasa(h.tgl_masuk, tgl), umr), harian: true }));
+  return rows;
+}
+function renderThr(){
+  if (!window._thrLoaded) return;
+  const q = acNorm(val('thr_q')).split(' ').filter(Boolean);
+  const head = document.getElementById('thrHead'), body = document.getElementById('thrBody');
+  const warn = document.getElementById('thr_warn'), info = document.getElementById('thr_info'), ajuEl = document.getElementById('thr_aju');
+  const match = r => q.every(t => acNorm(`${r.nama} ${r.cabang||r.bagian||''} ${r.jabatan||''}`).includes(t));
+  const aud = thrAudit(), nMerah = aud.filter(x => x.lvl === 'red').length;
+  document.getElementById('thr_audit_n').innerHTML = aud.length
+    ? `<span class="pill ${nMerah ? 'absent' : 'late'}" style="padding:0 6px">${aud.length}</span>` : '';
+  if (thrTab === 'AUDIT') {
+    ajuEl.textContent = ''; warn.textContent = '';
+    document.getElementById('thr_rule').textContent = 'Audit otomatis: merah = harus diperbaiki sebelum diajukan/dibayar, kuning = perlu dicek. Aturan: THR > UMR, karyawan nonaktif masih dapat THR, nama ganda, masa kerja < 1 bulan dapat THR, tgl masuk tidak wajar, pengajuan berubah sesudah diajukan.';
+    const rows = aud.filter(r => q.every(t => acNorm(`${r.nama} ${r.aturan} ${r.ket}`).includes(t)));
+    info.textContent = aud.length ? `${nMerah} merah · ${aud.length - nMerah} kuning` : '';
+    head.innerHTML = '<tr><th class="num" style="width:40px">No</th><th style="width:70px">Tingkat</th><th>Aturan</th><th>Nama</th><th>Kelompok</th><th>Keterangan</th></tr>';
+    body.innerHTML = rows.map((r,i) => `<tr><td class="num muted">${i+1}</td>
+      <td><span class="pill ${r.lvl === 'red' ? 'absent' : 'late'}">${r.lvl === 'red' ? 'Merah' : 'Kuning'}</span></td>
+      <td><b>${acEsc(r.aturan)}</b></td><td>${acEsc(r.nama)}</td><td>${acEsc(r.kel)}</td><td>${r.ket}</td></tr>`).join('')
+      || '<tr><td colspan="6" class="muted">✓ Tidak ada anomali.</td></tr>';
+    return;
+  }
+  document.getElementById('thr_rule').textContent = 'Masa kerja ≥ 12 bulan = 1 × UMR. Di bawah 12 bulan = (hari kerja ÷ 30, dibulatkan ke bawah) ÷ 12 × UMR. Kelompok Kristen termasuk Katolik.';
+  if (thrTab === 'HARIAN') {
+    ajuEl.textContent = ''; warn.textContent = '';
+    const rows = THR.harian.filter(match);
+    info.textContent = `${rows.length} karyawan harian tahun ${val('thr_year')}`;
+    head.innerHTML = '<tr><th class="num" style="width:40px">No</th><th>Nama</th><th>Bagian</th><th>Agama</th><th>Tgl Masuk</th><th>Masa Kerja</th><th class="num">Nilai THR (otomatis)</th><th style="width:90px"></th></tr>';
+    const nilaiH = h => thrHitung(thrMasa(h.tgl_masuk, val('thr_tgl')), thrUmr());
+    const tot = rows.reduce((s,h) => s + nilaiH(h), 0);
+    body.innerHTML = rows.map((h,i) => `<tr><td class="num muted">${i+1}</td><td><b>${acEsc(h.nama)}</b></td>
+      <td>${h.bagian === 'MOBIL' ? 'Karyawan Mobil' : 'Karyawan Gudang'}</td><td>${acEsc(h.agama)}</td>
+      <td>${bpDm(h.tgl_masuk)}</td><td>${thrMasaTxt(thrMasa(h.tgl_masuk, val('thr_tgl')))}</td><td class="num"><b>${numID(nilaiH(h))}</b></td>
+      <td><button class="secondary" style="padding:2px 8px" onclick="thrHOpen(${h.id})">✎</button>
+        <button class="secondary" style="padding:2px 8px" onclick="thrHDel(${h.id})">✕</button></td></tr>`).join('')
+      + (rows.length ? `<tr class="foot"><td></td><td>TOTAL</td><td colspan="4"></td><td class="num">${numID(tot)}</td><td></td></tr>`
+        : '<tr><td colspan="8" class="muted">Belum ada karyawan harian. Klik + Karyawan Harian.</td></tr>');
+    return;
+  }
+  const a = THR.aju.find(x => x.kelompok === thrTab);
+  ajuEl.innerHTML = a
+    ? `<span class="pill ${a.status === 'DISETUJUI' ? 'ok' : 'late'}">${a.status === 'DISETUJUI' ? 'Disetujui' : 'Sudah diajukan · ' + acEsc(a.status)}</span> tgl bayar <b>${bpDm(a.tgl_bayar)}</b> · hitung s/d ${bpDm(a.tgl_hitung)} · UMR ${numID(a.umr)} · ${a.jumlah} orang = <b>${numID(a.total)}</b> · ${acEsc(a.dibuat_oleh||'')} ${bpDm(String(a.dibuat_pada||'').slice(0,10))}`
+      + (a.status !== 'DISETUJUI' ? ` <button class="secondary" style="padding:2px 8px" onclick="thrAjuBatal(${a.id})">Batal pengajuan</button>` : '')
+    : `<span class="pill late">Belum diajukan</span> THR ${thrTab === 'ISLAM' ? 'Islam' : 'Kristen'} ${val('thr_year')}`;
+  // peringatan: agama lain / kosong, tanggal masuk kosong
+  const lain = THR.emps.filter(e => !thrKel(e.agama));
+  const noTgl = THR.emps.filter(e => thrKel(e.agama) === thrTab && !e.tanggal_masuk);
+  const w = [];
+  if (lain.length) w.push(`⚠ ${lain.length} karyawan agama kosong / lain (tidak masuk Islam / Kristen): ${lain.map(e => acEsc(e.nama) + (e.agama ? ' (' + acEsc(e.agama) + ')' : '')).join(', ')}`);
+  if (noTgl.length) w.push(`⚠ ${noTgl.length} tanggal masuk kosong (THR 0): ${noTgl.map(e => acEsc(e.nama)).join(', ')}`);
+  const audKel = aud.filter(x => x.kel.split(' + ').includes(thrNmKel(thrTab)));
+  if (audKel.length) w.unshift(`<span style="color:var(--danger)">🔍 ${audKel.length} anomali di kelompok ini (${audKel.filter(x => x.lvl === 'red').length} merah) — lihat tab <a href="#" onclick="thrSub('AUDIT');return false">Audit</a></span>`);
+  warn.innerHTML = w.join('<br>');
+  const rows = thrRows(thrTab).filter(match);
+  const tot = rows.reduce((s,r) => s + r.thr, 0), nH = rows.filter(r => r.harian).length;
+  info.textContent = `${rows.length - nH} bulanan + ${nH} harian`;
+  head.innerHTML = '<tr><th class="num" style="width:40px">No</th><th>Nama</th><th>Cabang</th><th>Jabatan</th><th>Agama</th><th>Tgl Masuk</th><th>Masa Kerja</th><th class="num">Bulan</th><th class="num">THR</th></tr>';
+  body.innerHTML = rows.map((r,i) => `<tr><td class="num muted">${i+1}</td>
+    <td><b>${acEsc(r.nama)}</b>${r.harian ? ' <span class="pill late" title="Ditambah manual di tab Karyawan Harian, nilai dihitung otomatis">harian</span>' : ''}</td>
+    <td>${acEsc(r.cabang)}</td><td>${acEsc(r.jabatan)}</td><td>${acEsc(r.agama)}</td>
+    <td>${r.tgl_masuk ? bpDm(r.tgl_masuk) : '<span class="pill absent">kosong</span>'}</td>
+    <td>${thrMasaTxt(r.m)}</td>
+    <td class="num">${r.m ? (r.m.bulan >= 12 ? '≥ 12' : r.m.bulan + '/12') : '-'}</td>
+    <td class="num"><b>${numID(r.thr)}</b></td></tr>`).join('')
+    + (rows.length ? `<tr class="foot"><td></td><td>TOTAL</td><td colspan="6"></td><td class="num">${numID(tot)}</td></tr>`
+      : '<tr><td colspan="9" class="muted">Tidak ada karyawan.</td></tr>');
+}
+// ---- audit anomali THR ----
+function thrNmKel(k){ return k === 'ISLAM' ? 'Islam' : k === 'KRISTEN' ? 'Kristen' : k; }
+function thrNorm(n){ return String(n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+function thrAudit(){
+  if (!window._thrLoaded) return [];
+  const out = [], umr = thrUmr(), tgl = val('thr_tgl');
+  const add = (lvl, aturan, nama, kel, ket, blokir) => out.push({ lvl, aturan, nama: nama || '-', kel: kel ? thrNmKel(kel) : '-', ket, blokir: !!blokir });
+  const aktif = new Set(THR.all.filter(e => e.aktif !== false).map(e => thrNorm(e.nama)));
+  const nonaktif = new Map(THR.all.filter(e => e.aktif === false && !aktif.has(thrNorm(e.nama))).map(e => [thrNorm(e.nama), e]));
+  const semua = [];
+  ['ISLAM','KRISTEN'].forEach(kel => {
+    const rows = thrRows(kel);
+    rows.forEach(r => {
+      semua.push({ ...r, kel });
+      const sumber = r.harian ? 'harian' : 'bulanan';
+      if (umr && r.thr > umr) add('red', 'Melebihi UMR', r.nama, kel, `THR ${numID(r.thr)} > UMR ${numID(umr)} · ${sumber}`, true);
+      if (r.harian && nonaktif.has(thrNorm(r.nama))) add('red', 'Karyawan nonaktif dapat THR', r.nama, kel, `Nama ini di Data Karyawan berstatus nonaktif (sudah keluar), tapi diisi di THR harian ${numID(r.thr)}`, true);
+      if (r.tgl_masuk && tgl && r.tgl_masuk > tgl) add('red', 'Tgl masuk sesudah tanggal hitung', r.nama, kel, `Masuk ${bpDm(r.tgl_masuk)}, hitung s/d ${bpDm(tgl)} · ${sumber}`, true);
+      else if (r.m && r.m.hari < 30 && r.thr > 0) add('red', 'Masa kerja < 1 bulan dapat THR', r.nama, kel, `${r.m.hari} hari, THR ${numID(r.thr)} (aturan: belum berhak) · ${sumber}`, true);
+      if (r.tgl_masuk && (r.tgl_masuk < '1975-01-01' || (tgl && r.m && r.m.hari > 365 * 45))) add('yellow', 'Tgl masuk tidak wajar', r.nama, kel, `Masuk ${bpDm(r.tgl_masuk)} ${r.tgl_masuk.slice(0,4)}`);
+      if (!r.harian && !r.tgl_masuk) add('yellow', 'Tgl masuk kosong', r.nama, kel, 'THR dihitung 0 — isi tanggal masuk di Data Karyawan');
+    });
+    // pengajuan tersimpan
+    const a = THR.aju.find(x => x.kelompok === kel);
+    if (!a) return;
+    if (umr && Number(a.umr) !== umr) add('yellow', 'UMR beda dengan pengajuan', '-', kel, `Pengajuan pakai UMR ${numID(a.umr)}, layar sekarang ${numID(umr)}`);
+    if (!Array.isArray(a.rincian)) {   // SQL thr_audit.sql belum di-run: cek total saja
+      const totNow = rows.reduce((s,r) => s + r.thr, 0);
+      if (Math.round(totNow) !== Math.round(Number(a.total))) add('yellow', 'Berubah sesudah diajukan', '-', kel, `Total pengajuan ${numID(a.total)}, hitungan sekarang ${numID(totNow)} — ajukan ulang (run sql/thr_audit.sql untuk audit per nama)`);
+      return;
+    }
+    const rin = a.rincian.filter(x => Number(x.thr) > 0);
+    const sumRin = rin.reduce((s,x) => s + Number(x.thr||0), 0);
+    if (Math.round(sumRin) !== Math.round(Number(a.total))) add('red', 'Total pengajuan tidak cocok', '-', kel, `Total ${numID(a.total)} ≠ jumlah rincian ${numID(sumRin)}`);
+    const now = new Map(rows.map(r => [thrNorm(r.nama), r]));
+    const dulu = new Set();
+    rin.forEach(x => {
+      const k = thrNorm(x.nama); dulu.add(k);
+      if (Number(x.thr) > Number(a.umr)) add('red', 'Melebihi UMR (di pengajuan)', x.nama, kel, `THR ${numID(x.thr)} > UMR pengajuan ${numID(a.umr)}`);
+      if (nonaktif.has(k)) add('red', 'Karyawan nonaktif ada di pengajuan', x.nama, kel, `Sudah nonaktif di Data Karyawan tapi masih tercatat dapat THR ${numID(x.thr)} — ajukan ulang`);
+      const r = now.get(k);
+      if (!r) { if (!nonaktif.has(k)) add('yellow', 'Ada di pengajuan, tidak ada di data', x.nama, kel, `Diajukan ${numID(x.thr)}, sekarang tidak ada di daftar (pindah agama / dihapus?)`); }
+      else if (!nonaktif.has(k) && Math.round(r.thr) !== Math.round(Number(x.thr))) add('yellow', 'Nilai berubah sesudah diajukan', x.nama, kel, `Diajukan ${numID(x.thr)}, hitungan sekarang ${numID(r.thr)}`);
+    });
+    rows.filter(r => r.thr > 0 && !dulu.has(thrNorm(r.nama))).forEach(r =>
+      add('yellow', 'Belum masuk pengajuan', r.nama, kel, `THR ${numID(r.thr)} belum ikut diajukan — ajukan ulang`));
+  });
+  // nama ganda (bulanan + harian, dobel harian, atau di Islam & Kristen sekaligus)
+  const cnt = new Map();
+  semua.forEach(r => { const k = thrNorm(r.nama); if (!cnt.has(k)) cnt.set(k, []); cnt.get(k).push(r); });
+  cnt.forEach(list => { if (list.length > 1) add('red', 'Nama ganda', list[0].nama, list.map(r => thrNmKel(r.kel)).filter((v,i,a) => a.indexOf(v) === i).join(' + '),
+    `Muncul ${list.length}x: ${list.map(r => `${thrNmKel(r.kel)} ${r.harian ? 'harian' : 'bulanan ' + acEsc(r.cabang)} ${numID(r.thr)}`).join(' · ')}`, true); });
+  // agama kosong / lain
+  THR.emps.filter(e => !thrKel(e.agama)).forEach(e => add('yellow', 'Agama kosong / lain', e.nama, '', `Agama "${acEsc(e.agama||'')}" tidak masuk Islam / Kristen — tidak dapat THR`));
+  return out.sort((a,b) => (a.lvl === 'red' ? 0 : 1) - (b.lvl === 'red' ? 0 : 1) || a.aturan.localeCompare(b.aturan));
+}
+// ---- karyawan harian manual ----
+let thrHId = null;
+function thrHOpen(id){
+  const h = id ? THR.harian.find(x => x.id === id) : null;
+  thrHId = h ? h.id : null;
+  document.getElementById('thrh_title').textContent = (h ? 'Ubah' : 'Tambah') + ' Karyawan Harian (THR ' + val('thr_year') + ')';
+  document.getElementById('thrh_nama').value = h ? h.nama : '';
+  document.querySelector(`input[name="thrh_bag"][value="${h && h.bagian === 'MOBIL' ? 'MOBIL' : 'GUDANG'}"]`).checked = true;
+  document.querySelectorAll('input[name="thrh_agama"]').forEach(r => r.checked = !!h && r.value === h.agama);
+  document.getElementById('thrh_tgl').value = h ? String(h.tgl_masuk).slice(0,10) : '';
+  document.getElementById('thrh_err').textContent = '';
+  document.getElementById('thrh_save').disabled = false;
+  thrHCalc();
+  document.getElementById('thrHModal').style.display = 'flex';
+  document.getElementById('thrh_nama').focus();
+}
+function thrHCalc(){
+  const m = thrMasa(val('thrh_tgl'), val('thr_tgl')), el = document.getElementById('thrh_masa');
+  if (!m) { el.textContent = 'Nilai THR dihitung otomatis dari tanggal masuk'; return; }
+  const s = thrHitung(m, thrUmr());
+  el.innerHTML = `Masa kerja s/d ${bpDm(val('thr_tgl'))}: <b>${thrMasaTxt(m)}</b> → ${m.bulan >= 12 ? '≥ 12 bulan' : m.bulan + '/12'} × UMR<br>Nilai THR (otomatis): <b>${numID(s)}</b>`;
+}
+async function thrHSave(){
+  const err = document.getElementById('thrh_err'), btn = document.getElementById('thrh_save');
+  const ag = document.querySelector('input[name="thrh_agama"]:checked');
+  const d = { id: thrHId, tahun: Number(val('thr_year')), nama: val('thrh_nama').trim(),
+    bagian: document.querySelector('input[name="thrh_bag"]:checked').value, agama: ag ? ag.value : '',
+    tgl_masuk: val('thrh_tgl'), nilai: thrHitung(thrMasa(val('thrh_tgl'), val('thr_tgl')), thrUmr()) };
+  if (!d.nama) { err.textContent = 'Nama wajib diisi'; return; }
+  if (!d.agama) { err.textContent = 'Pilih agama Islam / Kristen'; return; }
+  if (!d.tgl_masuk) { err.textContent = 'Tanggal masuk wajib diisi'; return; }
+  if (!thrUmr()) { err.textContent = 'Isi UMR dulu'; return; }
+  btn.disabled = true;
+  const { error } = await getSupabase().rpc('thr_harian_simpan', { p_pin: PIN, p_data: d });
+  if (error) { err.textContent = error.message; btn.disabled = false; return; }
+  document.getElementById('thrHModal').style.display = 'none';
+  toast('Karyawan harian tersimpan');
+  loadThr();
+}
+async function thrHDel(id){
+  const h = THR.harian.find(x => x.id === id); if (!h) return;
+  if (!confirm(`Hapus ${h.nama} dari THR karyawan harian?`)) return;
+  const { error } = await getSupabase().rpc('thr_harian_hapus', { p_pin: PIN, p_id: id });
+  if (error) { toast('Gagal hapus: ' + error.message); return; }
+  toast('Dihapus'); loadThr();
+}
+// ---- pengajuan ----
+function thrAjuOpen(){
+  if (!window._thrLoaded) { toast('Data belum dimuat'); return; }
+  if (!thrUmr()) { toast('Isi UMR dulu'); return; }
+  const rows = thrRows(thrTab), a = THR.aju.find(x => x.kelompok === thrTab);
+  if (a && a.status === 'DISETUJUI') { toast('Pengajuan ini sudah disetujui'); return; }
+  const merah = thrAudit().filter(x => x.lvl === 'red' && x.kel.split(' + ').includes(thrNmKel(thrTab)) && x.blokir);
+  if (merah.length) { toast(`Tidak bisa diajukan: ${merah.length} anomali merah (${merah.map(x => x.aturan + ' ' + x.nama).join(', ')}). Perbaiki dulu, lihat tab Audit.`); thrSub('AUDIT'); return; }
+  const noTgl = rows.filter(r => !r.harian && !r.tgl_masuk).length;
+  const sum = f => rows.filter(f).reduce((s,r) => s + r.thr, 0);
+  const nm = thrTab === 'ISLAM' ? 'Islam' : 'Kristen';
+  document.getElementById('thra_title').textContent = `Ajukan THR ${nm} ${val('thr_year')}`;
+  document.getElementById('thra_sub').textContent = `${rows.filter(r => r.thr > 0).length} orang · masa kerja s/d ${bpDm(val('thr_tgl'))} · UMR ${numID(thrUmr())}`
+    + (noTgl ? ` · ${noTgl} tgl masuk kosong (THR 0)` : '') + (a ? ` · sudah diajukan ${bpDm(String(a.dibuat_pada||'').slice(0,10))}, akan ditimpa` : '');
+  document.getElementById('thra_bul').textContent = numID(sum(r => !r.harian));
+  document.getElementById('thra_har').textContent = numID(sum(r => r.harian));
+  document.getElementById('thra_tot').textContent = numID(sum(() => true));
+  document.getElementById('thra_tgl').value = a ? String(a.tgl_bayar).slice(0,10) : bpToday();
+  document.getElementById('thra_cat').value = a ? (a.catatan || '') : '';
+  document.getElementById('thra_err').textContent = '';
+  document.getElementById('thra_save').disabled = false;
+  window._thrAjuRows = rows;
+  document.getElementById('thrAjuModal').style.display = 'flex';
+}
+async function thrAjuSave(){
+  const err = document.getElementById('thra_err'), btn = document.getElementById('thra_save');
+  const tgl = val('thra_tgl');
+  if (!tgl) { err.textContent = 'Tanggal bayar wajib diisi'; return; }
+  const rows = (window._thrAjuRows||[]).filter(r => r.thr > 0);
+  if (!rows.length) { err.textContent = 'Tidak ada nilai THR untuk diajukan'; return; }
+  btn.disabled = true;
+  const p = { tahun: Number(val('thr_year')), kelompok: thrTab, tgl_hitung: val('thr_tgl'), tgl_bayar: tgl, umr: thrUmr(),
+    catatan: val('thra_cat').trim(),
+    rincian: rows.map(r => ({ nama: r.nama, cabang: r.cabang, jabatan: r.jabatan, agama: r.agama, harian: r.harian,
+      tgl_masuk: r.tgl_masuk, hari: r.m ? r.m.hari : null, bulan: r.m ? r.m.bulan : null, thr: r.thr })) };
+  const { error } = await getSupabase().rpc('thr_pengajuan_simpan', { p_pin: PIN, p_data: p });
+  if (error) { err.textContent = error.message; btn.disabled = false; return; }
+  document.getElementById('thrAjuModal').style.display = 'none';
+  toast('Pengajuan THR tersimpan');
+  loadThr();
+}
+async function thrAjuBatal(id){
+  if (!confirm('Batalkan pengajuan THR ini?')) return;
+  const { error } = await getSupabase().rpc('thr_pengajuan_batal', { p_pin: PIN, p_id: id });
+  if (error) { toast('Gagal: ' + error.message); return; }
+  toast('Pengajuan dibatalkan'); loadThr();
 }
 
 document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
@@ -2257,6 +2626,12 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
   let D = { today: '', mobil: [], ban: [], ban_aju: [], aki: [], service: [], sparepart_master: [] };
   let sub = 'mobil';
   let modal = null;   // {kind, data}
+  // Oli bulanan: liter per mobil dihitung server (_armada_oli_liter di armada_oli.sql):
+  // 6 RODA 8 L, 4 RODA 4 L, plat 8682/8782 = 7 L, plat 8147 = 5 L
+  let OLI = { liter: {}, aju: [], err: '' };
+  let oliBulan = '';   // 'YYYY-MM' yang dilihat, kosong = bulan ini
+  const selOli = new Set();
+  const blnLabel = b => { const m = String(b||'').match(/^(\d{4})-(\d{2})$/); return m ? BLN[+m[2]-1] + ' ' + m[1] : b; };
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const $ = id => document.getElementById(id);
@@ -2307,6 +2682,9 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
       D = { today: r.today || todayWIT(), mobil: r.mobil||[], ban: r.ban||[], ban_aju: r.ban_aju||[], aki: r.aki||[], service: r.service||[], sparepart_master: r.sparepart_master||[] };
       window._amLoaded = true;
       $('am_info').textContent = D.mobil.length + ' mobil';
+      // oli bulanan (SQL armada_oli.sql) — kalau belum di-run, tab lain tetap jalan
+      try{ const o = await rpc('armada_oli_get', {}); OLI = { liter: o.liter || {}, aju: o.aju || [], err: '' }; }
+      catch(e){ OLI = { liter: {}, aju: [], err: e.message }; }
     }catch(e){
       $('am_info').textContent = 'Gagal memuat: ' + e.message + (/armada_get/.test(e.message) ? ' (jalankan armada_hrd.sql dulu)' : '');
     }
@@ -2337,7 +2715,10 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
     setCnt('amCntBan', nBan); setCnt('amCntAki', nAki);
     setCnt('amCntSvc', D.service.filter(s => !s.jasa_lunas).length);
     setCnt('amCntSp', D.service.reduce((a, s) => a + (s.items || []).filter(x => !x.lunas).length, 0));
-    $('am_actions').style.display = (sub === 'service' || sub === 'sparepart') ? '' : 'none';
+    // oli: mobil yang belum ganti oli bulan ini (belum diajukan = semua mobil aktif)
+    const ajuIni = oliAju((D.today || todayWIT()).slice(0,7));
+    setCnt('amCntOli', ajuIni ? ajuIni.items.filter(x => !x.tgl_ganti).length : (OLI.err ? 0 : aktif.length));
+    $('am_actions').style.display = (sub === 'service' || sub === 'sparepart' || sub === 'oli') ? '' : 'none';
 
     const btn = $('am_add');
     btn.textContent = sub === 'service' ? '+ Request Service' : '+ Tambah Mobil';
@@ -2397,6 +2778,8 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
       return;
     }
 
+    if (sub === 'oli'){ renderOli(); return; }
+
     // service
     const ids = new Set(rows.map(m => m.id));
     const svc = D.service.filter(s => ids.has(s.mobil_id));
@@ -2452,13 +2835,94 @@ document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key
       numID(items.reduce((a, x) => a + Number(x.harga || 0) * Number(x.qty || 1), 0)) + '</b></td><td></td></tr>');
   };
 
+  // ---------- oli bulanan ----------
+  // pengajuan aktif (menunggu / disetujui) untuk 1 bulan
+  function oliAju(bln){ return OLI.aju.find(a => a.bulan === bln && (a.status === 'MENUNGGU' || a.status === 'DISETUJUI')); }
+  const fmtL = n => Number(n || 0).toLocaleString('id-ID') + ' L';
+
+  function renderOli(){
+    const H = $('amHead'), B = $('amBody'), N = $('am_note'), A = $('am_actions');
+    const today = D.today || todayWIT();
+    const bln = oliBulan || today.slice(0,7);
+    const a = oliAju(bln);
+    const lain = OLI.aju.filter(x => x.bulan === bln && x !== a && x.status === 'DITOLAK');
+    if (OLI.err){
+      N.innerHTML = '<span style="color:var(--danger)">Gagal memuat oli: ' + esc(OLI.err) + (/armada_oli/.test(OLI.err) ? ' (jalankan sql/armada_oli.sql dulu)' : '') + '</span>';
+      A.innerHTML = ''; H.innerHTML = ''; B.innerHTML = ''; return;
+    }
+    N.innerHTML = 'Tiap bulan semua mobil aktif ganti oli: 6 roda 8 L, 4 roda 4 L, plat 8682 & 8782 = 7 L, plat 8147 = 5 L. ' +
+      'Ajukan 1x per bulan → approve Full Access (Pusat Issue › Approval) → centang mobil yang sudah ganti, klik "Tandai Sudah Ganti".' +
+      (lain.length ? '<br><span class="pill absent">Pengajuan sebelumnya ditolak</span> ' + esc(lain[0].putus_alasan || '(tanpa alasan)') +
+        ' <span class="muted">— ' + esc(lain[0].putus_oleh || '') + '</span>' : '');
+
+    const q = $('am_q').value.trim().toLowerCase(), tp = $('am_tipe').value;
+    const ok = x => (!tp || x.tipe === tp) && (!q || [x.plat, x.cabang].join(' ').toLowerCase().includes(q));
+    let rows;
+    if (a) rows = a.items.filter(ok);
+    else rows = D.mobil.filter(m => m.aktif && ok(m)).map(m => ({ plat: m.plat, tipe: m.tipe, cabang: m.cabang, liter: OLI.liter[m.id] }));
+    const tot = rows.reduce((s, x) => s + Number(x.liter || 0), 0);
+    const setuju = a && a.status === 'DISETUJUI';
+
+    let act = '<input type="month" id="am_olibln" value="' + bln + '" onchange="amOliBulan(this.value)"> ';
+    if (!a) act += '<button class="sm" onclick="amOliAju()">Ajukan Oli ' + blnLabel(bln) + '</button>';
+    else if (a.status === 'MENUNGGU') act += '<span class="pill" style="background:#fff3cd;color:#8a6d00">⏳ Menunggu approve</span> ' +
+      '<span class="muted">' + esc(a.diajukan_oleh || '') + ' · ' + dmy(String(a.diajukan_at).slice(0,10)) + '</span> ' +
+      '<button class="secondary sm" onclick="amOliBatal(' + a.id + ')">Batalkan Pengajuan</button>';
+    else {
+      const sel = rows.filter(x => selOli.has(x.id)).length;
+      act += '<span class="pill ok">Disetujui</span> <span class="muted">' + esc(a.putus_oleh || '') + ' · ' + dmy(String(a.putus_at).slice(0,10)) + '</span> ' +
+        ' Tgl ganti <input type="date" id="am_olitgl" value="' + today + '" max="' + today + '"> ' +
+        '<button class="sm" onclick="amOliGanti(true)"' + (sel ? '' : ' disabled') + '>Tandai Sudah Ganti (' + sel + ')</button> ' +
+        '<button class="secondary sm" onclick="amOliGanti(false)"' + (sel ? '' : ' disabled') + '>Hapus Tanda</button>';
+    }
+    act += ' <span class="muted">' + rows.length + ' mobil · total <b>' + fmtL(tot) + '</b>' +
+      (a ? ' · sudah ganti ' + rows.filter(x => x.tgl_ganti).length : '') + '</span>';
+    A.innerHTML = act;
+
+    const allOn = setuju && rows.length && rows.every(x => selOli.has(x.id));
+    H.innerHTML = '<tr>' + (setuju ? '<th><input type="checkbox" ' + (allOn ? 'checked' : '') + ' onclick="amSelAll(\'oli\',this.checked)"></th>' : '<th class="num">No</th>') +
+      '<th>Plat</th><th>Tipe</th><th>Cabang</th><th class="num">Oli</th>' + (a ? '<th>Ganti Oli</th>' : '') + '</tr>';
+    B.innerHTML = rows.map((x, i) => '<tr>' +
+      (setuju ? '<td><input type="checkbox" ' + (selOli.has(x.id) ? 'checked' : '') + ' onclick="amSel(\'oli\',' + x.id + ',this.checked)"></td>' : '<td class="num">' + (i+1) + '</td>') +
+      '<td><b>' + esc(x.plat) + '</b></td><td>' + esc(x.tipe) + '</td><td>' + brPill(x.cabang) + '</td><td class="num">' + fmtL(x.liter) + '</td>' +
+      (a ? '<td>' + (x.tgl_ganti ? '<span class="pill ok">Sudah ' + dmy(x.tgl_ganti) + '</span> <span class="muted">' + esc(x.ganti_oleh || '') + '</span>'
+                                  : '<span class="pill late">Belum</span>') + '</td>' : '') + '</tr>').join('')
+      || '<tr><td colspan="6" class="muted">Tidak ada mobil.</td></tr>';
+    if (rows.length) B.insertAdjacentHTML('beforeend', '<tr class="foot"><td colspan="4"><b>Total</b></td><td class="num"><b>' + fmtL(tot) + '</b></td>' + (a ? '<td></td>' : '') + '</tr>');
+  }
+  window.amOliBulan = function(v){ oliBulan = v || ''; selOli.clear(); amRender(); };
+  window.amOliAju = async function(){
+    const bln = oliBulan || (D.today || todayWIT()).slice(0,7);
+    const n = D.mobil.filter(m => m.aktif).length;
+    const tot = D.mobil.filter(m => m.aktif).reduce((s, m) => s + Number(OLI.liter[m.id] || 0), 0);
+    const cat = prompt('Ajukan oli ' + blnLabel(bln) + ': ' + n + ' mobil, total ' + fmtL(tot) + '.\nCatatan (boleh kosong):', '');
+    if (cat === null) return;
+    try{ await rpc('armada_oli_aju_kirim', { p_bulan: bln, p_catatan: cat }); toast('Pengajuan oli terkirim, menunggu approve'); await amLoad(); }
+    catch(e){ toast('Gagal: ' + e.message); }
+  };
+  window.amOliBatal = async function(id){
+    if (!confirm('Batalkan pengajuan oli ini?')) return;
+    try{ await rpc('armada_oli_aju_batal', { p_id: id }); toast('Pengajuan dibatalkan'); await amLoad(); }
+    catch(e){ toast('Gagal: ' + e.message); }
+  };
+  window.amOliGanti = async function(on){
+    const ids = [...selOli];
+    if (!ids.length) return;
+    const tgl = on ? ($('am_olitgl').value || '') : null;
+    if (on && !tgl){ toast('Isi tanggal ganti'); return; }
+    if (!confirm(on ? 'Tandai ' + ids.length + ' mobil sudah ganti oli tgl ' + dmy(tgl) + '?' : 'Hapus tanda ganti oli ' + ids.length + ' mobil?')) return;
+    try{ await rpc('armada_oli_ganti', { p_ids: ids, p_tgl: tgl }); selOli.clear(); toast(on ? 'Tersimpan' : 'Tanda dihapus'); await amLoad(); }
+    catch(e){ toast('Gagal: ' + e.message); }
+  };
+
   // ---------- pilih & lunas ----------
   const selSvc = new Set(), selItem = new Set();
-  window.amSel = function(k, id, on){ const S = k === 'svc' ? selSvc : selItem; on ? S.add(id) : S.delete(id); amRender(); };
+  const selOf = k => k === 'svc' ? selSvc : k === 'oli' ? selOli : selItem;
+  window.amSel = function(k, id, on){ const S = selOf(k); on ? S.add(id) : S.delete(id); amRender(); };
   window.amSelAll = function(k, on){
     document.querySelectorAll('#amBody input[type=checkbox]').forEach(c => {
       const m = String(c.getAttribute('onclick') || '').match(/,(\d+),this/);
-      if (m) (k === 'svc' ? selSvc : selItem)[on ? 'add' : 'delete'](Number(m[1]));
+      if (m) selOf(k)[on ? 'add' : 'delete'](Number(m[1]));
     });
     amRender();
   };
