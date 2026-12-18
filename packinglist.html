@@ -194,6 +194,36 @@
   .automsg.error{color:var(--red);}
   .automsg.success{color:var(--green);}
 
+  .bc-grid{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:12px;}
+  @media (max-width:900px){.bc-grid{grid-template-columns:1fr;}}
+  .bc-head{padding:10px 12px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);}
+  .bc-scroll{max-height:62vh;}
+  .bc-lepas-in{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border);}
+  .bc-lepas-in input{flex:1;min-width:0;}
+  .bc-item.cocok{background:rgba(76,175,130,.10);}
+  .bc-item .bc-btn{margin-top:6px;}
+  .bc-quick{margin-left:auto;font-size:12px;font-weight:700;}
+  .bc-quick.ok{color:var(--green);} .bc-quick.bad{color:var(--red);}
+  .bc-bulk{display:flex;align-items:center;gap:4px;font-weight:600;}
+  .bc-bulk #bcSelN{margin-right:4px;}
+  .bc-btn:disabled{opacity:.35;cursor:default;}
+  .bc-head-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .bc-item{padding:9px 12px;border-bottom:1px solid #1d2530;cursor:pointer;font-size:12.5px;}
+  .bc-item:hover{background:var(--panel2);}
+  .bc-item.active{background:rgba(79,184,176,.14);border-left:3px solid var(--teal);}
+  .bc-item .sub{color:var(--muted);font-size:11px;margin-top:2px;}
+  .bc-item .gt{color:var(--red);font-weight:700;}
+  .bc-item .ok{color:var(--green);font-weight:700;}
+  .bc-btn{border:1px solid var(--border);background:var(--panel2);color:var(--muted);padding:5px 10px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;margin-right:4px;}
+  .bc-btn.ada.on{background:var(--green);border-color:var(--green);color:#062421;}
+  .bc-btn.tidak.on{background:var(--red);border-color:var(--red);color:#fff;}
+  .bc-stat{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:6px;font-weight:800;font-size:13px;letter-spacing:.3px;white-space:nowrap;border:1px solid var(--border);color:var(--muted);}
+  .bc-stat.batal{background:#ef4444;color:#fff;}
+  .bc-stat.coret{background:#facc15;color:#1a1a1a;}
+  tr.bc-gantung td{background:rgba(224,99,122,.12);}
+  tr.bc-hit td{outline:1px solid #f0b93d;}
+  .bc-cat{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:6px;font-size:12px;width:170px;}
+
   #pinOverlay{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;}
   #pinOverlay.hidden{display:none;}
   .pin-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px 26px;width:260px;text-align:center;}
@@ -235,6 +265,7 @@
     <button class="tab-pill active" data-tab="invoice">INVOICE</button>
     <button class="tab-pill" data-tab="packing">PACKING LIST</button>
     <button class="tab-pill" data-tab="tracking">TRACKING</button>
+    <button class="tab-pill" data-tab="boscek" style="display:none;">BOS CEK PL</button>
     <select class="month-sel" id="monthSel" title="Bulan (TGL REKAP) untuk Packing List & Tracking" style="display:none"></select>
   </div>
 
@@ -343,6 +374,44 @@
     </div>
   </div>
 
+  <!-- ============ BOS CEK PL TAB (FULL ACCESS) ============ -->
+  <div class="tab-panel" id="tab-boscek">
+    <div class="toolrow">
+      <div class="toolrow-right" style="gap:8px;">
+        <input class="search" id="bcPlSearch" placeholder="Search No PL...">
+      </div>
+      <div class="toolrow-right">
+        <button type="button" class="pl-chip" id="bcLepasBtn">Faktur tanpa PL<b id="bcLepasN">0</b></button>
+        <button type="button" class="pl-chip bad" id="bcGantungBtn">Faktur menggantung<b id="bcGantungN">0</b></button>
+        <button type="button" class="pl-chip" id="bcGantungPdf" title="Export PDF faktur menggantung yang belum ketemu">⬇ PDF menggantung</button>
+        <span class="subtitle" id="bcMeta"></span>
+      </div>
+    </div>
+    <div class="bc-grid">
+      <div class="tablewrap">
+        <div class="bc-head" id="bcListTitle">Hasil search</div>
+        <div class="tablescroll bc-scroll" id="bcList"><div class="empty">Ketik No PL atau No Faktur di atas.</div></div>
+      </div>
+      <div class="tablewrap">
+        <div class="bc-head bc-head-row"><span id="bcDetTitle">Rincian PL</span>
+          <span class="bc-bulk" id="bcBulk"><span id="bcSelN">0 terpilih</span>
+            <button type="button" class="bc-btn ada on" data-bulk="1" disabled>✓ Ada</button>
+            <button type="button" class="bc-btn tidak on" data-bulk="0" disabled>✗ Tidak ada</button>
+            <button type="button" class="bc-btn" data-bulk="x" disabled>Hapus tanda</button>
+            <button type="button" class="bc-btn tidak" id="bcSisaBtn" title="Semua faktur yang belum ditandai jadi Tidak ada">Sisa → Tidak ada</button></span>
+          <span class="bc-quick" id="bcQuick"></span>
+          <input class="search" id="bcInvSearch" placeholder="Search No Faktur..." title="Ketik no faktur lalu Enter = langsung tandai Ada" style="min-width:180px;padding:6px 10px;"></div>
+        <div class="tablescroll bc-scroll">
+          <table style="min-width:640px;">
+            <thead><tr><th class="check-th"><input type="checkbox" id="bcSelAll" title="Pilih semua"></th><th>No Faktur</th><th>Nama Toko</th><th>Gudang</th><th>Status</th><th>Cek Bos</th><th>Catatan</th></tr></thead>
+            <tbody id="bcDetTbody"></tbody>
+          </table>
+          <div class="empty" id="bcDetEmpty">Pilih PL dari daftar kiri.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <!-- PL header edit modal (Sopir / Tgl Antar) -->
@@ -376,6 +445,12 @@
       <div class="pl-hdr-row">
         <span class="sopir-slot"><label for="plDetailSopir">Sopir</label>
           <select id="plDetailSopir"><option value="">- Pilih sopir -</option></select></span>
+        <button class="btn btn-sm" id="plDetailMoreSopirBtn" type="button" title="Tambah sopir berikutnya">+ Sopir</button>
+        <button class="btn btn-sm" id="plDetailAddSopirBtn" type="button" title="Tambah nama sopir baru ke daftar">+ Nama Baru</button>
+        <button class="btn primary" id="plDetailHdrSaveBtn" type="button">Simpan</button>
+        <span class="automsg" id="plDetailHdrMsg"></span>
+      </div>
+      <div class="pl-hdr-row" id="plDetailSopirExtraRow">
         <span class="sopir-slot extra"><label for="plDetailSopir2">Sopir 2</label>
           <select id="plDetailSopir2"><option value="">- Tidak ada -</option></select><button class="sopir-x" type="button" title="Hapus sopir ini">&times;</button></span>
         <span class="sopir-slot extra"><label for="plDetailSopir3">Sopir 3</label>
@@ -384,10 +459,16 @@
           <select id="plDetailSopir4"><option value="">- Tidak ada -</option></select><button class="sopir-x" type="button" title="Hapus sopir ini">&times;</button></span>
         <span class="sopir-slot extra"><label for="plDetailSopir5">Sopir 5</label>
           <select id="plDetailSopir5"><option value="">- Tidak ada -</option></select><button class="sopir-x" type="button" title="Hapus sopir ini">&times;</button></span>
-        <button class="btn btn-sm" id="plDetailMoreSopirBtn" type="button" title="Tambah sopir berikutnya">+ Sopir</button>
-        <button class="btn btn-sm" id="plDetailAddSopirBtn" type="button" title="Tambah nama sopir baru ke daftar">+ Nama Baru</button>
-        <button class="btn primary" id="plDetailHdrSaveBtn" type="button">Simpan</button>
-        <span class="automsg" id="plDetailHdrMsg"></span>
+        <span class="sopir-slot extra"><label for="plDetailSopir6">Sopir 6</label>
+          <select id="plDetailSopir6"><option value="">- Tidak ada -</option></select><button class="sopir-x" type="button" title="Hapus sopir ini">&times;</button></span>
+        <span class="sopir-slot extra"><label for="plDetailSopir7">Sopir 7</label>
+          <select id="plDetailSopir7"><option value="">- Tidak ada -</option></select><button class="sopir-x" type="button" title="Hapus sopir ini">&times;</button></span>
+        <span class="sopir-slot extra"><label for="plDetailSopir8">Sopir 8</label>
+          <select id="plDetailSopir8"><option value="">- Tidak ada -</option></select><button class="sopir-x" type="button" title="Hapus sopir ini">&times;</button></span>
+        <span class="sopir-slot extra"><label for="plDetailSopir9">Sopir 9</label>
+          <select id="plDetailSopir9"><option value="">- Tidak ada -</option></select><button class="sopir-x" type="button" title="Hapus sopir ini">&times;</button></span>
+        <span class="sopir-slot extra"><label for="plDetailSopir10">Sopir 10</label>
+          <select id="plDetailSopir10"><option value="">- Tidak ada -</option></select><button class="sopir-x" type="button" title="Hapus sopir ini">&times;</button></span>
       </div>
     </div>
     </div>
@@ -692,6 +773,7 @@
     const trackingTabBtn = document.querySelector('.tab-pill[data-tab="tracking"]');
     invoiceTabBtn.style.display = isTrackingLabel() ? 'none' : '';
     trackingTabBtn.style.display = isRestrictedLabel() ? 'none' : '';
+    document.querySelector('.tab-pill[data-tab="boscek"]').style.display = isBosFull() ? '' : 'none';
     // if the currently active tab just got hidden, switch to an allowed one
     const activeBtn = document.querySelector('.tab-pill.active');
     if (activeBtn && activeBtn.style.display === 'none'){
@@ -876,8 +958,9 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-      document.getElementById('monthSel').style.display = btn.dataset.tab === 'invoice' ? 'none' : '';
+      document.getElementById('monthSel').style.display = (btn.dataset.tab === 'invoice' || btn.dataset.tab === 'boscek') ? 'none' : '';
       if (btn.dataset.tab === 'packing') showKasWarning();
+      if (btn.dataset.tab === 'boscek') bcLoadGantung();
     });
   });
 
@@ -929,6 +1012,7 @@
   }
   async function showKasWarning(){
     if (!currentPin) return;
+    if (isBosFull()) return;   // login FULL ACCESS: tanpa popup peringatan
     try{
       const { data, error } = await sb.rpc('get_kas_kecil_not_full', { p_pin: currentPin });
       if (error) throw error;
@@ -1417,9 +1501,9 @@
     else (ex.data || []).forEach(r => { if (r.nama && !sopirList.includes(r.nama)) sopirList.push(r.nama); });
     sopirList.sort((x, y) => x.localeCompare(y));
   }
-  // up to 5 sopir stored in packing_lists.sopir as "SOPIR1 / SOPIR2 / ..."
+  // up to 10 sopir stored in packing_lists.sopir as "SOPIR1 / SOPIR2 / ..."
   const SOPIR_SEP = ' / ';
-  const SOPIR_IDS = ['plDetailSopir', 'plDetailSopir2', 'plDetailSopir3', 'plDetailSopir4', 'plDetailSopir5'];
+  const SOPIR_IDS = ['plDetailSopir', ...Array.from({ length: 9 }, (_, i) => 'plDetailSopir' + (i + 2))];
   function splitSopir(v){
     return String(v || '').split('/').map(x => x.trim()).filter(Boolean);
   }
@@ -1440,7 +1524,7 @@
       sel.value = cur || '';
     };
     SOPIR_IDS.forEach((id, i) => fill(id, i === 0 ? '- Pilih sopir -' : '- Tidak ada -', curs[i] || ''));
-    // sopir 2-5 hanya tampil kalau ada isinya
+    // sopir 2-10 hanya tampil kalau ada isinya
     SOPIR_IDS.forEach((id, i) => {
       if (i > 0) document.getElementById(id).closest('.sopir-slot').classList.toggle('hidden', !curs[i]);
     });
@@ -1448,7 +1532,10 @@
   }
   function updateMoreSopirBtn(){
     const anyHidden = SOPIR_IDS.some(id => document.getElementById(id).closest('.sopir-slot').classList.contains('hidden'));
-    document.getElementById('plDetailMoreSopirBtn').style.display = anyHidden ? '' : 'none';
+    // tombol tetap di tempat (tidak geser); kalau sudah 10 sopir cukup dinonaktifkan
+    document.getElementById('plDetailMoreSopirBtn').disabled = !anyHidden;
+    const anyShown = SOPIR_IDS.slice(1).some(id => !document.getElementById(id).closest('.sopir-slot').classList.contains('hidden'));
+    document.getElementById('plDetailSopirExtraRow').style.display = anyShown ? '' : 'none';
   }
   document.getElementById('plDetailMoreSopirBtn').addEventListener('click', () => {
     const next = SOPIR_IDS.map(id => document.getElementById(id).closest('.sopir-slot')).find(s => s.classList.contains('hidden'));
@@ -1559,7 +1646,7 @@
     const now = new Date();
     const cur = now.getFullYear() * 12 + now.getMonth();
     const dm = d.getFullYear() * 12 + d.getMonth();
-    return (cur - dm) >= 0 && (cur - dm) <= 1;
+    return (cur - dm) >= 0 && (cur - dm) <= 2; // 3 bulan terakhir (bulan ini + 2 bulan lalu)
   }
 
   function filteredInvoices(){
@@ -2626,7 +2713,7 @@
     doc.text('No PL: ' + noPl, leftX, row1Y);
     doc.text('TGL: ' + (header.tgl || '-'), rightX, row1Y);
     {
-      // shrink font so up to 5 sopir names don't overlap the AREA column
+      // shrink font so up to 10 sopir names don't overlap the AREA column
       const sopirTxt = 'SOPIR: ' + (header.sopir || '-');
       let fs = 15;
       while (fs > 7 && doc.getStringUnitWidth(sopirTxt) * fs > rightX - leftX - 10) fs--;
@@ -2688,6 +2775,421 @@
 
     doc.save(noPl + '.pdf');
   }
+
+  // ---- BOS CEK PL (hanya FULL ACCESS) ----
+  // Bos buka 1 PL, tandai tiap faktur ADA / TIDAK ADA. TIDAK ADA = faktur menggantung (tabel pl_bos_cek).
+  function isBosFull(){ return (currentLabel || '').toUpperCase() === 'FULL ACCESS'; }
+  function bcTgl(d){ if (!d) return '-'; const x = new Date(Date.parse(d) + (String(d).length > 10 ? 9 * 3600000 : 0)); if (isNaN(x)) return '-'; return String(x.getUTCDate()).padStart(2,'0') + '-' + BLN[x.getUTCMonth()]; }
+  let bcCek = {};          // no_invoice -> {no_pl, ada, catatan, cek_at}
+  let bcRows = [];         // faktur PL yang sedang dibuka
+  let bcActivePl = null;
+  let bcSel = new Set();   // faktur yang dicentang (bulk)
+  let bcHitInv = null;     // no faktur hasil search (disorot)
+  let bcMode = 'search';   // search | gantung
+
+  async function bcLoadGantung(){
+    if (!isBosFull()) return;
+    const { data, error } = await sb.rpc('pl_bos_cek_list', { p_pin: currentPin, p_no_pl: null });
+    if (error){ document.getElementById('bcMeta').textContent = 'Gagal memuat: ' + error.message; return; }
+    bcCek = {};
+    (data || []).forEach(r => { bcCek[r.no_invoice] = r; });
+    const n = (data || []).filter(r => !r.ada).length;
+    document.getElementById('bcGantungN').textContent = n;
+    await bcLoadLepas();
+    if (bcMode === 'gantung') bcShowGantung();
+    if (bcMode === 'lepas') bcShowLepas();
+  }
+
+  // ---- Faktur tanpa PL: faktur fisik yang ketemu di luar PL, dicocokkan dengan faktur menggantung ----
+  let bcLepas = [];   // {no_faktur, catatan, input_at}
+  async function bcLoadLepas(){
+    const { data, error } = await sb.rpc('pl_bos_lepas_list', { p_pin: currentPin });
+    if (error){ document.getElementById('bcMeta').textContent = 'Gagal memuat faktur tanpa PL: ' + error.message; return; }
+    bcLepas = data || [];
+    document.getElementById('bcLepasN').textContent = bcLepas.length;
+  }
+  // faktur menggantung yang cocok dengan no faktur tanpa PL (sama persis / berakhiran angka itu)
+  function bcCocokGantung(no){
+    const k = String(no || '').toUpperCase();
+    if (k.length < 4) return [];
+    return Object.values(bcCek).filter(r => !r.ada &&
+      (String(r.no_invoice).toUpperCase() === k || String(r.no_invoice).toUpperCase().endsWith(k)));
+  }
+  async function bcShowLepas(){
+    bcMode = 'lepas';
+    const list = document.getElementById('bcList');
+    document.getElementById('bcListTitle').textContent = 'Faktur tanpa PL (' + bcLepas.length + ') — dicocokkan dengan faktur menggantung';
+    // cari di PL mana faktur tanpa PL yang tidak cocok dengan faktur menggantung
+    const lain = bcLepas.filter(l => !bcCocokGantung(l.no_faktur).length).map(l => l.no_faktur);
+    const diPl = {};
+    for (let i = 0; i < lain.length; i += 30){
+      const part = lain.slice(i, i + 30).filter(x => /^[A-Z0-9-]+$/.test(x));
+      if (!part.length) continue;
+      const { data } = await sb.rpc('get_packing_list_items', { p_pin: currentPin })
+        .or(part.map(x => 'no_invoice.ilike.*' + x).join(',')).limit(500);
+      (data || []).forEach(r => part.forEach(x => {
+        if (String(r.no_invoice).toUpperCase().endsWith(x)) (diPl[x] = diPl[x] || []).push(r);
+      }));
+    }
+    if (bcMode !== 'lepas') return;
+    const items = bcLepas.map(l => {
+      const no = escapeHtml(l.no_faktur);
+      const cg = bcCocokGantung(l.no_faktur);
+      const cat = l.catatan ? ' · ' + escapeHtml(l.catatan) : '';
+      const hapus = `<button type="button" class="bc-btn" data-lhapus="${no}">Hapus</button>`;
+      if (cg.length === 1){
+        const g = cg[0];
+        return `<div class="bc-item cocok" data-pl="${escapeHtml(g.no_pl)}" data-inv="${escapeHtml(g.no_invoice)}"><b>${no}</b>` +
+          `<div class="sub"><span class="ok">✓ Cocok</span> dengan faktur menggantung ${escapeHtml(g.no_invoice)} · PL ${escapeHtml(g.no_pl)}${cat}</div>` +
+          `<button type="button" class="bc-btn ada on" data-lcocok="${no}" data-ginv="${escapeHtml(g.no_invoice)}">Cocokkan → Ada</button>${hapus}</div>`;
+      }
+      if (cg.length > 1){
+        return `<div class="bc-item" data-pl="" data-inv=""><b>${no}</b><div class="sub"><span class="gt">${cg.length} faktur menggantung cocok</span>: ` +
+          cg.map(g => escapeHtml(g.no_invoice)).join(', ') + ` — ketik lebih lengkap${cat}</div>${hapus}</div>`;
+      }
+      const p = diPl[l.no_faktur] || [];
+      const info = p.length
+        ? 'Tidak menggantung · ada di ' + p.map(r => 'PL ' + escapeHtml(r.no_pl) + ' (' + escapeHtml(r.no_invoice) + (bcCek[r.no_invoice] ? (bcCek[r.no_invoice].ada ? ', sudah Ada' : '') : ', belum dicek') + ')').join(', ')
+        : '<span class="gt">Tidak ada di PL mana pun</span>';
+      return `<div class="bc-item" data-pl="${p.length === 1 ? escapeHtml(p[0].no_pl) : ''}" data-inv="${p.length === 1 ? escapeHtml(p[0].no_invoice) : ''}"><b>${no}</b>` +
+        `<div class="sub">${info} · input ${escapeHtml(bcTgl(l.input_at))}${cat}</div>${hapus}</div>`;
+    });
+    list.innerHTML = `<div class="bc-lepas-in"><input class="search" id="bcLepasIn" placeholder="Ketik no faktur tanpa PL + Enter">` +
+      `<input class="search" id="bcLepasCat" placeholder="Catatan..." style="max-width:140px;"></div>` +
+      (items.length ? items.join('') : '<div class="empty">Belum ada faktur tanpa PL.</div>');
+    const inp = document.getElementById('bcLepasIn');
+    inp.focus();
+  }
+  async function bcLepasTambah(){
+    const inp = document.getElementById('bcLepasIn');
+    const no = inp.value.trim().toUpperCase();
+    if (!no) return;
+    inp.disabled = true;
+    const { error } = await sb.rpc('pl_bos_lepas_simpan', {
+      p_pin: currentPin, p_no_faktur: no, p_catatan: document.getElementById('bcLepasCat').value.trim() || null });
+    inp.disabled = false;
+    if (error){ alert('Gagal simpan: ' + error.message); inp.focus(); return; }
+    await bcLoadLepas();
+    await bcShowLepas();
+  }
+
+  function bcItemHtml(key, title, sub, extra){
+    return `<div class="bc-item ${key === bcActivePl ? 'active' : ''}" data-pl="${escapeHtml(key)}" data-inv="${escapeHtml(extra || '')}">` +
+      `<b>${escapeHtml(title)}</b><div class="sub">${sub}</div></div>`;
+  }
+  function bcPlStat(noPl){
+    const all = Object.values(bcCek).filter(r => r.no_pl === noPl);
+    const g = all.filter(r => !r.ada).length, a = all.length - g;
+    return (a ? ` · <span class="ok">✓ ${a}</span>` : '') + (g ? ` · <span class="gt">✗ ${g}</span>` : '');
+  }
+
+  async function bcSearchPl(){
+    const term = document.getElementById('bcPlSearch').value.trim();
+    if (!term){ return; }
+    bcMode = 'search';
+    const list = document.getElementById('bcList');
+    document.getElementById('bcListTitle').textContent = 'Hasil search No PL';
+    list.innerHTML = '<div class="empty">Mencari...</div>';
+    const { data, error } = await sb.rpc('get_packing_list_items', { p_pin: currentPin })
+      .ilike('no_pl', '%' + term + '%').order('tgl', { ascending: false }).limit(3000);
+    if (error){ list.innerHTML = `<div class="empty">Gagal: ${escapeHtml(error.message)}</div>`; return; }
+    const map = new Map();
+    (data || []).forEach(r => {
+      if (String(r.status || '').toUpperCase() === 'REKAP ULANG') return;
+      if (!map.has(r.no_pl)) map.set(r.no_pl, { no_pl: r.no_pl, tgl: r.tgl, sopir: r.sopir, n: 0 });
+      map.get(r.no_pl).n++;
+    });
+    const pls = [...map.values()].slice(0, 100);
+    list.innerHTML = pls.length
+      ? pls.map(p => bcItemHtml(p.no_pl, p.no_pl,
+          `${escapeHtml(p.tgl ? bcTgl(p.tgl) : '-')} · ${escapeHtml(p.sopir || '-')} · ${p.n} faktur${bcPlStat(p.no_pl)}`)).join('')
+      : '<div class="empty">PL tidak ditemukan.</div>';
+  }
+
+  async function bcShowGantung(){
+    bcMode = 'gantung';
+    const list = document.getElementById('bcList');
+    const g = Object.values(bcCek).filter(r => !r.ada).sort((a, b) => String(b.cek_at).localeCompare(String(a.cek_at)));
+    document.getElementById('bcListTitle').textContent = 'Faktur menggantung (' + g.length + ') — harus dicari';
+    if (!g.length){ list.innerHTML = '<div class="empty">Tidak ada faktur menggantung.</div>'; return; }
+    const { data } = await sb.rpc('get_packing_list_items', { p_pin: currentPin })
+      .in('no_invoice', g.map(r => r.no_invoice));
+    const toko = {};
+    (data || []).forEach(r => { toko[r.no_invoice] = r.nama_toko; });
+    list.innerHTML = g.map(r => bcItemHtml(r.no_pl, r.no_invoice,
+      `${escapeHtml(shortToko(toko[r.no_invoice] || ''))}<br>PL ${escapeHtml(r.no_pl)} · dicek ${escapeHtml(bcTgl(r.cek_at))}` +
+      (r.catatan ? ` · ${escapeHtml(r.catatan)}` : '') +
+      (bcLepas.some(l => bcCocokGantung(l.no_faktur).some(x => x.no_invoice === r.no_invoice)) ? ' · <span class="ok">ada di faktur tanpa PL</span>' : ''),
+      r.no_invoice)).join('');
+  }
+
+  // Export PDF: faktur menggantung yang belum ketemu (tidak termasuk yang sudah cocok dengan faktur tanpa PL)
+  async function bcGantungPdf(){
+    const btn = document.getElementById('bcGantungPdf');
+    btn.disabled = true;
+    try{
+      await bcLoadGantung();
+      const sudah = new Set();
+      bcLepas.forEach(l => { const c = bcCocokGantung(l.no_faktur); if (c.length === 1) sudah.add(c[0].no_invoice); });
+      const g = Object.values(bcCek).filter(r => !r.ada && !sudah.has(r.no_invoice));
+      if (!g.length){ alert('Tidak ada faktur menggantung yang belum ketemu.'); return; }
+      const info = {};
+      for (let i = 0; i < g.length; i += 100){
+        const { data, error } = await sb.rpc('get_packing_list_items', { p_pin: currentPin })
+          .in('no_invoice', g.slice(i, i + 100).map(r => r.no_invoice));
+        if (error) throw error;
+        (data || []).forEach(r => { info[r.no_invoice] = r; });
+      }
+      g.sort((a, b) => String(a.no_pl).localeCompare(String(b.no_pl)) || String(a.no_invoice).localeCompare(String(b.no_invoice)));
+      await ensureJsPDF();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const now = new Date(Date.now() + 9 * 3600000);
+      const tglCetak = String(now.getUTCDate()).padStart(2,'0') + '-' + BLN[now.getUTCMonth()] + '-' + now.getUTCFullYear() +
+        ' ' + String(now.getUTCHours()).padStart(2,'0') + ':' + String(now.getUTCMinutes()).padStart(2,'0') + ' WIT';
+      doc.setFontSize(16);
+      doc.text('FAKTUR MENGGANTUNG (BELUM KETEMU)', 30, 36);
+      doc.setFontSize(10);
+      doc.text('Dicetak: ' + tglCetak + '   ·   Jumlah: ' + g.length + ' faktur', 30, 54);
+      let lastPl = null;
+      const body = g.map((r, i) => {
+        const x = info[r.no_invoice] || {};
+        const plCell = r.no_pl !== lastPl ? (r.no_pl || '') : '';
+        lastPl = r.no_pl;
+        return [String(i + 1), r.no_invoice || '', shortToko(x.nama_toko || ''), plCell,
+          x.tgl ? bcTgl(x.tgl) : '-', x.sopir || '-', bcTgl(r.cek_at), r.catatan || '', ''];
+      });
+      doc.autoTable({
+        startY: 66,
+        margin: { left: 20, right: 20 },
+        head: [['No','No Faktur','Toko','No PL','Tgl PL','Sopir','Dicek','Catatan','Ketemu']],
+        body,
+        styles: { fontSize: 8, cellPadding: 3, overflow: 'linebreak' },
+        headStyles: { fillColor: [20, 26, 34], fontSize: 8 },
+        columnStyles: {
+          0: { cellWidth: 22 }, 1: { cellWidth: 82 }, 2: { cellWidth: 110 }, 3: { cellWidth: 82 },
+          4: { cellWidth: 38 }, 5: { cellWidth: 60 }, 6: { cellWidth: 38 }, 7: { cellWidth: 70 }, 8: { cellWidth: 33 }
+        },
+        theme: 'grid'
+      });
+      doc.save('Faktur_menggantung_' + tglCetak.slice(0, 11) + '.pdf');
+    }catch(e){
+      alert('Gagal export PDF: ' + (e.message || e));
+    }finally{
+      btn.disabled = false;
+    }
+  }
+
+  async function bcOpenPl(noPl, hitInv){
+    bcActivePl = noPl; bcHitInv = hitInv || null;
+    document.getElementById('bcInvSearch').value = '';
+    bcSel = new Set();
+    document.querySelectorAll('#bcList .bc-item').forEach(el =>
+      el.classList.toggle('active', el.dataset.pl === noPl && (!hitInv || el.dataset.inv === hitInv)));
+    document.getElementById('bcDetTitle').textContent = 'Rincian PL ' + noPl + ' — memuat...';
+    const { data, error } = await sb.rpc('get_packing_list_items', { p_pin: currentPin })
+      .eq('no_pl', noPl).limit(1000);
+    if (error){ document.getElementById('bcDetTitle').textContent = 'Gagal: ' + error.message; return; }
+    // REKAP ULANG = sudah keluar dari PL ini (kembali ke tab Invoice) -> tidak ditampilkan
+    bcRows = (data || []).filter(r => String(r.status || '').toUpperCase() !== 'REKAP ULANG')
+      .sort((a, b) => String(a.no_invoice).localeCompare(String(b.no_invoice)));
+    bcRenderDetail();
+    const hit = document.querySelector('#bcDetTbody tr.bc-hit');
+    if (hit) hit.scrollIntoView({ block: 'center' });
+  }
+
+  function bcRenderDetail(){
+    const tb = document.getElementById('bcDetTbody');
+    const g = bcRows[0] || {};
+    let a = 0, t = 0;
+    const term = document.getElementById('bcInvSearch').value.trim().toLowerCase();
+    bcRows.forEach(r => { const c = bcCek[r.no_invoice]; if (c && c.ada) a++; if (c && !c.ada) t++; });
+    const shown = term ? bcRows.filter(r => String(r.no_invoice || '').toLowerCase().includes(term)) : bcRows;
+    tb.innerHTML = shown.map(r => {
+      const c = bcCek[r.no_invoice];
+      const inv = escapeHtml(r.no_invoice);
+      return `<tr class="${c && !c.ada ? 'bc-gantung' : ''} ${r.no_invoice === bcHitInv ? 'bc-hit' : ''}" data-inv="${inv}">` +
+        `<td class="check-td"><input type="checkbox" class="bc-sel" ${bcSel.has(r.no_invoice) ? 'checked' : ''}></td>` +
+        `<td><b>${inv}</b></td>` +
+        `<td>${escapeHtml(shortToko(r.nama_toko))}</td>` +
+        `<td>${escapeHtml(r.gudang || '-')}</td>` +
+        `<td>${escapeHtml(r.status || 'NULL')}</td>` +
+        `<td><button type="button" class="bc-btn ada ${c && c.ada ? 'on' : ''}" data-v="1">✓ Ada</button>` +
+            `<button type="button" class="bc-btn tidak ${c && !c.ada ? 'on' : ''}" data-v="0">✗ Tidak ada</button></td>` +
+        `<td>${c && !c.ada ? `<input class="bc-cat" placeholder="Catatan..." value="${escapeHtml(c.catatan || '')}">` : ''}</td></tr>`;
+    }).join('');
+    bcUpdateSel(shown);
+    const emp = document.getElementById('bcDetEmpty');
+    emp.textContent = bcRows.length ? 'Faktur tidak ada di PL ini.' : 'Pilih PL dari daftar kiri.';
+    emp.classList.toggle('hidden', shown.length > 0);
+    const nSt = s => bcRows.filter(r => String(r.status || '').toUpperCase() === s).length;
+    const nBatal = nSt('BATAL'), nCoret = nSt('CORETAN');
+    document.getElementById('bcDetTitle').innerHTML = bcRows.length
+      ? escapeHtml(`PL ${bcActivePl} · ${g.tgl ? bcTgl(g.tgl) : '-'} · ${g.sopir || '-'} · ${bcRows.length} faktur · Ada ${a} · Tidak ada ${t} · Belum ${bcRows.length - a - t}`) +
+        `<span class="bc-stat ${nBatal ? 'batal' : ''}">BATAL = ${nBatal} lembar</span><span class="bc-stat ${nCoret ? 'coret' : ''}">CORETAN = ${nCoret} lembar</span>`
+      : escapeHtml('PL ' + bcActivePl + ' kosong');
+  }
+
+  let bcShown = [];
+  function bcUpdateSel(shown){
+    if (shown) bcShown = shown;
+    const n = bcSel.size;
+    document.getElementById('bcSelN').textContent = n + ' terpilih';
+    document.querySelectorAll('#bcBulk button[data-bulk]').forEach(b => { b.disabled = !n; });
+    document.getElementById('bcSisaBtn').disabled = !bcRows.some(r => !bcCek[r.no_invoice]);
+    const all = document.getElementById('bcSelAll');
+    const pool = bcSelectable();
+    const ns = pool.filter(r => bcSel.has(r.no_invoice)).length;
+    all.checked = pool.length > 0 && ns === pool.length;
+    all.indeterminate = ns > 0 && ns < pool.length;
+  }
+  // pilih semua = kecuali yang sudah ditandai Tidak ada
+  function bcSelectable(){ return bcShown.filter(r => !(bcCek[r.no_invoice] && !bcCek[r.no_invoice].ada)); }
+  document.getElementById('bcSelAll').addEventListener('change', e => {
+    bcSelectable().forEach(r => e.target.checked ? bcSel.add(r.no_invoice) : bcSel.delete(r.no_invoice));
+    bcRenderDetail();
+  });
+  document.getElementById('bcBulk').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-bulk]');
+    if (!b || !bcSel.size) return;
+    const val = b.dataset.bulk === 'x' ? null : b.dataset.bulk === '1';
+    const list = [...bcSel];
+    document.querySelectorAll('#bcBulk button').forEach(x => { x.disabled = true; });
+    document.getElementById('bcSelN').textContent = 'Menyimpan ' + list.length + '...';
+    const res = await Promise.all(list.map(inv => bcSimpan(inv, val, null, true)));
+    const gagal = list.filter((inv, i) => !res[i]);
+    bcSel = new Set(gagal);
+    bcRenderDetail();
+    if (bcMode === 'gantung') bcShowGantung();
+    if (gagal.length) alert(gagal.length + ' faktur gagal disimpan (tetap tercentang), coba lagi: ' + gagal.join(', '));
+  });
+
+  // faktur yang belum ditandai di PL ini -> Tidak ada (menggantung)
+  document.getElementById('bcSisaBtn').addEventListener('click', async () => {
+    const list = bcRows.filter(r => !bcCek[r.no_invoice]).map(r => r.no_invoice);
+    if (!list.length) return;
+    if (!confirm(list.length + ' faktur belum ditandai di PL ' + bcActivePl + '. Jadikan semua TIDAK ADA (faktur menggantung)?')) return;
+    const btn = document.getElementById('bcSisaBtn');
+    btn.disabled = true;
+    const res = await Promise.all(list.map(inv => bcSimpan(inv, false, null, true)));
+    const gagal = list.filter((inv, i) => !res[i]);
+    list.forEach(inv => bcSel.delete(inv));
+    bcRenderDetail();
+    if (bcMode === 'gantung') bcShowGantung();
+    if (gagal.length) alert(gagal.length + ' faktur gagal disimpan, klik lagi: ' + gagal.join(', '));
+  });
+
+  async function bcSimpan(noInv, ada, catatan, quiet){
+    const { error } = await sb.rpc('pl_bos_cek_simpan', {
+      p_pin: currentPin, p_no_pl: bcActivePl, p_no_invoice: noInv, p_ada: ada, p_catatan: catatan || null
+    });
+    if (error){ if (!quiet) alert('Gagal simpan: ' + error.message); return false; }
+    if (ada === null) delete bcCek[noInv];
+    else bcCek[noInv] = { no_invoice: noInv, no_pl: bcActivePl, ada,
+      catatan: ada ? null : (catatan != null ? catatan : (bcCek[noInv] && bcCek[noInv].catatan) || null),
+      cek_at: new Date().toISOString() };
+    document.getElementById('bcGantungN').textContent = Object.values(bcCek).filter(r => !r.ada).length;
+    return true;
+  }
+
+  document.getElementById('bcDetTbody').addEventListener('click', async e => {
+    const b = e.target.closest('.bc-btn');
+    if (!b) return;
+    const inv = b.closest('tr').dataset.inv;
+    const want = b.dataset.v === '1';
+    const c = bcCek[inv];
+    const val = (c && c.ada === want) ? null : want;   // klik lagi = hapus tanda
+    if (await bcSimpan(inv, val)){
+      bcRenderDetail();
+      if (bcMode === 'gantung') bcShowGantung();
+    }
+  });
+  document.getElementById('bcDetTbody').addEventListener('change', async e => {
+    const cb = e.target.closest('.bc-sel');
+    if (cb){
+      const inv = cb.closest('tr').dataset.inv;
+      cb.checked ? bcSel.add(inv) : bcSel.delete(inv);
+      bcUpdateSel();
+      return;
+    }
+    const inp = e.target.closest('.bc-cat');
+    if (!inp) return;
+    const inv = inp.closest('tr').dataset.inv;
+    if (await bcSimpan(inv, false, inp.value.trim()) && bcMode === 'gantung') bcShowGantung();
+  });
+  document.getElementById('bcDetTbody').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.closest('.bc-cat')) e.target.blur();
+  });
+  document.getElementById('bcList').addEventListener('click', async e => {
+    const hb = e.target.closest('[data-lhapus]');
+    if (hb){
+      if (!confirm('Hapus faktur tanpa PL ' + hb.dataset.lhapus + '?')) return;
+      const { error } = await sb.rpc('pl_bos_lepas_hapus', { p_pin: currentPin, p_no_faktur: hb.dataset.lhapus });
+      if (error){ alert('Gagal hapus: ' + error.message); return; }
+      await bcLoadLepas(); bcShowLepas(); return;
+    }
+    const cb = e.target.closest('[data-lcocok]');
+    if (cb){
+      cb.disabled = true;
+      const { error } = await sb.rpc('pl_bos_lepas_cocok', { p_pin: currentPin, p_no_faktur: cb.dataset.lcocok, p_no_invoice: cb.dataset.ginv });
+      if (error){ alert('Gagal cocokkan: ' + error.message); cb.disabled = false; return; }
+      await bcLoadGantung();
+      if (bcActivePl) bcRenderDetail();
+      return;
+    }
+    if (e.target.closest('.bc-lepas-in')) return;
+    const it = e.target.closest('.bc-item');
+    if (it && it.dataset.pl) bcOpenPl(it.dataset.pl, it.dataset.inv || null);
+  });
+  document.getElementById('bcList').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.target.id === 'bcLepasIn' || e.target.id === 'bcLepasCat')){ e.preventDefault(); bcLepasTambah(); }
+  });
+  document.getElementById('bcLepasBtn').addEventListener('click', () => {
+    document.getElementById('bcPlSearch').value = '';
+    bcLoadLepas().then(bcShowLepas);
+  });
+  document.getElementById('bcPlSearch').addEventListener('input', debounce(bcSearchPl, 400));
+  document.getElementById('bcInvSearch').addEventListener('input', debounce(bcRenderDetail, 150));
+  // Enter di Search No Faktur: kalau cocok 1 faktur -> langsung tandai ADA, kotak dikosongkan untuk faktur berikutnya
+  let bcQuickT;
+  function bcQuickMsg(txt, cls){
+    const el = document.getElementById('bcQuick');
+    el.textContent = txt; el.className = 'bc-quick ' + (cls || '');
+    clearTimeout(bcQuickT); bcQuickT = setTimeout(() => { el.textContent = ''; }, 4000);
+  }
+  document.getElementById('bcInvSearch').addEventListener('keydown', async e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const box = e.target;
+    const term = box.value.trim().toLowerCase();
+    if (!term || !bcActivePl) return;
+    let hit = bcRows.filter(r => String(r.no_invoice || '').toLowerCase().includes(term));
+    if (hit.length > 1){
+      const exact = hit.filter(r => String(r.no_invoice).toLowerCase() === term || String(r.no_invoice).toLowerCase().endsWith(term));
+      if (exact.length === 1) hit = exact;
+    }
+    if (!hit.length){ bcQuickMsg('✗ ' + box.value.trim() + ' tidak ada di PL ini', 'bad'); box.select(); return; }
+    if (hit.length > 1){ bcQuickMsg(hit.length + ' faktur cocok, ketik lebih lengkap', 'bad'); bcRenderDetail(); return; }
+    const inv = hit[0].no_invoice;
+    box.disabled = true;
+    const ok = await bcSimpan(inv, true);
+    box.disabled = false;
+    if (!ok){ box.focus(); return; }
+    bcSel.delete(inv);
+    bcHitInv = inv;
+    box.value = '';
+    bcRenderDetail();
+    box.focus();
+    bcQuickMsg('✓ ' + inv + ' Ada', 'ok');
+    const tr = document.querySelector('#bcDetTbody tr.bc-hit');
+    if (tr) tr.scrollIntoView({ block: 'center' });
+    if (bcMode === 'gantung') bcShowGantung();
+  });
+  document.getElementById('bcGantungPdf').addEventListener('click', bcGantungPdf);
+  document.getElementById('bcGantungBtn').addEventListener('click', () => {
+    document.getElementById('bcPlSearch').value = '';
+    bcLoadGantung().then(bcShowGantung);
+  });
 
   // ---- restore session ----
   const cachedLabel = safeSession.getItem(SESSION_KEY);
