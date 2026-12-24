@@ -153,6 +153,8 @@
     #printArea table{width:100%;border-collapse:collapse;font-size:11px;}
     #printArea th, #printArea td{border:1px solid #999;padding:5px 7px;text-align:left;}
     #printArea th{background:#eee;}
+    #printArea td[rowspan]{vertical-align:middle;}
+    #printArea tbody{break-inside:avoid;}
     #printArea td.num, #printArea th.num{text-align:right;}
     #printArea tfoot td{font-weight:700;border-top:2px solid #333;}
   }
@@ -1172,6 +1174,15 @@
   // on the page, so only this table ends up on paper.
   function openPrintView(title, rows, branchLabel){
     const totalNilai = rows.reduce((s, r) => s + (parseFloat(r.nilai) || 0), 0);
+    // 1 transfer/giro untuk banyak faktur: baris berurutan dengan referensi,
+    // tgl ref & nilai batch yang sama = 1 grup, 3 kolom itu dicetak sekali (rowspan).
+    const groups = [];
+    rows.forEach(r => {
+      const g = groups[groups.length - 1];
+      const p = g && g[0];
+      if (p && r.reference && p.reference === r.reference && p.refDate === r.refDate && p.refTotal === r.refTotal) g.push(r);
+      else groups.push([r]);
+    });
     document.getElementById('printArea').innerHTML = `
       <h2>${escapeHtml(title)}</h2>
       <div class="print-meta">Branch: ${escapeHtml(branchLabel)} — Dicetak: ${new Date().toLocaleString('id-ID')} — ${rows.length} entri</div>
@@ -1182,20 +1193,18 @@
             <th class="num">Nilai</th><th class="num">Balance</th><th>Referensi</th><th>Tgl Ref</th><th class="num">Nilai Batch</th>
           </tr>
         </thead>
-        <tbody>
-          ${rows.map(r => `
+          ${groups.map(g => `<tbody>${g.map((r, i) => `
             <tr>
               <td>${escapeHtml(r.date)}</td>
               <td>${escapeHtml(r.keterangan)}</td>
               <td>${escapeHtml(r.noFaktur)}</td>
               <td class="num">${fmtNumber(r.nilai)}</td>
               <td class="num">${r.balance !== '' && r.balance !== undefined ? fmtNumber(r.balance) : ''}</td>
-              <td>${escapeHtml(r.reference)}</td>
-              <td>${escapeHtml(r.refDate)}</td>
-              <td class="num">${r.refTotal ? fmtNumber(r.refTotal) : ''}</td>
+              ${i === 0 ? `<td rowspan="${g.length}">${escapeHtml(r.reference)}</td>
+              <td rowspan="${g.length}">${escapeHtml(r.refDate)}</td>
+              <td class="num" rowspan="${g.length}">${r.refTotal ? fmtNumber(r.refTotal) : ''}</td>` : ''}
             </tr>
-          `).join('') || '<tr><td colspan="8">Tidak ada data</td></tr>'}
-        </tbody>
+          `).join('')}</tbody>`).join('') || '<tbody><tr><td colspan="8">Tidak ada data</td></tr></tbody>'}
         <tfoot>
           <tr><td colspan="3">Total</td><td class="num">${fmtNumber(totalNilai)}</td><td colspan="4"></td></tr>
         </tfoot>
