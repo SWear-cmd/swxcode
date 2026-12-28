@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#35152f">
+<meta name="robots" content="noindex">
+<title>Wishlist SW VJ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>💌</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --malam:#35152f; --beri:#a82f4b; --beri-tua:#7c1f38; --beri-muda:#f6c3c5;
+  --susu:#fff5e4; --kertas:#fffaf0; --krem:#f1dcbd; --pinus:#3f7a62; --pinus-tua:#285645;
+  --emas:#f3bd4f; --emas-tua:#b87a1c; --tinta:#4b2530; --tinta2:#7d5058;
+  --judul:"Sniglet","Baloo 2","Comic Sans MS",system-ui,sans-serif;
+  --tulis:"Mali","Comic Sans MS",system-ui,sans-serif;
+  --pegas:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--malam);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;font:500 16px/1.5 var(--tulis);color:var(--susu);overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--emas);outline-offset:3px}
+[hidden]{display:none!important}
+svg,symbol{overflow:visible}
+svg{display:block}
+
+/* ---------- latar ---------- */
+#latar{position:fixed;inset:0;overflow:hidden;z-index:-1;
+  background:linear-gradient(#2c112b 0%,#4d1c3b 38%,#8b3650 68%,#d97d74 92%)}
+#latar .lapis{position:absolute;left:0;bottom:0;background-repeat:repeat-x;background-position:0 100%;will-change:transform;
+  animation:geser linear infinite}
+@keyframes geser{to{transform:translate3d(calc(var(--w)*-1),0,0)}}
+.bintang{position:absolute;color:#ffe9b8;animation:kedip 3.5s ease-in-out infinite}
+@keyframes kedip{50%{opacity:.25;transform:scale(.6)}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#saljuB{z-index:-1}
+#saljuD{z-index:60}
+
+/* ---------- tombol atas ---------- */
+.apung{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top))}
+#bIsi{left:calc(14px + env(safe-area-inset-left));display:flex;align-items:center;gap:8px;padding:7px 16px 7px 9px;
+  border-radius:99px;background:var(--susu);color:var(--beri-tua);font:800 16px var(--judul);
+  box-shadow:0 5px 0 var(--krem),0 10px 24px #0005;transition:transform .35s var(--pegas)}
+#bIsi svg{width:42px;height:34px}
+#bIsi::before{content:"";position:absolute;inset:0;border-radius:99px;box-shadow:0 0 0 3px var(--emas);animation:denyut 2.4s ease-out infinite;pointer-events:none}
+@keyframes denyut{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.14,1.35);opacity:0}}
+#bIsi:hover{transform:translateY(-2px) scale(1.04)}
+#bIsi:hover svg{animation:goyang .6s ease-in-out}
+#bIsi:active{transform:translateY(3px) scale(.98)}
+@keyframes goyang{20%{transform:rotate(-12deg)}45%{transform:rotate(10deg)}70%{transform:rotate(-6deg)}}
+#bMusik{right:calc(14px + env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;background:#fff5e424;border:2px solid #fff5e455;
+  display:grid;place-items:center;transition:transform .35s var(--pegas),background .3s}
+#bMusik svg{width:24px;height:24px;stroke:var(--susu)}
+#bMusik:hover{transform:scale(1.08)}
+#bMusik[aria-pressed=true]{background:var(--pinus);border-color:var(--emas)}
+#bMusik[aria-pressed=true] svg{animation:goyang 1.6s ease-in-out infinite}
+#bMusik[aria-pressed=true] .bisu{display:none}
+
+/* ---------- isi halaman ---------- */
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:18px 14px calc(12px + env(safe-area-inset-bottom));max-width:940px;margin:auto}
+h1{font:800 clamp(28px,4.6vw,44px)/1.1 var(--judul);text-align:center;text-wrap:balance;text-shadow:0 3px 0 #0003;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#kereta{width:min(520px,92vw,66vh);margin:4px 0 -4px;animation:hanyut 13s ease-in-out infinite;position:relative}
+#kereta>svg{width:100%;height:auto;animation:ayun 3.2s ease-in-out infinite}
+@keyframes hanyut{0%,100%{transform:translate3d(-7%,0,0)}50%{transform:translate3d(7%,0,0)}}
+@keyframes ayun{0%,100%{transform:translate3d(0,5px,0) rotate(1.2deg)}50%{transform:translate3d(0,-8px,0) rotate(-1.6deg)}}
+#kereta::before{content:"";position:absolute;width:44%;aspect-ratio:1;left:28%;top:4%;border-radius:50%;
+  background:radial-gradient(circle at 40% 38%,#fff6dd,#fbdba4 70%);box-shadow:0 0 70px 14px #fbd79a66;z-index:-1}
+.kaki{transform-box:fill-box;transform-origin:50% 8%;animation:lari .62s ease-in-out infinite alternate}
+.kaki.b{animation-direction:alternate-reverse}
+@keyframes lari{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.lambai{transform-box:fill-box;transform-origin:15% 90%;animation:lambai 1s ease-in-out infinite alternate}
+@keyframes lambai{from{transform:rotate(-14deg)}to{transform:rotate(20deg)}}
+.loncat{animation:loncat 1.1s ease-in-out infinite alternate}
+@keyframes loncat{to{transform:translateY(-6px)}}
+.hidungN{animation:nyala 1.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes nyala{from{opacity:.15;transform:scale(.8)}to{opacity:.55;transform:scale(1.25)}}
+
+#vault{position:relative;width:100%;max-width:700px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,4vw,38px);padding-top:62px}
+.surat{position:relative;text-align:left}
+.intip{position:absolute;width:112px;height:78px;left:50%;margin-left:-56px;bottom:calc(100% - 3px);pointer-events:none}
+.intip .tangan{transition:transform .9s var(--pegas)}
+body:not(.buka) .intip .tangan{transform:translateY(-29px)}
+.kertas{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;text-align:left;width:100%;height:clamp(196px,30vh,250px);border-radius:26px;overflow:hidden;color:var(--tinta);
+  background:linear-gradient(var(--c) 34px,var(--kertas) 34px);box-shadow:0 0 0 5px var(--c),0 8px 0 5px var(--c2),0 22px 34px #0006;transition:transform .45s var(--pegas)}
+.cowo{--c:var(--pinus);--c2:var(--pinus-tua)} .cewe{--c:var(--beri);--c2:var(--beri-tua)}
+button.kertas:hover{transform:translateY(-5px) rotate(-.6deg)}
+.cewe button.kertas:hover{transform:translateY(-5px) rotate(.6deg)}
+.kertas h2{position:relative;z-index:3;background:var(--c);color:var(--susu);font:800 clamp(16px,4.4vw,21px)/1 var(--judul);text-align:center;padding:9px 8px 11px}
+.isi{padding:16px 18px;filter:blur(7px);opacity:.75;transition:filter 2.4s ease,opacity 1.6s ease;overflow-wrap:anywhere}
+.isi dt{font-size:14px;color:var(--tinta2);font-weight:600}
+.isi dd{margin:0 0 14px;font-size:18px;line-height:1.45;font-weight:600;white-space:pre-wrap}
+.beku{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#ffffff8c,#fff5e440 45%,#ffffff73);transition:opacity 1.8s ease}
+.status{position:absolute;z-index:3;left:0;right:0;bottom:12px;text-align:center;font:400 clamp(13px,3.7vw,16px) var(--judul);color:var(--tinta);transition:opacity .4s}
+.status b{font-weight:400;display:inline-block;background:var(--susu);border-radius:99px;padding:4px 12px;box-shadow:0 2px 0 var(--krem)}
+.segel{position:absolute;z-index:4;width:46px;height:46px;top:52px;left:16px;transition:opacity .5s,transform .5s var(--pegas)}
+.cewe .segel{left:auto;right:16px}
+.surat:not(.terisi) .segel{opacity:0;transform:scale(2.2) rotate(40deg)}
+
+#gembok{position:absolute;z-index:6;left:50%;top:calc(62px + clamp(196px,30vh,250px)/2 + 12px);width:clamp(104px,17vw,138px);margin-left:calc(clamp(104px,17vw,138px)/-2);
+  aspect-ratio:120/140;transform:translateY(-50%);filter:drop-shadow(0 9px 10px #4b253088)}
+#gembok svg{width:100%;height:100%}
+#gembok .cincin{transition:transform .8s var(--pegas);transform-origin:88px 60px}
+#gembok .melek{opacity:0}
+#gembok .kilau{opacity:0}
+.siap #gembok{animation:panggil 1.5s ease-in-out infinite}
+.siap #gembok svg{filter:drop-shadow(0 0 14px #ffd97c)}
+.siap #gembok .melek,.siap #gembok .kilau{opacity:1}.siap #gembok .merem{opacity:0}
+.siap #gembok .kilau path{animation:kedip 1.1s ease-in-out infinite}
+@keyframes panggil{50%{transform:translateY(-54%) scale(1.07)}}
+.getar{animation:getar .6s linear!important}
+@keyframes getar{10%,50%,90%{transform:translateY(-50%) rotate(-11deg)}30%,70%{transform:translateY(-50%) rotate(11deg)}}
+.membuka #gembok{animation:none;outline:0}
+.membuka #gembok .cincin{transform:translateY(-20px) rotate(28deg)}
+#gembok.pergi{opacity:0;transform:translateY(-120%) scale(.4) rotate(20deg);transition:transform .7s cubic-bezier(.5,-.5,.7,.6),opacity .6s .1s;pointer-events:none}
+
+#hitung{margin-top:22px;text-align:center}
+#angka{display:flex;gap:clamp(7px,2vw,12px);justify-content:center}
+#angka div{width:clamp(66px,19vw,84px);padding:7px 0 6px;border-radius:18px;background:var(--susu);color:var(--beri-tua);box-shadow:0 5px 0 var(--krem);overflow:hidden}
+#angka b{display:block;font:800 clamp(27px,7vw,36px)/1.05 var(--judul);font-variant-numeric:tabular-nums}
+#angka b.ganti{animation:ganti .45s var(--pegas)}
+@keyframes ganti{from{transform:translateY(-45%) scale(.8);opacity:.2}}
+#angka small{font-size:13px;font-weight:600;color:var(--tinta2)}
+footer{margin-top:8px;display:flex;gap:0 10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:13px;color:var(--susu);background:#35152fb3;border-radius:16px;padding:2px 14px}
+footer button{text-decoration:underline;text-underline-offset:3px;opacity:.85;padding:4px 6px}
+footer button:hover{opacity:1}
+.pojok{position:fixed;bottom:0;width:clamp(74px,11vw,128px);z-index:-1}
+.pojok,#kereta,#kereta>svg,#gembok,.intip{will-change:transform}
+.pojok.ki{left:3vw}.pojok.ka{right:3vw}
+
+/* sesudah dibuka */
+.buka main{justify-content:flex-start;padding-top:74px}
+.buka .kertas{height:auto;min-height:200px;transition:none}
+.buka .isi{padding:20px 20px 24px}
+.buka .terang .isi{filter:none;opacity:1}
+.buka .terang .beku{opacity:0}
+.buka .status{opacity:0}
+.buka .segel{opacity:0;transform:scale(1.6)}
+.buka #vault{align-items:start;padding-top:80px}
+
+/* ---------- jendela surat ---------- */
+dialog{margin:auto;border:0;padding:0;background:none;color:var(--tinta);max-width:none;max-height:none;overflow:visible}
+dialog::backdrop{background:#2c112bb0;backdrop-filter:blur(5px);animation:pudar .3s}
+dialog[open]{animation:muncul .55s var(--pegas)}
+dialog.tutup{animation:hilang .24s ease-in forwards}
+dialog.tutup::backdrop{opacity:0;transition:opacity .24s}
+@keyframes pudar{from{opacity:0}}
+@keyframes muncul{from{transform:translateY(70px) scale(.86) rotate(-1.5deg);opacity:0}}
+@keyframes hilang{to{transform:translateY(50px) scale(.9);opacity:0}}
+.lembar{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;border-radius:28px;overflow:hidden;position:relative;
+  background:var(--kertas);border:9px solid transparent;
+  background:linear-gradient(var(--kertas),var(--kertas)) padding-box,
+   repeating-linear-gradient(135deg,var(--beri) 0 14px,var(--susu) 14px 28px,var(--pinus) 28px 42px,var(--susu) 42px 56px) border-box;
+  box-shadow:0 26px 60px #0008}
+.gulir{overflow-y:auto;padding:18px clamp(16px,4vw,28px) 14px;overscroll-behavior:contain}
+.lembar h2{font:800 25px/1.15 var(--judul);color:var(--beri-tua);padding-right:44px}
+.x{position:absolute;z-index:2;right:10px;top:10px;width:42px;height:42px;border-radius:50%;background:var(--krem);color:var(--beri-tua);font:800 18px var(--judul);transition:transform .35s var(--pegas)}
+.x:hover{transform:rotate(90deg)}
+.pilih{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px;border:0;padding:0}
+.pilih label{position:relative;cursor:pointer}
+.pilih input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.pilih span{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:18px;background:var(--susu);box-shadow:inset 0 0 0 2px var(--krem);font:800 17px var(--judul);transition:.3s var(--pegas)}
+.pilih svg{width:44px;height:34px}
+.pilih input:checked+span{background:var(--p);color:var(--susu);box-shadow:0 4px 0 var(--p2);transform:translateY(-2px)}
+.pilih input:focus-visible+span{outline:3px solid var(--emas);outline-offset:2px}
+.kecil{font-size:15px;color:var(--tinta2);margin-top:10px}
+.wish{position:relative;padding:14px 0 10px;border-bottom:2px dashed var(--krem);animation:masuk .5s var(--pegas)}
+@keyframes masuk{from{transform:translateY(-14px) scale(.96);opacity:0}}
+.wish textarea{display:block;width:100%;border:0;background:none;resize:none;outline:0;overflow:hidden;padding:4px 8px;border-radius:10px;font-size:16px}
+.wish .t{font-weight:700;color:var(--beri);padding-right:46px}
+.wish .v{font-size:18px;font-weight:600;min-height:36px}
+.wish textarea:hover{background:#f1dcbd55}.wish textarea:focus{background:#f1dcbd88}
+.wish textarea::placeholder{color:#a07a78;font-weight:500}
+.wish .buang{position:absolute;right:0;top:12px;width:36px;height:36px;border-radius:50%;color:var(--tinta2);font-size:15px}
+.wish .buang:hover{background:var(--beri-muda);color:var(--beri-tua)}
+.tambah{margin-top:14px;width:100%;padding:11px;border-radius:16px;border:2px dashed var(--pinus);color:var(--pinus-tua);font:800 16px var(--judul);transition:.3s var(--pegas)}
+.tambah:hover{background:#3f7a6218;transform:scale(1.01)}
+.kaki-form{padding:12px clamp(16px,4vw,28px) 16px;background:var(--susu);border-top:2px solid var(--krem)}
+.utama{width:100%;padding:13px;border-radius:18px;background:var(--beri);color:var(--susu);font:800 18px var(--judul);box-shadow:0 5px 0 var(--beri-tua);transition:transform .3s var(--pegas)}
+.utama:hover{transform:translateY(-2px)}.utama:active{transform:translateY(3px)}
+.utama:disabled{opacity:.6;cursor:wait}
+.err{color:#a31535;font-weight:700;font-size:15px;text-align:center}
+.err:not(:empty){margin-bottom:9px}
+
+/* ---------- Santa marah: gembok dipaksa sebelum waktunya ---------- */
+#marah{position:fixed;inset:-20px;z-index:55;overflow:hidden;cursor:pointer}
+#marah::before{content:"";position:absolute;inset:0;background:radial-gradient(#4d1c3bcc,#2c112bf2);animation:pudar .5s}
+#marah .fig{position:absolute;left:50%;top:50%;will-change:transform}
+#marah .fig svg{width:100%;height:100%}
+#marah .lengan{transform-box:view-box;transform-origin:196px 196px;transform:rotate(75deg) scale(.2)}
+#marah .teks{position:absolute;left:0;right:0;top:50%;text-align:center;font:800 min(17.5vw,118px)/1 var(--judul);color:var(--susu);
+  -webkit-text-stroke:min(3vw,18px) var(--beri-tua);paint-order:stroke fill;opacity:0}
+.kabur #kereta{visibility:hidden}
+.jejak{animation:lari .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.jejak.b{animation-direction:alternate-reverse}
+
+/* ---------- gelembung & amplop terbang ---------- */
+#pesan{position:fixed;z-index:70;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);display:flex;gap:10px;align-items:center;
+  background:var(--susu);color:var(--tinta);border-radius:24px;padding:9px 20px 9px 10px;font-weight:700;box-shadow:0 5px 0 var(--krem),0 14px 34px #0007;
+  transform:translate(-50%,180%);opacity:0;visibility:hidden;transition:transform .55s var(--pegas),opacity .3s,visibility 0s .5s}
+#pesan.ada{transform:translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s}
+#pesan svg{width:50px;height:50px;flex:none}
+#terbang{position:fixed;z-index:65;width:210px;height:150px;left:calc(50% - 105px);top:calc(50% - 75px);pointer-events:none}
+#terbang svg{width:100%;height:100%}
+#terbang .cap{transform-box:fill-box;transform-origin:center}
+
+@media (min-width:700px){main{padding-top:14px}}
+@media (max-width:699px){
+  h1{margin-top:56px}
+  #kereta{margin:0 0 -8px}
+  .buka main{padding-top:14px}
+  .buka #vault{grid-template-columns:1fr;gap:96px}
+  .pojok{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== gambar yang dipakai berulang ========== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gEmas" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe08c"/><stop offset="1" stop-color="#eda93a"/></linearGradient>
+    <linearGradient id="gKereta" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d0465f"/><stop offset="1" stop-color="#97283f"/></linearGradient>
+
+    <symbol id="amplop" viewBox="0 0 120 92">
+      <rect x="4" y="6" width="112" height="80" rx="18" fill="#fffaf0" stroke="#a82f4b" stroke-width="5"/>
+      <path d="M10 16 50 50q10 8 20 0l40-34" fill="none" stroke="#a82f4b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M60 74c-22-14-18-29-8-29 5 0 8 5 8 7 0-2 3-7 8-7 10 0 14 15-8 29z" fill="#d0465f"/>
+    </symbol>
+    <symbol id="lilin" viewBox="0 0 60 60">
+      <path d="M30 3c7 0 8 5 14 7s10 4 11 11-2 8-1 14-2 10-8 13-7 8-14 9-9-3-15-5-10-5-11-12 2-8 1-14 3-10 9-13 8-10 16-10z" fill="#a51f39"/>
+      <circle cx="30" cy="30" r="18" fill="#c8334f"/>
+      <path d="M30 42c-15-10-12-20-5-20 3 0 5 3 5 5 0-2 2-5 5-5 7 0 10 10-5 20z" fill="#8a1830"/>
+      <path d="M15 20q4-8 12-9" fill="none" stroke="#f08a99" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- kepala Santa, pusat 60,66 -->
+    <symbol id="santa" viewBox="0 0 120 120">
+      <path d="M22 72c-4 30 18 44 38 44s42-14 38-44z" fill="#fffaf2"/>
+      <circle cx="26" cy="86" r="13" fill="#fffaf2"/><circle cx="94" cy="86" r="13" fill="#fffaf2"/><circle cx="42" cy="104" r="12" fill="#fffaf2"/><circle cx="78" cy="104" r="12" fill="#fffaf2"/>
+      <ellipse cx="60" cy="64" rx="37" ry="27" fill="#ffd8bb"/>
+      <circle cx="43" cy="62" r="4.6" fill="#43212b"/><circle cx="77" cy="62" r="4.6" fill="#43212b"/><circle cx="44.6" cy="60.2" r="1.6" fill="#fff"/><circle cx="78.6" cy="60.2" r="1.6" fill="#fff"/>
+      <ellipse cx="33" cy="72" rx="7" ry="4.6" fill="#f79b93"/><ellipse cx="87" cy="72" rx="7" ry="4.6" fill="#f79b93"/>
+      <path d="M60 78c-8-6-22-4-25 6 9 6 20 5 25-1 5 6 16 7 25 1-3-10-17-12-25-6z" fill="#fff"/>
+      <circle cx="60" cy="72" r="7.5" fill="#f4867f"/>
+      <path d="M54 89q6 6 12 0" fill="none" stroke="#a82f4b" stroke-width="3" stroke-linecap="round"/>
+      <path d="M23 46C22 16 50 2 74 7c22 4 36 18 35 34-8-8-14-8-18-5l5 11z" fill="#c63a54"/>
+      <rect x="16" y="37" width="88" height="19" rx="9.5" fill="#fffaf2"/>
+      <circle cx="108" cy="46" r="11" fill="#fffaf2"/>
+    </symbol>
+
+    <symbol id="elf" viewBox="0 0 120 170">
+      <path d="M44 132v24M76 132v24" stroke="#fff5e4" stroke-width="15"/><path d="M44 137v6m0 6v5M76 137v6m0 6v5" stroke="#c63a54" stroke-width="15"/>
+      <path d="M52 166H31c-9 0-9-14-1-13 7 1 12 0 22 0zM68 166h21c9 0 9-14 1-13-7 1-12 0-22 0z" fill="#285645"/>
+      <path class="lambai" d="M88 112q18-10 20-28" fill="none" stroke="#4d9176" stroke-width="15" stroke-linecap="round"/>
+      <path d="M32 112q-12 8-14 18" fill="none" stroke="#3f7a62" stroke-width="15" stroke-linecap="round"/>
+      <path d="M36 96h48l12 42q-36 12-72 0z" fill="#4d9176"/><path d="M25 128q35 11 70 0l2 9q-37 12-74 0z" fill="#285645"/><rect x="52" y="129" width="16" height="13" rx="4" fill="#f3bd4f"/>
+      <path d="M22 66-2 54q3 24 25 27zM98 66l24-12q-3 24-25 27z" fill="#f7c4a3"/>
+      <ellipse cx="60" cy="72" rx="42" ry="35" fill="#ffd8bb"/>
+      <circle cx="43" cy="74" r="5.4" fill="#43212b"/><circle cx="77" cy="74" r="5.4" fill="#43212b"/><circle cx="45" cy="72" r="2" fill="#fff"/><circle cx="79" cy="72" r="2" fill="#fff"/>
+      <ellipse cx="31" cy="85" rx="7" ry="4.6" fill="#f79b93"/><ellipse cx="89" cy="85" rx="7" ry="4.6" fill="#f79b93"/>
+      <path d="M51 85q9 12 18 0z" fill="#a82f4b" stroke="#a82f4b" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M18 58C24 26 44 6 74 2c-5 8-3 12 3 18 14 10 23 22 25 38-26-12-58-12-84 0z" fill="#3f7a62"/>
+      <path d="M17 60q43-20 86 0" fill="none" stroke="#c63a54" stroke-width="10" stroke-linecap="round"/><circle cx="76" cy="5" r="8" fill="#f3bd4f"/>
+    </symbol>
+
+    <!-- rusa menghadap kanan -->
+    <symbol id="rusaBadan" viewBox="0 0 160 180">
+      <g stroke="#96583a" stroke-width="15" stroke-linecap="round"><path class="kaki" d="M42 134v24"/><path class="kaki b" d="M88 134v24"/></g>
+      <ellipse cx="14" cy="104" rx="11" ry="9" fill="#ecc9a0"/>
+      <ellipse cx="62" cy="116" rx="50" ry="36" fill="#bd7d53"/><ellipse cx="64" cy="133" rx="34" ry="17" fill="#ecc9a0"/>
+      <g stroke="#a8683f" stroke-width="16" stroke-linecap="round"><path class="kaki b" d="M32 138v24"/><path class="kaki" d="M78 138v24"/></g>
+      <g fill="none" stroke="#7b4630" stroke-width="7" stroke-linecap="round"><path d="M82 40C74 26 76 14 70 5M77 25 62 20M112 38c4-14 14-18 16-30M118 24l15 0"/></g>
+      <ellipse cx="60" cy="52" rx="16" ry="9" transform="rotate(24 60 52)" fill="#a8683f"/><ellipse cx="136" cy="46" rx="14" ry="8" transform="rotate(-28 136 46)" fill="#a8683f"/>
+      <ellipse cx="98" cy="71" rx="42" ry="38" fill="#c98a5e"/>
+      <path d="M66 100q26 18 60 4" fill="none" stroke="#3f7a62" stroke-width="13" stroke-linecap="round"/><circle cx="80" cy="113" r="8" fill="#f3bd4f"/>
+      <ellipse cx="117" cy="86" rx="27" ry="19" fill="#f3d6b2"/>
+      <circle cx="91" cy="66" r="5.6" fill="#43212b"/><circle cx="124" cy="62" r="5.6" fill="#43212b"/><circle cx="93" cy="64" r="2.1" fill="#fff"/><circle cx="126" cy="60" r="2.1" fill="#fff"/>
+      <ellipse cx="78" cy="80" rx="8" ry="5" fill="#f0917f"/><path d="M108 94q8 6 16 0" fill="none" stroke="#7b4630" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- rusa dari depan; warna hidung = currentColor -->
+    <symbol id="rusaDepan" viewBox="0 0 100 140">
+      <path class="jejak" d="M36 112v18" stroke="#96583a" stroke-width="14" stroke-linecap="round"/><path class="jejak b" d="M64 112v18" stroke="#96583a" stroke-width="14" stroke-linecap="round"/>
+      <ellipse cx="50" cy="100" rx="32" ry="26" fill="#bd7d53"/><ellipse cx="50" cy="106" rx="19" ry="17" fill="#ecc9a0"/>
+      <path d="M34 34C26 22 28 12 20 4M28 20 14 18M66 34c8-12 6-22 14-30M72 20l14-2" fill="none" stroke="#7b4630" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="13" cy="46" rx="13" ry="7" transform="rotate(20 13 46)" fill="#a8683f"/><ellipse cx="87" cy="46" rx="13" ry="7" transform="rotate(-20 87 46)" fill="#a8683f"/>
+      <ellipse cx="50" cy="58" rx="35" ry="31" fill="#c98a5e"/><path d="M26 86q24 13 48 0" fill="none" stroke="#3f7a62" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="94" r="6.5" fill="#f3bd4f"/>
+      <ellipse cx="50" cy="71" rx="24" ry="16" fill="#f3d6b2"/><circle cx="36" cy="52" r="5" fill="#43212b"/><circle cx="64" cy="52" r="5" fill="#43212b"/><circle cx="37.6" cy="50.2" r="1.8" fill="#fff"/><circle cx="65.6" cy="50.2" r="1.8" fill="#fff"/>
+      <path d="M28 42l12 5M72 42l-12 5" stroke="#7b4630" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="65" r="9.5" fill="currentColor"/><circle cx="47" cy="62" r="2.8" fill="#fff9"/><path d="M43 81q7-5 14 0" fill="none" stroke="#7b4630" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<template id="tBelakang"><svg viewBox="0 0 300 300">
+  <g fill="none" stroke="#7b4630" stroke-width="7" stroke-linecap="round"><path d="M66 98C56 80 60 68 50 58M58 80 42 76M88 98c8-16 6-28 16-38M234 98c10-18 6-30 16-40M242 80l16-4M212 98c-8-16-6-28-16-38"/></g>
+  <circle cx="77" cy="120" r="32" fill="#a8683f"/><circle cx="223" cy="120" r="32" fill="#a8683f"/><ellipse cx="42" cy="112" rx="13" ry="7" fill="#96583a"/><ellipse cx="258" cy="112" rx="13" ry="7" fill="#96583a"/>
+  <path d="M84 262v26M216 262v26" stroke="url(#gEmas)" stroke-width="12" stroke-linecap="round"/>
+  <g class="loncat"><rect x="66" y="140" width="50" height="56" rx="9" fill="#3f7a62"/><path d="M91 140v56" stroke="#f3bd4f" stroke-width="9"/><path d="M91 139c-18-2-18-20-7-18 7 2 7 11 7 18 0-7 0-16 7-18 11-2 11 16-7 18z" fill="#f3bd4f"/>
+  <circle cx="218" cy="156" r="25" fill="#ffd8bb"/><path d="M190 158C192 128 208 112 232 106c-3 8 14 24 14 52z" fill="#3f7a62"/><circle cx="233" cy="107" r="7" fill="#f3bd4f"/></g>
+  <ellipse cx="150" cy="186" rx="52" ry="46" fill="#c63a54"/>
+  <ellipse cx="150" cy="124" rx="44" ry="34" fill="#fffaf2"/><path d="M106 112C104 74 128 56 154 58c30 2 42 28 40 54z" fill="#c63a54"/><rect x="98" y="100" width="104" height="22" rx="11" fill="#fffaf2"/><circle cx="194" cy="66" r="13" fill="#fffaf2"/><path d="M160 60q22-6 32 4" fill="none" stroke="#c63a54" stroke-width="13" stroke-linecap="round"/>
+  <path d="M46 184q104 26 208 0l-14 66q-6 22-30 22H90q-24 0-30-22z" fill="url(#gKereta)"/><path d="M44 184q106 28 212 0" fill="none" stroke="url(#gEmas)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M150 256c-30-20-23-40-11-40 7 0 11 6 11 10 0-4 4-10 11-10 12 0 19 20-11 40z" fill="#f3bd4f"/>
+</svg></template>
+
+<template id="tDepan"><svg viewBox="0 0 300 300">
+  <ellipse cx="150" cy="196" rx="62" ry="54" fill="#c63a54"/><path d="M150 150v80" stroke="#fffaf2" stroke-width="16"/>
+  <path d="M100 176q-26 10-30 34" fill="none" stroke="#b23049" stroke-width="25" stroke-linecap="round"/>
+  <use href="#santa" x="78" y="26" width="144" height="144"/>
+  <g class="alis" opacity="0"><path d="M113 88l28 10M187 88l-28 10" stroke="#7b4630" stroke-width="8" stroke-linecap="round"/><ellipse cx="150" cy="137" rx="13" ry="7" fill="#fffaf2"/><path d="M140 141q10-9 20 0" fill="none" stroke="#a82f4b" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="M52 206q98 30 196 0l-12 50q-6 24-30 24H94q-24 0-30-24z" fill="url(#gKereta)"/><path d="M48 206q102 32 204 0" fill="none" stroke="url(#gEmas)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M150 270c-26-17-20-34-10-34 6 0 10 5 10 9 0-4 4-9 10-9 10 0 16 17-10 34z" fill="#f3bd4f"/>
+  <use href="#rusaDepan" x="0" y="172" width="92" height="128" color="#5b3128"/><use href="#rusaDepan" x="208" y="172" width="92" height="128" color="#e2394f"/>
+  <!-- tangan: punggung kepalan, jari tengah berdiri -->
+  <g class="lengan"><path d="M196 196q40-12 46-54" fill="none" stroke="#b23049" stroke-width="27" stroke-linecap="round"/>
+    <g fill="#3f7a62" stroke="#285645" stroke-width="3" stroke-linejoin="round"><rect x="236" y="42" width="17" height="62" rx="8.5"/><rect x="217" y="82" width="18" height="30" rx="9"/><rect x="254" y="82" width="17" height="30" rx="8.5"/><rect x="270" y="87" width="14" height="25" rx="7"/><rect x="215" y="96" width="69" height="36" rx="16"/></g>
+    <path d="M219 100h61" stroke="#3f7a62" stroke-width="9" stroke-linecap="round"/><rect x="207" y="104" width="33" height="16" rx="8" transform="rotate(24 223 112)" fill="#4d9176" stroke="#285645" stroke-width="3"/>
+    <rect x="216" y="128" width="58" height="19" rx="9.5" fill="#fffaf2"/></g>
+</svg></template>
+
+<div id="latar" aria-hidden="true"></div>
+<canvas id="saljuB" aria-hidden="true"></canvas>
+
+<svg class="pojok ki" viewBox="0 0 120 170" aria-hidden="true"><use href="#elf" class="loncat"/></svg>
+<svg class="pojok ka" viewBox="0 0 120 150" aria-hidden="true">
+  <path d="M18 84-2 62M102 84l22-24" stroke="#7b4630" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="60" cy="112" r="44" fill="#fffaf2"/><circle cx="60" cy="50" r="34" fill="#fffaf2"/>
+  <path d="M32 76q28 16 56 0" fill="none" stroke="#c63a54" stroke-width="12" stroke-linecap="round"/><path d="M78 80l8 26" stroke="#c63a54" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="48" cy="46" r="4.6" fill="#43212b"/><circle cx="72" cy="46" r="4.6" fill="#43212b"/><path d="M60 52l20 6-20 5z" fill="#f0954a"/>
+  <ellipse cx="38" cy="57" rx="6" ry="4" fill="#f9b7ae"/><circle cx="60" cy="102" r="4.6" fill="#285645"/><circle cx="60" cy="122" r="4.6" fill="#285645"/>
+  <path d="M24 26q36-14 72 0" stroke="#285645" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M36 20 39-8h42l3 28q-24-8-48 0z" fill="#3f7a62"/>
+</svg>
+
+<button class="apung" id="bIsi"><svg aria-hidden="true"><use href="#amplop"/></svg>Isi Wishlist</button>
+<button class="apung" id="bMusik" aria-pressed="false" aria-label="Musik" title="Musik kotak musik">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="bisu" d="M3 3l18 18"/></svg>
+</button>
+
+<main>
+  <h1>Wishlist SW VJ</h1>
+
+  <div id="kereta" role="img" aria-label="Santa dan kurcaci naik kereta penuh kado, ditarik dua rusa">
+    <svg viewBox="0 0 560 236">
+      <path d="M196 132C260 164 330 150 350 136M196 132c60 6 200 20 268-14" fill="none" stroke="#f3bd4f" stroke-width="4" stroke-linecap="round"/>
+      <!-- kado & kurcaci -->
+      <use href="#elf" x="4" y="2" width="82" height="116" class="loncat"/>
+      <g><rect x="62" y="58" width="42" height="50" rx="8" fill="#3f7a62"/><path d="M83 58v50" stroke="#f3bd4f" stroke-width="8"/><path d="M83 57c-16-2-16-18-6-16 6 2 6 10 6 16 0-6 0-14 6-16 10-2 10 14-6 16z" fill="#f3bd4f"/>
+      <rect x="22" y="84" width="46" height="36" rx="8" fill="#fff5e4"/><path d="M45 84v36" stroke="#c63a54" stroke-width="8"/></g>
+      <!-- santa -->
+      <ellipse cx="146" cy="120" rx="44" ry="40" fill="#c63a54"/><path d="M146 84v60" stroke="#fffaf2" stroke-width="13"/>
+      <g class="lambai"><path d="M178 108q22-8 27-32" fill="none" stroke="#b23049" stroke-width="20" stroke-linecap="round"/><circle cx="206" cy="68" r="12" fill="#285645"/></g>
+      <use href="#santa" x="92" y="0" width="108" height="108"/>
+      <!-- kereta -->
+      <path d="M34 196h170c30 0 42-14 40-32" fill="none" stroke="url(#gEmas)" stroke-width="10" stroke-linecap="round"/><path d="M74 172v24M170 172v24" stroke="url(#gEmas)" stroke-width="9"/>
+      <path d="M6 92C2 70 28 62 38 80c8 20 24 30 48 30h70c26 0 32-14 52-20 18-5 30 8 22 24-14 38-36 64-76 64H70c-40 0-60-42-64-86z" fill="url(#gKereta)"/>
+      <path d="M6 92C2 70 28 62 38 80c8 20 24 30 48 30h70c26 0 32-14 52-20 18-5 30 8 22 24" fill="none" stroke="url(#gEmas)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M112 160c-22-14-17-28-8-28 5 0 8 4 8 7 0-3 3-7 8-7 9 0 14 14-8 28z" fill="#f3bd4f"/>
+      <!-- rusa -->
+      <use href="#rusaBadan" x="276" y="44" width="142" height="160"/><circle cx="388" cy="113" r="8" fill="#5b3128"/>
+      <use href="#rusaBadan" x="398" y="30" width="154" height="173"/>
+      <circle class="hidungN" cx="520" cy="104" r="22" fill="#ff5a5f"/><circle cx="520" cy="104" r="12" fill="#e2394f"/><circle cx="516" cy="100" r="3.6" fill="#ffc2c4"/>
+    </svg>
+  </div>
+
+  <section id="vault" aria-label="Dua surat wishlist">
+    <article class="surat cowo" data-s="cowo">
+      <svg class="intip" viewBox="0 0 112 78" aria-hidden="true">
+        <ellipse cx="56" cy="52" rx="38" ry="33" fill="#ffd8bb"/><path d="M18 50C16 22 34 14 56 14s40 8 38 36c-6-12-12-16-18-17-12 6-40 6-48 2-6 4-8 9-10 15z" fill="#4b2c2b"/>
+        <circle cx="42" cy="51" r="4.6" fill="#43212b"/><circle cx="70" cy="51" r="4.6" fill="#43212b"/><circle cx="43.6" cy="49.4" r="1.7" fill="#fff"/><circle cx="71.6" cy="49.4" r="1.7" fill="#fff"/>
+        <ellipse cx="32" cy="60" rx="6" ry="4" fill="#f79b93"/><ellipse cx="80" cy="60" rx="6" ry="4" fill="#f79b93"/><path d="M51 60q5 5 10 0" fill="none" stroke="#a82f4b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 24C26 4 48-6 66-1c16 4 26 12 28 26-8-7-12-6-16-3z" fill="#4d9176"/><path d="M22 27q34-14 66 0" fill="none" stroke="#fffaf2" stroke-width="11" stroke-linecap="round"/><circle cx="95" cy="27" r="8" fill="#fffaf2"/>
+        <g class="tangan"><rect x="31" y="80" width="18" height="60" fill="#285645"/><rect x="28" y="64" width="24" height="25" rx="11.5" fill="#3f7a62"/><rect x="46" y="73" width="10" height="13" rx="5" fill="#3f7a62"/><rect x="63" y="80" width="18" height="60" fill="#285645"/><rect x="60" y="64" width="24" height="25" rx="11.5" fill="#3f7a62"/><rect x="56" y="73" width="10" height="13" rx="5" fill="#3f7a62"/></g>
+      </svg>
+      <button class="kertas"><h2>Stefan</h2><dl class="isi"></dl><span class="beku"></span><svg class="segel" aria-hidden="true"><use href="#lilin"/></svg><span class="status"><b>…</b></span></button>
+    </article>
+    <article class="surat cewe" data-s="cewe">
+      <svg class="intip" viewBox="0 0 112 78" aria-hidden="true">
+        <path d="M12 82C4 40 20 8 56 8s52 32 44 74z" fill="#6d3a33"/><ellipse cx="56" cy="52" rx="38" ry="33" fill="#ffd8bb"/><path d="M17 52C16 24 34 12 56 12s40 12 39 40C88 40 78 34 64 26 54 36 32 38 17 52z" fill="#6d3a33"/>
+        <circle cx="42" cy="51" r="4.6" fill="#43212b"/><circle cx="70" cy="51" r="4.6" fill="#43212b"/><circle cx="43.6" cy="49.4" r="1.7" fill="#fff"/><circle cx="71.6" cy="49.4" r="1.7" fill="#fff"/>
+        <ellipse cx="32" cy="60" rx="6" ry="4" fill="#f79b93"/><ellipse cx="80" cy="60" rx="6" ry="4" fill="#f79b93"/><path d="M51 60q5 5 10 0" fill="none" stroke="#a82f4b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M80 18 98 6q8 12-2 24zM80 18 64 2q-10 10-2 22z" fill="#d0465f"/><circle cx="80" cy="18" r="6.5" fill="#f3bd4f"/>
+        <g class="tangan"><rect x="31" y="80" width="18" height="60" fill="#7c1f38"/><rect x="28" y="64" width="24" height="25" rx="11.5" fill="#c63a54"/><rect x="46" y="73" width="10" height="13" rx="5" fill="#c63a54"/><rect x="63" y="80" width="18" height="60" fill="#7c1f38"/><rect x="60" y="64" width="24" height="25" rx="11.5" fill="#c63a54"/><rect x="56" y="73" width="10" height="13" rx="5" fill="#c63a54"/></g>
+      </svg>
+      <button class="kertas"><h2>Valen</h2><dl class="isi"></dl><span class="beku"></span><svg class="segel" aria-hidden="true"><use href="#lilin"/></svg><span class="status"><b>…</b></span></button>
+    </article>
+
+    <button id="gembok" aria-label="Gembok">
+      <svg viewBox="0 0 120 140">
+        <g class="cincin"><path d="M32 70V44a28 28 0 0 1 56 0v26" fill="none" stroke="#b9843a" stroke-width="17" stroke-linecap="round"/><path d="M32 70V44a28 28 0 0 1 56 0v26" fill="none" stroke="#f9e3b0" stroke-width="9" stroke-linecap="round"/></g>
+        <rect x="6" y="56" width="108" height="82" rx="34" fill="#b87a1c"/><rect x="6" y="52" width="108" height="80" rx="34" fill="url(#gEmas)"/>
+        <path d="M22 76q4-13 18-15" fill="none" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/>
+        <g fill="none" stroke="#6b3a1c" stroke-width="4" stroke-linecap="round"><path class="merem" d="M29 86q6 6 12 0M79 86q6 6 12 0"/></g>
+        <g class="melek"><circle cx="35" cy="86" r="5.5" fill="#6b3a1c"/><circle cx="85" cy="86" r="5.5" fill="#6b3a1c"/><circle cx="37" cy="84" r="2" fill="#fff"/><circle cx="87" cy="84" r="2" fill="#fff"/></g>
+        <ellipse cx="27" cy="98" rx="7" ry="4.5" fill="#f08a6b"/><ellipse cx="93" cy="98" rx="7" ry="4.5" fill="#f08a6b"/>
+        <path d="M60 118C38 103 43 85 53 85c5 0 7 5 7 7 0-2 2-7 7-7 10 0 15 18-7 33z" fill="#a82f4b"/>
+        <g class="kilau" fill="#fff"><path d="M8 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M112 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" style="animation-delay:.4s"/><path d="M116 122l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" style="animation-delay:.7s"/></g>
+      </svg>
+    </button>
+  </section>
+
+  <section id="hitung">
+    <div id="angka" role="timer" aria-label="Hitung mundur">
+      <div><b>–</b><small>hari</small></div><div><b>–</b><small>jam</small></div><div><b>–</b><small>menit</small></div><div><b>–</b><small>detik</small></div>
+    </div>
+  </section>
+
+  <footer><span id="sambung"></span><button id="bTes" hidden>🧪 Mode tes</button></footer>
+</main>
+
+<dialog id="dIsi" aria-labelledby="jIsi">
+  <form class="lembar" novalidate>
+    <button type="button" class="x" aria-label="Tutup">✕</button>
+    <div class="gulir">
+      <h2 id="jIsi">Dear kamu…</h2>
+      <fieldset class="pilih">
+        <label style="--p:var(--pinus);--p2:var(--pinus-tua)"><input type="radio" name="s" value="cowo"><span>👦🏻 Aku Stefan</span></label>
+        <label style="--p:var(--beri);--p2:var(--beri-tua)"><input type="radio" name="s" value="cewe"><span>👧🏻 Aku Valen</span></label>
+      </fieldset>
+      <div id="bagIsi" hidden>
+        <p class="kecil" id="ketSurat"></p>
+        <div id="daftar"></div>
+        <button type="button" class="tambah" id="bTambah">+ Tambah Wishlist</button>
+      </div>
+    </div>
+    <div class="kaki-form" id="kakiForm" hidden><p class="err" role="alert"></p><button class="utama">Simpan &amp; Kunci Surat</button></div>
+  </form>
+</dialog>
+
+<div id="pesan" role="status"><svg aria-hidden="true"><use href="#santa"/></svg><span></span></div>
+<canvas id="saljuD" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+/* ================= PENGATURAN =================
+   Kosongkan SB_URL / SB_KEY = mode coba (hanya tersimpan di HP ini).
+   Fungsi database: sql/wishlist.sql */
+const SB_URL = 'https://swxgkuaoctrcfbgncwaz.supabase.co';
+const SB_KEY = 'sb_publishable_0e8sOfljWkkin-hwhNweEw_CWqt1Az-';
+const TEMPLATE = ["When I'm mad, I wish","When I'm tired, I wish","When I'm sad, I wish","For our next date, I wish","This New Year, I wish"];
+const CONTOH = {
+  cowo:["kamu peluk aku dulu, baru kita ngobrol pelan-pelan","ditemenin nonton film sambil makan mie kuah","kamu kirim voice note, suaramu bikin tenang","kita piknik di pantai, gak buka HP seharian","kita makin sering ketawa bareng"],
+  cewe:["dibeliin es krim, gak usah banyak tanya","dipijitin bahunya 5 menit aja","dipeluk lama tanpa ditanya kenapa","kita foto booth terus fotonya ditempel di kamar","kita jadi tim yang makin kompak"]
+};
+let buka = Date.parse('2027-01-01T10:00:00+07:00');   // cadangan; yang dipakai = jam buka dari server
+
+const $ = (q, el=document) => el.querySelector(q), $$ = (q, el=document) => [...el.querySelectorAll(q)];
+const tenang = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tunggu = ms => new Promise(r => setTimeout(r, tenang ? 0 : ms));
+const lsAmbil = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const lsSimpan = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+/* ================= DATA ================= */
+let mode = 'cari';            // cari | awan | lokal | putus
+let selisihJam = 0;           // jam server - jam HP, supaya jam HP yang diubah tidak berpengaruh
+let terisi = {cowo:false, cewe:false};
+let tes = false, sudahBuka = false;
+const kini = () => Date.now() + selisihJam;
+const waktunya = () => tes || kini() >= buka;
+
+async function rpc(nama, isi = {}) {
+  let r;
+  try { r = await fetch(`${SB_URL}/rest/v1/rpc/${nama}`, {method:'POST', headers:{apikey:SB_KEY,'Content-Type':'application/json'}, body:JSON.stringify(isi), cache:'no-store'}); }
+  catch { throw new Error('Internet putus, coba lagi ya'); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error('Server lagi rewel, coba lagi ya'); e.belumAda = r.status === 404 && j?.code === 'PGRST202'; throw e; }
+  return j;
+}
+/* versi lokal: hanya untuk mencoba sebelum SQL di-run */
+const lokal = {
+  baca: () => lsAmbil('wl_lokal', {}),
+  wl_simpan({p_siapa:s, p_kunci:k, p_isi:isi}) {
+    const d = this.baca();
+    if (kini() >= buka) return {ok:false, pesan:'Sudah waktunya dibuka, surat tidak bisa diubah lagi'};
+    if (d[s] && d[s].kunci !== k) return {ok:false, pesan:'Surat ini sudah diisi dari HP lain'};
+    d[s] = {kunci:k, isi};
+    return lsSimpan('wl_lokal', d) ? {ok:true} : {ok:false, pesan:'Penyimpanan HP ini penuh / diblokir'};
+  },
+  wl_punyaku({p_siapa:s, p_kunci:k}) { const d = this.baca()[s]; return d && d.kunci === k ? {ok:true, isi:d.isi} : {ok:false, pesan:'Surat ini hanya bisa diubah dari HP yang menulisnya'}; },
+  wl_buka() { const d = this.baca(); return kini() < buka ? {ok:false, pesan:'Belum waktunya, sabar yaa'} : {ok:true, cowo:d.cowo?.isi, cewe:d.cewe?.isi}; }
+};
+/* kunci acak per surat, dibuat & disimpan otomatis di HP penulis: hanya HP ini yang bisa mengubah suratnya */
+const kunciHP = {};
+function kunci(s, buat) {
+  kunciHP[s] ||= lsAmbil('wl_kunci_' + s, null);
+  if (!kunciHP[s] && buat) { kunciHP[s] = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2,'0')).join(''); lsSimpan('wl_kunci_' + s, kunciHP[s]); }
+  return kunciHP[s];
+}
+async function panggil(nama, isi) {
+  if (mode === 'lokal') return lokal[nama](isi);
+  try { return await rpc(nama, isi); } catch (e) { return {ok:false, pesan:e.belumAda ? 'Database belum diperbarui: run sql/wishlist.sql dulu' : e.message}; }
+}
+async function muatStatus() {
+  if (!SB_URL || !SB_KEY) mode = 'lokal';
+  else try {
+    const t0 = Date.now(), s = await rpc('wl_status');
+    if (!s) throw new Error('kosong');
+    selisihJam = Date.parse(s.jam) - (t0 + Date.now()) / 2;
+    buka = Date.parse(s.buka); terisi = {cowo:s.cowo, cewe:s.cewe}; mode = 'awan';
+  } catch (e) { mode = e.belumAda ? 'lokal' : 'putus'; }
+  if (mode === 'lokal') { const d = lokal.baca(); terisi = {cowo:!!d.cowo, cewe:!!d.cewe}; }
+  gambarStatus();
+}
+
+/* ================= TAMPILAN UTAMA ================= */
+const kartu = s => $(`.surat[data-s=${s}]`);
+function isiKartu(s, daftar) {
+  const dl = $('.isi', kartu(s)); dl.textContent = '';
+  if (!daftar?.length) { const dd = document.createElement('dd'); dd.textContent = 'Suratnya belum sempat diisi 🥺'; dl.append(dd); return; }
+  for (const w of daftar) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = w.t; dd.textContent = w.v; dl.append(dt, dd);
+  }
+}
+/* tulisan di balik kaca hanya hiasan, bukan isi surat asli */
+const hiasan = s => isiKartu(s, terisi[s] || tes ? TEMPLATE.slice(0,4).map((t,i) => ({t, v:['rahasia dong hehe','belum boleh lihat yaa','sabar sebentar lagi','nanti kita buka bareng'][i]})) : [{t:'', v:''}]);
+
+function gambarStatus() {
+  if (!sudahBuka) for (const s of ['cowo','cewe']) {
+    const ada = terisi[s] || tes;
+    kartu(s).classList.toggle('terisi', ada);
+    $('.status b', kartu(s)).textContent = tes ? 'Surat contoh' : mode === 'cari' ? '…' : ada ? 'Sudah terisi ✅' : mode === 'putus' ? 'Belum terbaca' : 'Belum diisi ✎';
+    hiasan(s);
+  }
+  $('#sambung').textContent = tes ? 'Mode tes: isinya hanya contoh' : {cari:'', awan:'☁️ Tersambung berdua', lokal:'📱 Mode coba: hanya tersimpan di perangkat ini', putus:'⚠️ Tidak tersambung, dicoba lagi otomatis'}[mode];
+  $('#bTes').textContent = tes ? '✕ Keluar mode tes' : '🧪 Mode tes';
+  $('#bIsi').hidden = tes || waktunya();
+  detak();
+}
+const kotakAngka = $$('#angka b');
+let siapLama = false;
+function detak() {
+  const siap = waktunya(), sisa = siap ? 0 : Math.max(0, Math.ceil((buka - kini()) / 1000));
+  [Math.floor(sisa/86400), Math.floor(sisa/3600)%24, Math.floor(sisa/60)%60, sisa%60].forEach((n, i) => {
+    const t = i ? String(n).padStart(2,'0') : String(n), b = kotakAngka[i];
+    if (b.textContent !== t) { b.textContent = t; b.classList.remove('ganti'); void b.offsetWidth; b.classList.add('ganti'); }
+  });
+  document.body.classList.toggle('siap', siap && !sudahBuka);
+  if (siap !== siapLama) {
+    siapLama = siap;
+    if (siap && !tes) $('#bIsi').hidden = true;
+    if (siap && !sudahBuka) bilang(tes ? 'Mode tes nyala. Klik gemboknya!' : 'Udah waktunya! Klik gemboknya bareng-bareng 🎉');
+  }
+}
+setInterval(detak, 1000);
+
+let tPesan;
+function bilang(t, ms = 4200) { $('#pesan span').textContent = t; $('#pesan').classList.add('ada'); clearTimeout(tPesan); tPesan = setTimeout(() => $('#pesan').classList.remove('ada'), ms); }
+let membuka = false;
+async function klikGembok() {
+  if (sudahBuka || membuka) return;
+  if (waktunya()) {
+    const modeTes = tes;
+    membuka = true;
+    const r = modeTes ? {ok:true, ...Object.fromEntries(['cowo','cewe'].map(s => [s, TEMPLATE.map((t,i) => ({t, v:CONTOH[s][i]}))]))} : await panggil('wl_buka', {});
+    membuka = false;
+    if (modeTes !== tes) return;
+    r?.ok ? rayakan(r) : bilang(r?.pesan || 'Gagal, coba lagi ya');
+    return;
+  }
+  const g = $('#gembok'); g.classList.remove('getar'); void g.offsetWidth; g.classList.add('getar');
+  navigator.vibrate?.([40,40,40]);
+  santaMarah();
+}
+$('#gembok').onclick = klikGembok;
+$('#gembok').addEventListener('animationend', e => { if (e.animationName === 'getar') $('#gembok').classList.remove('getar'); });
+$$('.surat .kertas').forEach(b => b.onclick = () => {
+  if (sudahBuka) return;
+  const s = b.parentNode.dataset.s;
+  if (!waktunya() && !terisi[s] && (mode === 'awan' || mode === 'lokal')) bukaForm(s); else klikGembok();
+});
+
+/* ================= JENDELA ================= */
+function tutup(d) {
+  if (!d.open || d.classList.contains('tutup')) return Promise.resolve();
+  d.classList.add('tutup');
+  return new Promise(r => setTimeout(() => { d.classList.remove('tutup'); d.close(); r(); }, tenang ? 0 : 230));
+}
+$$('dialog').forEach(d => {
+  d.addEventListener('cancel', e => { e.preventDefault(); tutup(d); });
+  $('.x', d).onclick = () => tutup(d);
+});
+/* ----- isi wishlist ----- */
+let siapa = null, terkunci = false;   // terkunci = surat ini milik HP lain / isinya belum dimuat
+const errIsi = t => { $('#dIsi .err').textContent = t || ''; };
+function tinggi(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function baris(t, v, fokus) {
+  const d = document.createElement('div'); d.className = 'wish';
+  const a = document.createElement('textarea'), b = document.createElement('textarea'), x = document.createElement('button');
+  a.className = 't'; b.className = 'v'; a.rows = b.rows = 1; a.maxLength = 120; b.maxLength = 800;
+  a.value = t; b.value = v; a.placeholder = 'Judul, misal: On my birthday, I wish'; b.placeholder = 'tulis harapanmu…';
+  a.setAttribute('aria-label', 'Awal kalimat'); b.setAttribute('aria-label', 'Isi harapan');
+  x.type = 'button'; x.className = 'buang'; x.textContent = '✕'; x.setAttribute('aria-label', 'Hapus baris ini');
+  x.onclick = () => { d.remove(); draf(); };
+  for (const e of [a,b]) e.oninput = () => { tinggi(e); draf(); };
+  d.append(a, b, x); $('#daftar').append(d); tinggi(a); tinggi(b);
+  if (fokus) { b.focus({preventScroll:true}); d.scrollIntoView({block:'center', behavior:tenang?'auto':'smooth'}); }
+}
+const bacaBaris = () => $$('.wish').map(d => ({t:$('.t',d).value.trim(), v:$('.v',d).value.trim()}));
+const draf = () => { if (siapa && !terkunci) lsSimpan('wl_draf_' + siapa, bacaBaris()); };
+function isiBaris(l) { $('#daftar').textContent = ''; l.forEach(w => baris(w.t, w.v)); }
+async function pilihSiapa(s) {
+  siapa = s; terkunci = terisi[s]; errIsi();
+  $(`#dIsi input[value=${s}]`).checked = true;
+  $('#bagIsi').hidden = false; $('#daftar').textContent = '';
+  $('#daftar').hidden = $('#bTambah').hidden = $('#kakiForm').hidden = terkunci;
+  const ket = $('#ketSurat');
+  if (!terkunci) {
+    ket.textContent = 'Sesudah dikunci, isinya baru bisa dibaca pasanganmu 1 Januari.';
+    const d = lsAmbil('wl_draf_' + s) || (mode === 'awan' && lokal.baca()[s]?.isi);   // tulisan dari mode coba ikut terbawa
+    isiBaris(d?.length ? d : TEMPLATE.map(t => ({t, v:''})));
+    return;
+  }
+  const k = kunci(s);
+  if (!k) { ket.textContent = 'Surat ini sudah tersegel 💌 Hanya bisa diubah dari HP yang menulisnya.'; return; }
+  ket.textContent = 'Membuka suratmu…';
+  const r = await panggil('wl_punyaku', {p_siapa:s, p_kunci:k});
+  if (siapa !== s || !terkunci) return;
+  if (!r?.ok) { ket.textContent = r?.pesan || 'Gagal, coba lagi ya'; return; }
+  terkunci = false;
+  $('#daftar').hidden = $('#bTambah').hidden = $('#kakiForm').hidden = false;
+  ket.textContent = 'Suratmu sudah tersegel. Masih boleh diubah, lalu kunci lagi.';
+  isiBaris(lsAmbil('wl_draf_' + s) || r.isi);
+}
+function bukaForm(s) {
+  if (mode === 'cari' || mode === 'putus') { bilang('Belum tersambung ke server, coba sebentar lagi ya'); muatStatus(); return; }
+  $('#dIsi').showModal();
+  if (s) pilihSiapa(s);
+  else if (!siapa) { $('#bagIsi').hidden = $('#kakiForm').hidden = true; }
+  else pilihSiapa(siapa);
+}
+$('#bIsi').onclick = () => bukaForm();
+$$('#dIsi input[name=s]').forEach(r => r.onchange = () => pilihSiapa(r.value));
+$('#bTambah').onclick = () => { if ($$('.wish').length >= 40) return errIsi('Maksimal 40 wishlist ya'); baris('I wish', '', true); draf(); };
+
+$('#dIsi form').onsubmit = async e => {
+  e.preventDefault(); errIsi();
+  const tombol = $('#dIsi .utama'), s = siapa;
+  if (!s || terkunci || tombol.disabled) return;
+  tombol.disabled = true;
+  try {
+    const isi = bacaBaris().filter(w => w.v).map(w => ({t:w.t || 'I wish', v:w.v}));
+    if (!isi.length) { errIsi('Tulis minimal 1 harapan dulu yaa'); return; }
+    const r = await panggil('wl_simpan', {p_siapa:s, p_kunci:kunci(s, true), p_isi:isi});
+    if (!r?.ok) { errIsi(r?.pesan || 'Gagal menyimpan, coba lagi ya'); return; }
+    lsSimpan('wl_draf_' + s, null);
+    if (mode === 'awan') { const d = lokal.baca(); if (d[s]) { delete d[s]; lsSimpan('wl_lokal', d); } }
+    await tutup($('#dIsi'));
+    await terbangkan(s);
+    terisi[s] = true; gambarStatus();
+    bilang('Suratmu sudah tersegel rapi 💌');
+  } finally { tombol.disabled = false; }
+};
+
+/* amplop disegel lilin lalu terbang masuk ke kartunya */
+async function terbangkan(s) {
+  if (tenang) return;
+  const w = document.createElement('div'); w.id = 'terbang';
+  w.innerHTML = `<svg viewBox="0 0 210 150"><rect x="6" y="6" width="198" height="138" rx="26" fill="#fff5e4" stroke="#f1dcbd" stroke-width="5"/><path d="M12 134 80 76M198 134l-68-58" stroke="#f1dcbd" stroke-width="5" stroke-linecap="round"/><path d="M12 22Q14 8 30 7h150q16 1 18 15l-76 62q-17 13-34 0z" fill="#fffaf0" stroke="#f1dcbd" stroke-width="5" stroke-linejoin="round"/><g class="cap"><svg x="72" y="50" width="66" height="66"><use href="#lilin"/></svg></g></svg>`;
+  document.body.append(w);
+  const pegas = 'cubic-bezier(.34,1.56,.64,1)';
+  const cap = $('.cap', w); cap.style.opacity = 0;
+  await w.animate([{transform:'translateY(60vh) scale(.5) rotate(-14deg)'},{transform:'none'}], {duration:650, easing:pegas}).finished;
+  cap.style.opacity = 1;
+  await cap.animate([{transform:'scale(3.4) rotate(-30deg)', opacity:0},{transform:'scale(.86)', opacity:1, offset:.7},{transform:'none'}], {duration:480, easing:'cubic-bezier(.5,0,.8,.6)'}).finished;
+  ledak(innerWidth/2, innerHeight/2 + 8, 26, 4.5);
+  await tunggu(380);
+  kartu(s).scrollIntoView({block:'nearest'});
+  const k = $('.kertas', kartu(s)).getBoundingClientRect();
+  const dx = k.left + k.width/2 - innerWidth/2, dy = k.top + k.height/2 - innerHeight/2;
+  await w.animate([{transform:'none'},{transform:`translate(${dx*.3}px,${dy-150}px) scale(.85) rotate(${dx<0?-14:14}deg)`, offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.25)`, opacity:.3}], {duration:900, easing:'ease-in-out', fill:'forwards'}).finished;
+  w.remove();
+  $('.kertas', kartu(s)).animate([{transform:'scale(1)'},{transform:'scale(1.09,.92)'},{transform:'scale(.97,1.05)'},{transform:'scale(1)'}], {duration:600, easing:'ease-out'});
+}
+
+/* ----- Santa marah: putar 1x, lari menjauh, balik membesar, berhenti, SABARRR ----- */
+let marah = null;
+async function santaMarah() {
+  if (marah) return;
+  const K = $('#kereta'); K.scrollIntoView({block:'nearest'});
+  const kotak = $('svg', K).getBoundingClientRect();
+  const M = marah = document.createElement('div'); M.id = 'marah'; M.setAttribute('role', 'alert');
+  const cx = innerWidth/2, cy = innerHeight/2;
+  /* fig(): gambar berpusat di tengah layar; semua gerak dihitung dari titik itu */
+  const fig = (isi, w, h) => { const d = document.createElement('div'); d.className = 'fig'; d.style.cssText = `width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;visibility:hidden`; d.append(isi); M.append(d); return d; };
+  const besar = Math.min(innerWidth*.94, innerHeight*.66, 560);
+  const samping = fig($('svg', K).cloneNode(true), kotak.width, kotak.width*236/560);
+  const belakang = fig($('#tBelakang').content.cloneNode(true), besar, besar), depan = fig($('#tDepan').content.cloneNode(true), besar, besar);
+  const teks = document.createElement('div'); teks.className = 'teks'; M.append(teks);
+  $$('.kaki', samping).forEach(k => k.style.animationDuration = '.2s');
+  document.body.append(M); document.body.classList.add('kabur');
+  const pegas = 'cubic-bezier(.34,1.56,.64,1)', tf = (x, y, s, r = 0, sx = 1) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${s*sx},${s})`;
+  const gerak = (e, kf, o) => e.animate(kf, {fill:'forwards', ...o}).finished;
+  const lanjut = () => { if (marah !== M) throw 0; };
+  const selesai = () => { if (marah !== M) return; marah = null; document.body.classList.remove('kabur'); M.animate([{opacity:1},{opacity:0}], {duration:tenang?0:350, fill:'forwards'}).finished.then(() => M.remove()); };
+  M.onclick = selesai;                                  // ketuk = lewati
+  const akhirY = innerHeight*.09;
+  teks.style.marginTop = `${akhirY - besar/2 - Math.min(innerWidth*.175,118)*.95}px`;
+  const lengan = $('.lengan', depan), alis = $('.alis', depan);
+  try {
+    if (tenang) {
+      depan.style.visibility = ''; depan.style.transform = tf(0, akhirY, 1); lengan.style.transform = 'none'; alis.setAttribute('opacity', 1);
+      teks.textContent = 'SABARRR'; teks.style.opacity = 1; await new Promise(r => setTimeout(r, 2500)); return;
+    }
+    /* 1. lingkaran penuh, moncong rusa selalu searah jalan */
+    const x0 = kotak.left + kotak.width/2 - cx, y0 = kotak.top + kotak.height/2 - cy;
+    const R = Math.min(innerWidth*.3, innerHeight*.27), kf = [];
+    for (let i = 0; i <= 48; i++) { const p = i/48, a = p*6.28319, s = 1 - .45*Math.sin(Math.min(1, p*4, (1-p)*4)*1.5708); kf.push({transform:tf(x0 + R*Math.sin(a), y0 + R*(1-Math.cos(a)), s, p*360)}); }
+    samping.style.visibility = '';
+    await gerak(samping, kf, {duration:1700, easing:'cubic-bezier(.45,.05,.55,.95)'}); lanjut();
+    /* 2. berbalik membelakangi layar */
+    await gerak(samping, [{transform:tf(x0,y0,1)},{transform:tf(x0,y0,.9,0,.04)}], {duration:170, easing:'ease-in'}); lanjut();
+    samping.style.visibility = 'hidden'; belakang.style.visibility = '';
+    const s0 = Math.min(.62, kotak.height*1.35/besar), xj = 0, yj = -innerHeight*.2;
+    await gerak(belakang, [{transform:tf(x0,y0,s0,0,.04)},{transform:tf(x0,y0,s0)}], {duration:200, easing:pegas}); lanjut();
+    /* 3. lari menjauh: mengecil, zigzag sambil melompat */
+    const lari = (dx, dy, da, kx, ky, ka, n, ayun) => Array.from({length:41}, (_, i) => { const p = i/40, q = da < ka ? p*p*p*.75+p*.25 : 1-(1-p)**3, s = da+(ka-da)*q; return {transform:tf(dx+(kx-dx)*q + Math.sin(p*6.283*ayun)*innerWidth*.13*s, dy+(ky-dy)*q - Math.abs(Math.sin(p*3.1416*n))*44*s, s, Math.sin(p*6.283*ayun)*7)}; });
+    await gerak(belakang, lari(x0, y0, s0, xj, yj, .05, 7, 1), {duration:1300}); lanjut();
+    /* 4. putar balik, lari ke arah layar makin besar */
+    await gerak(belakang, [{transform:tf(xj,yj,.05)},{transform:tf(xj,yj,.05,0,.04)}], {duration:140}); lanjut();
+    belakang.style.visibility = 'hidden'; depan.style.visibility = '';
+    await gerak(depan, [{transform:tf(xj,yj,.05,0,.04)},{transform:tf(xj,yj,.05)}], {duration:140}); lanjut();
+    await gerak(depan, lari(xj, yj, .05, 0, akhirY, 1.12, 8, 1), {duration:1500}); lanjut();
+    /* 5. rem mendadak */
+    $$('.jejak', depan).forEach(k => k.style.animation = 'none');
+    ledak(cx, cy + akhirY + besar*.45, 60, 8, '#fffaf2');
+    alis.setAttribute('opacity', 1);
+    await gerak(depan, [{transform:tf(0,akhirY,1.12)},{transform:`translate(0,${akhirY+besar*.06}px) scale(1.14,.88)`},{transform:`translate(0,${akhirY-besar*.03}px) scale(.96,1.06)`},{transform:tf(0,akhirY,1)}], {duration:480, easing:'ease-out'}); lanjut();
+    /* 6. jari tengah + SABARRR */
+    gerak(lengan, [{transform:'rotate(75deg) scale(.2)'},{transform:'none'}], {duration:420, easing:pegas});
+    await new Promise(r => setTimeout(r, 220)); lanjut();
+    teks.textContent = 'SABARRR'; navigator.vibrate?.([60,40,120]);
+    gerak(teks, [{transform:'scale(3) rotate(8deg)', opacity:0},{transform:'scale(.9) rotate(-6deg)', opacity:1, offset:.7},{transform:'scale(1) rotate(-4deg)', opacity:1}], {duration:380, easing:'cubic-bezier(.5,0,.7,.5)'}).then(() => {
+      M.animate([[0,0],[-9,5],[8,-6],[-6,-3],[4,3],[0,0]].map(([x,y]) => ({transform:`translate(${x}px,${y}px)`})), {duration:320});
+      teks.animate([{transform:'scale(1) rotate(-4deg)'},{transform:'scale(1.05) rotate(-2deg)'}], {duration:260, iterations:Infinity, direction:'alternate', easing:'ease-in-out'});
+    });
+    await new Promise(r => setTimeout(r, 2700));
+  } catch (e) { if (e !== 0) console.error(e); } finally { selesai(); }
+}
+
+/* ----- buka gembok ----- */
+async function rayakan(r) {
+  sudahBuka = true;
+  const b = document.body, g = $('#gembok');
+  $('#gembok').scrollIntoView({block:'center', behavior:tenang?'auto':'smooth'});
+  await tunggu(250);
+  b.classList.remove('siap'); b.classList.add('membuka');
+  const k = g.getBoundingClientRect(); ledak(k.left + k.width/2, k.top + k.height/2, 60, 8);
+  await tunggu(850);
+  g.classList.add('pergi');
+  kembangApi(tenang ? 0 : 7000);
+  await tunggu(550);
+  if (!sudahBuka) return;
+  g.hidden = true;
+  const kt = $$('.surat .kertas'), dari = kt.map(x => x.getBoundingClientRect());
+  isiKartu('cowo', r.cowo); isiKartu('cewe', r.cewe);
+  $('#hitung').hidden = true; $('h1').textContent = 'Selamat Tahun Baru, Sayang!';
+  b.classList.add('buka');
+  kt.forEach((x, i) => {
+    const y = x.getBoundingClientRect();
+    if (!tenang) x.animate([{height:dari[i].height+'px', transform:`translate(${dari[i].left-y.left}px,${dari[i].top-y.top}px)`},{height:y.height+'px', transform:'none'}], {duration:950, easing:'cubic-bezier(.3,1.25,.5,1)'});
+  });
+  scrollTo({top:0, behavior:tenang?'auto':'smooth'});
+  await tunggu(700);
+  if (sudahBuka) $('#vault').classList.add('terang');
+}
+function tutupLagi() {
+  sudahBuka = false; pestaSampai = 0;
+  document.body.classList.remove('buka','membuka','siap'); $('#vault').classList.remove('terang');
+  $('#gembok').hidden = false; $('#gembok').classList.remove('pergi');
+  $('#hitung').hidden = false; $('h1').textContent = 'Wishlist SW VJ';
+}
+/* tombol mode tes disembunyikan: ketuk judul 5x (maks 3 detik) untuk memunculkan / menyembunyikan */
+let ketuk = [];
+$('h1').onclick = () => {
+  const t = Date.now(); ketuk = [...ketuk.filter(x => t - x < 3000), t];
+  if (ketuk.length >= 5 && !tes) { ketuk = []; $('#bTes').hidden = !$('#bTes').hidden; }
+};
+$('#bTes').onclick = () => { tes = !tes; $('#bTes').hidden = !tes; tutupLagi(); siapLama = false; gambarStatus(); scrollTo(0,0); };
+
+/* ================= LATAR PARALLAX ================= */
+(() => {
+  const L = $('#latar');
+  /* bukit dari gelombang berperiode bulat, jadi sambungan antar ubin tidak kelihatan */
+  function lapis({w, h, dasar, amp, k, warna, detik, hias}) {
+    const y = x => h - dasar - amp * (Math.sin(x/w*6.2832*k[0]) * .6 + Math.sin(x/w*6.2832*k[1] + 1.3) * .4);
+    let d = `M0 ${h}`; for (let x = 0; x <= w; x += 10) d += `L${x} ${y(x).toFixed(1)}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${hias ? hias(y) : ''}<path d="${d}L${w} ${h}z" fill="${warna}"/></svg>`;
+    const e = document.createElement('div'); e.className = 'lapis';
+    e.style.cssText = `--w:${w}px;height:${h}px;width:calc(100% + ${w}px);background-size:${w}px ${h}px;animation-duration:${detik}s`;
+    e.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    L.append(e);
+  }
+  const cemara = (x, y, s, c1, c2) => `<g transform="translate(${x} ${y+8*s}) scale(${s})"><rect x="-6" y="-14" width="12" height="16" rx="3" fill="#5b3036"/><path d="M0-92q7 0 10 7l12 24q4 9-5 9h3l14 26q5 12-8 13h-52q-13-1-8-13l14-26h3q-9 0-5-9l12-24q3-7 10-7z" fill="${c1}"/><path d="M0-92q7 0 10 7l7 14q-8 6-17 1-9 5-17-1l7-14q3-7 10-7z" fill="${c2}"/></g>`;
+  const rumah = (x, y, c) => `<g transform="translate(${x} ${y+8})"><rect x="26" y="-74" width="13" height="24" rx="3" fill="#7c3a44"/><rect x="-36" y="-46" width="72" height="52" rx="9" fill="${c}"/><path d="M-46-38q-6-8 4-14l34-26q8-6 16 0l34 26q10 6 4 14-6 6-14 2l-32-24-32 24q-8 4-14-2z" fill="#fff5e4"/><rect x="-24" y="-28" width="19" height="19" rx="6" fill="#ffd776"/><rect x="7" y="-28" width="17" height="34" rx="7" fill="#7c1f38"/></g>`;
+  let s = '';
+  for (let i = 0; i < 90; i++) s += `<circle cx="${Math.random()*1400|0}" cy="${Math.random()*520|0}" r="${(Math.random()*1.3+.5).toFixed(1)}" fill="#ffe9c4" opacity="${(Math.random()*.6+.25).toFixed(2)}"/>`;
+  const st = document.createElement('div');
+  st.style.cssText = `position:absolute;inset:0;background:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="520">${s}</svg>`)}") repeat-x`;
+  L.append(st);
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement('span'); b.className = 'bintang';
+    b.innerHTML = '<svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0-8q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8z" fill="currentColor"/></svg>';
+    b.style.cssText = `left:${(i*8.3+Math.random()*5).toFixed(1)}%;top:${(Math.random()*42+2).toFixed(1)}%;animation-delay:-${(Math.random()*3.5).toFixed(1)}s`;
+    L.append(b);
+  }
+  lapis({w:1300,h:330,dasar:200,amp:60,k:[1,3],warna:'#b8606c',detik:150});
+  lapis({w:1100,h:260,dasar:130,amp:34,k:[1,2],warna:'#e3a39c',detik:80,
+    hias:y => [70,130,330,390,440,720,790,1010].map((x,i) => cemara(x, y(x), .55+(i%3)*.12, '#6b5a5e', '#c99a98')).join('')});
+  lapis({w:1200,h:220,dasar:62,amp:22,k:[1,3],warna:'#ffeede',detik:42,
+    hias:y => [60,118,300,520,585,820,1010,1140].map((x,i) => cemara(x, y(x), .85+(i%3)*.2, '#3f7a62', '#fff5e4')).join('') + rumah(210,y(210),'#c65463') + rumah(690,y(690),'#4d8a72') + rumah(915,y(915),'#d98a52')});
+})();
+
+/* ================= SALJU, CONFETTI, KEMBANG API ================= */
+const cB = $('#saljuB'), cD = $('#saljuD'), xB = cB.getContext('2d'), xD = cD.getContext('2d');
+let W = 0, H = 0;
+/* butir salju digambar 1x (tajam & kabur), lalu ditempel berulang supaya ringan */
+const butir = [0.75, 0.35, 0].map(inti => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'#fffaf2'); g.addColorStop(inti,'#fffaf2'); g.addColorStop(1,'#fffaf200');
+  x.fillStyle = g; x.fillRect(0,0,64,64); return c;
+});
+let salju = [], partikel = [], pestaSampai = 0, roketNanti = 0;
+function ukur() {
+  const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
+  for (const [c,x] of [[cB,xB],[cD,xD]]) { c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0); }
+  const n = Math.min(120, Math.round(W*H/7500));
+  salju = Array.from({length:n}, (_, i) => {
+    const z = i % 9 === 0 ? 2 : i % 3 === 0 ? 1 : 0;      // 0 jauh, 1 tengah, 2 dekat (kabur)
+    return {x:Math.random()*W, y:Math.random()*H, z, r:[2+Math.random()*2, 4+Math.random()*3, 11+Math.random()*10][z], v:[18,34,62][z]*(.8+Math.random()*.4), f:Math.random()*6.28};
+  });
+  if (tenang) gambarSalju(0, 0);
+}
+function gambarSalju(dt, t) {
+  xB.clearRect(0,0,W,H); xD.clearRect(0,0,W,H);
+  for (const s of salju) {
+    s.y += s.v*dt; s.x += (Math.sin(t*.7 + s.f)*12 - s.v*.35)*dt;
+    if (s.y > H+20) { s.y = -20; s.x = Math.random()*W*1.2; } if (s.x < -20) s.x = W+20;
+    const x = s.z === 2 ? xD : xB; x.globalAlpha = [.6,.85,.32][s.z];
+    x.drawImage(butir[[1,0,2][s.z]], s.x-s.r, s.y-s.r, s.r*2, s.r*2);
+  }
+  xB.globalAlpha = xD.globalAlpha = 1;
+}
+const WARNA = ['#f3bd4f','#ffe39a','#d0465f','#f6a5ad','#5fa886','#fff5e4'];
+const acak = a => a[Math.random()*a.length|0];
+function ledak(x, y, n, k, warna) {
+  if (tenang) return;
+  for (let i = 0; i < n; i++) { const a = Math.random()*6.283, v = k*60*(.35+Math.random()*.65); partikel.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, u:0, l:.9+Math.random()*.8, r:2+Math.random()*2.6, c:warna || acak(WARNA), j:0}); }
+}
+function kembangApi(ms) {
+  pestaSampai = performance.now() + ms; roketNanti = 0;
+  for (let i = 0; i < (ms ? 130 : 0); i++) partikel.push({x:Math.random()*W, y:-20-Math.random()*H*.9, vx:(Math.random()-.5)*50, vy:110+Math.random()*90, u:0, l:9, r:5+Math.random()*4, c:acak(WARNA), j:1, p:Math.random()*6.28});
+}
+let lalu = 0;
+function bingkai(ts) {
+  const dt = Math.min(.05, (ts-lalu)/1000); lalu = ts;
+  gambarSalju(dt, ts/1000);
+  if (ts < pestaSampai && ts > roketNanti) { ledak(W*(.12+Math.random()*.76), H*(.1+Math.random()*.4), 55, 5+Math.random()*2.5, Math.random()<.6 ? acak(WARNA) : null); roketNanti = ts + 380 + Math.random()*350; }
+  partikel = partikel.filter(p => (p.u += dt) < p.l && p.y < H+30);
+  for (const p of partikel) {
+    if (p.j) { p.x += (p.vx + Math.sin(ts/400+p.p)*40)*dt; p.y += p.vy*dt; xD.save(); xD.translate(p.x,p.y); xD.rotate(ts/500+p.p); xD.scale(1, Math.sin(ts/170+p.p)); xD.fillStyle = p.c; xD.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2); xD.restore(); }
+    else { const g = Math.pow(.2, dt); p.vx *= g; p.vy = p.vy*g + 130*dt; p.x += p.vx*dt; p.y += p.vy*dt; xD.globalAlpha = 1-p.u/p.l; xD.fillStyle = p.c; xD.beginPath(); xD.arc(p.x,p.y,p.r,0,6.283); xD.fill(); xD.globalAlpha = 1; }
+  }
+  requestAnimationFrame(bingkai);
+}
+addEventListener('resize', () => { if (innerWidth !== W || Math.abs(innerHeight-H) > 120) ukur(); });
+ukur(); if (!tenang) requestAnimationFrame(bingkai);
+
+/* ================= MUSIK KOTAK MUSIK (lagu tradisional, dibunyikan langsung) ================= */
+const LAGU = [
+  // We Wish You a Merry Christmas
+  {tempo:.46, n:'D5 1 G5 1 G5 .5 A5 .5 G5 .5 F#5 .5 E5 1 E5 1 E5 1 A5 1 A5 .5 B5 .5 A5 .5 G5 .5 F#5 1 D5 1 D5 1 B5 1 B5 .5 C6 .5 B5 .5 A5 .5 G5 1 E5 1 D5 .5 D5 .5 E5 1 A5 1 F#5 1 G5 4', b:'- 1 G3 3 C4 3 A3 3 D4 3 B3 3 E3 3 C4 2 D4 1 G3 4'},
+  // Auld Lang Syne
+  {tempo:.58, n:'D5 1 G5 1.5 G5 .5 G5 1 B5 1 A5 1.5 G5 .5 A5 1 B5 1 G5 1.5 G5 .5 B5 1 D6 1 E6 3 E6 1 D6 1.5 B5 .5 B5 1 G5 1 A5 1.5 G5 .5 A5 1 B5 .5 A5 .5 G5 1.5 E5 .5 E5 1 D5 1 G5 5', b:'- 1 G3 2 B3 2 D4 2 F#3 2 G3 2 B3 2 C4 2 E4 2 G3 2 D4 2 D4 2 F#3 2 E3 2 C4 2 G3 5'}
+];
+const NADA = {C:0,'C#':1,D:2,E:4,F:5,'F#':6,G:7,A:9,B:11};
+const urai = s => { const a = s.split(' '), o = []; let t = 0; for (let i = 0; i < a.length; i += 2) { const m = a[i].match(/^([A-G]#?)(\d)$/); if (m) o.push([t, 440*2**((NADA[m[1]] + (m[2]-4)*12 - 9)/12)]); t += +a[i+1]; } return [o, t]; };
+let ac, keluar, tMusik, main_ = false;
+function ting(f, t, v, panjang) {
+  for (const [k, g] of [[1,1],[3.98,.16]]) {
+    const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = f*k; o.type = 'sine';
+    a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(v*g, t+.006); a.gain.exponentialRampToValueAtTime(.0001, t+panjang/(k>1?2.5:1));
+    o.connect(a).connect(keluar); o.start(t); o.stop(t+panjang+.05);
+  }
+}
+function jadwal(i, mulai) {
+  const L = LAGU[i % LAGU.length], [n, t] = urai(L.n), [b] = urai(L.b);
+  n.forEach(([w,f]) => ting(f, mulai+w*L.tempo+Math.random()*.012, .17, 1.9));
+  b.forEach(([w,f]) => { ting(f, mulai+w*L.tempo, .11, 2.4); ting(f*1.5, mulai+(w+1)*L.tempo, .045, 1.6); });
+  const habis = mulai + t*L.tempo + .8;
+  (function cek() { tMusik = setTimeout(() => ac.currentTime > habis-1.5 ? jadwal(i+1, habis) : cek(), 400); })();
+}
+$('#bMusik').onclick = async () => {
+  main_ = !main_; $('#bMusik').setAttribute('aria-pressed', main_);
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    keluar = ac.createGain(); const lp = ac.createBiquadFilter(), d = ac.createDelay(), fb = ac.createGain();
+    keluar.gain.value = .7; lp.type = 'lowpass'; lp.frequency.value = 3600; d.delayTime.value = .31; fb.gain.value = .28;
+    keluar.connect(lp).connect(ac.destination); lp.connect(d).connect(fb).connect(d); fb.connect(ac.destination);
+    jadwal(0, ac.currentTime + .15);
+  }
+  main_ ? ac.resume() : ac.suspend();
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (ac && main_) document.hidden ? ac.suspend() : ac.resume();
+  if (!document.hidden && mode !== 'lokal') muatStatus();
+});
+/* cek pasangan sudah mengisi / sambung ulang */
+setInterval(() => { if (!document.hidden && !sudahBuka && mode !== 'lokal') muatStatus(); }, 20000);
+gambarStatus(); muatStatus();
+</script>
+</body>
+</html>
