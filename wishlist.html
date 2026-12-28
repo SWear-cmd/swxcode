@@ -543,11 +543,13 @@ function isiKartu(s, daftar) {
 /* tulisan di balik kaca hanya hiasan, bukan isi surat asli */
 const hiasan = s => isiKartu(s, terisi[s] || tes ? TEMPLATE.slice(0,4).map((t,i) => ({t, v:['rahasia dong hehe','belum boleh lihat yaa','sabar sebentar lagi','nanti kita buka bareng'][i]})) : [{t:'', v:''}]);
 
+/* surat ini ditulis dari HP ini dan belum waktunya dibuka = kartunya bisa diklik untuk diubah */
+const bisaUbah = s => terisi[s] && !waktunya() && !!kunci(s);
 function gambarStatus() {
   if (!sudahBuka) for (const s of ['cowo','cewe']) {
     const ada = terisi[s] || tes;
     kartu(s).classList.toggle('terisi', ada);
-    $('.status b', kartu(s)).textContent = tes ? 'Surat contoh' : mode === 'cari' ? '…' : ada ? 'Sudah terisi ✅' : mode === 'putus' ? 'Belum terbaca' : 'Belum diisi ✎';
+    $('.status b', kartu(s)).textContent = tes ? 'Surat contoh' : mode === 'cari' ? '…' : ada ? (bisaUbah(s) ? 'Terisi ✅ · ✎ Ubah' : 'Sudah terisi ✅') : mode === 'putus' ? 'Belum terbaca' : 'Belum diisi ✎';
     hiasan(s);
   }
   $('#sambung').textContent = tes ? 'Mode tes: isinya hanya contoh' : {cari:'', awan:'☁️ Tersambung berdua', lokal:'📱 Mode coba: hanya tersimpan di perangkat ini', putus:'⚠️ Tidak tersambung, dicoba lagi otomatis'}[mode];
@@ -595,7 +597,7 @@ $('#gembok').addEventListener('animationend', e => { if (e.animationName === 'ge
 $$('.surat .kertas').forEach(b => b.onclick = () => {
   if (sudahBuka) return;
   const s = b.parentNode.dataset.s;
-  if (!waktunya() && !terisi[s] && (mode === 'awan' || mode === 'lokal')) bukaForm(s); else klikGembok();
+  if (!waktunya() && (!terisi[s] || bisaUbah(s)) && (mode === 'awan' || mode === 'lokal')) bukaForm(s); else klikGembok();
 });
 
 /* ================= JENDELA ================= */
