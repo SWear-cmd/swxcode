@@ -1,5 +1,5 @@
 // Service worker aplikasi salesman (sales.html): halaman disimpan di HP supaya tetap bisa dibuka TANPA SINYAL.
-// Internet dulu (maks 4 detik) → kalau gagal pakai simpanan. Data Supabase TIDAK lewat sini (disimpan sales.html sendiri).
+// Internet dulu (maks 1,5 detik) → kalau gagal pakai simpanan. Data Supabase TIDAK lewat sini (disimpan sales.html sendiri).
 const CACHE = "sales-v1";
 const ISI = ["sales.html", "sales_manifest.json", "img/sales_icon_192.png", "img/sales_icon_512.png",
              "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"].map(u => new URL(u, self.registration.scope).href);
@@ -14,6 +14,6 @@ self.addEventListener("fetch", e => {
     const baru = fetch(e.request).then(r => { if (r.ok) c.put(url, r.clone()); return r; });
     if (!lama) return baru;
     baru.catch(() => {});
-    return Promise.race([baru.catch(() => lama), new Promise(ok => setTimeout(() => ok(lama), 4000))]);
+    return Promise.race([baru.catch(() => lama), new Promise(ok => setTimeout(() => ok(lama), 1500))]);
   })());
 });

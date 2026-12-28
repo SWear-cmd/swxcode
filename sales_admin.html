@@ -267,7 +267,7 @@ const tOrder = new Tabulator('#tOrder', {
         : g.status === 'TOLAK' ? `<span class="st st-TOLAK">✗ ${esc(ALASAN2[g.alasan] || g.alasan)}</span>` : '<span class="st st-BARU">⏳ Baru</span>').join('<br>') },
     { title: 'PL / Antar', field: 'bagian', minWidth: 130, widthGrow: 1, responsive: 5, headerSort: false,
       formatter: c => (c.getValue() || []).map(g => g.status !== 'OK' ? '—' : !g.inv_ada ? '<span class="muted">faktur belum masuk</span>'
-        : (g.no_pl ? '📦 ' + esc(g.no_pl) : '<span class="muted">belum PL</span>') + (g.tgl_antar ? ' 🛵 ' + tgl(g.tgl_antar) : '')).join('<br>') },
+        : (g.no_pl ? '📦 ' + esc(g.no_pl) : '<span class="muted">belum PL</span>') + (g.tgl_antar ? ' 🚚 ' + tgl(g.tgl_antar) : '')).join('<br>') },
   ],
 });
 tOrder.on('rowClick', (e, row) => pilihOrder(row.getData().id));
@@ -320,14 +320,14 @@ function pilihOrder(id, diam) {
              : '<div class="muted" style="margin-top:6px">Hanya Admin Order / Full Access yang bisa menandai.</div>')
       : `<div class="st st-${g.status}" style="margin-top:6px">${g.status === 'OK' ? '✓ OK · ' + esc(g.inv) : '✗ ' + esc(ALASAN2[g.alasan] || g.alasan)}
            <span class="muted" style="font-weight:400">· ${esc((g.oleh || '').replace(/^ADMIN ORDER /, ''))} ${g.putus_at ? tgl(g.putus_at) + ' ' + jam(g.putus_at) : ''}</span></div>
-         ${g.status === 'OK' ? `<div>${g.inv_ada || cekSalah(g) ? '' : '<span class="muted">⏳ faktur belum masuk data (dicek otomatis tiap malam)</span> '}${g.no_pl ? '📦 ' + esc(g.no_pl) : ''} ${g.tgl_antar ? '· 🛵 ' + tgl(g.tgl_antar) + ' ' + esc(g.pl_status || '') + ' ' + esc(g.sopir || '') : ''}</div>` : ''}
+         ${g.status === 'OK' ? `<div>${g.inv_ada || cekSalah(g) ? '' : '<span class="muted">⏳ faktur belum masuk data (dicek otomatis tiap malam)</span> '}${g.no_pl ? '📦 ' + esc(g.no_pl) : ''} ${g.tgl_antar ? '· 🚚 ' + tgl(g.tgl_antar) + ' ' + esc(g.pl_status || '') + ' ' + esc(g.sopir || '') : ''}</div>` : ''}
          ${PERAN === 'FULL' ? `<div class="aksi"><button class="btn" data-buka="${n}">↺ Batal tandai</button></div>` : ''}`;
     return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:12px">
       <div style="display:flex;gap:8px;align-items:baseline"><span class="acc-badge acc-${g.br}">${g.br}</span><b style="flex:1">${esc(g.div)} <span class="muted" style="font-weight:400">· ${esc(g.salesman)}</span></b><b>Rp ${rp(g.total)}</b></div>
       ${items.map(itemHtml).join('')}${aksi}
       ${cekHtml(g, n)}
       ${g.beda && !g.cek?.benar && !cekSalah(g) ? '<div class="st st-BARU" style="margin-top:6px;white-space:normal">⚠ Isi faktur tidak ada yang sama dengan order — cek no faktur</div>' : ''}
-      ${(g.tolak || []).length ? '<div class="lbl">🛵 Ditolak saat antar</div>' + g.tolak.map(t => `<div class="item"><span>${esc(t.name)}</span><span style="color:var(--red)">✗ ${esc((t.alasan || '').toLowerCase())}</span></div>`).join('') : ''}</div>`;
+      ${(g.tolak || []).length ? '<div class="lbl">🚚 Ditolak saat antar</div>' + g.tolak.map(t => `<div class="item"><span>${esc(t.name)}</span><span style="color:var(--red)">✗ ${esc((t.alasan || '').toLowerCase())}</span></div>`).join('') : ''}</div>`;
   };
   const tolak = (o.fokus || []).filter(f => f.jawab === 'TOLAK');
   $('detail').innerHTML = `
