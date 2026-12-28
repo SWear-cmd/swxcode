@@ -15,7 +15,7 @@
 <script>
 // Chrome HP mode "Situs desktop" mengabaikan ukuran layar HP (halaman jadi ±980px, tulisan kecil sekali)
 // → diperbesar sendiri supaya sama dengan tampilan HP. Kelas .sempit = layar HP (pengganti @media max-width:640px)
-const VERSI = '28-Des v';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
+const VERSI = '28-Des w';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
 function ukurLayar() {
   const h = document.documentElement, w = window.innerWidth, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
   const sentuh = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
@@ -278,6 +278,9 @@ async function rpc(fn, args = {}) {
 const kb = b => b.br + '|' + b.code;          // 1 barang = cabang + kode (kode sama di cabang lain = barang lain)
 const brgOf = k => O.idx.get(k);
 
+// salesman hanya bertanggung jawab atas nota atas namanya sendiri → nota salesman lain (m = false) tidak pernah ditampilkan
+const notaSendiri = a => a && a.map(t => { const jt = (t.jt || []).filter(n => n.m !== false); return { ...t, jt, lewat: jt.length ? Math.max(...jt.map(n => n.lewat)) : null }; });
+
 /* ---------------- login ---------------- */
 async function masuk(pin) {
   PIN = pin;
@@ -297,7 +300,7 @@ async function masukSiap() {
   const pin = PIN, { data: d, error } = await batas(sb.rpc('sa_paket', { p_pin: pin }));
   if (error && (!error.code || String(error.code) === '20')) throw new Error(error.message);   // tidak ada sinyal
   if (error || !d || !d.ada || PIN !== pin) return false;
-  AKUN = d.akun; TOKO = d.toko; BRG = d.brg; HIST = d.hist.r || {}; FJ = d.hist.f || {};
+  AKUN = d.akun; TOKO = notaSendiri(d.toko); BRG = d.brg; HIST = d.hist.r || {}; FJ = d.hist.f || {};
   RIWAYAT = d.riwayat || []; KJ = d.kj || []; PCP = d.pcp; INS = d.ins; PAKET_AT = Date.parse(d.at);
   simpanPaket();
   return true;
@@ -306,7 +309,7 @@ async function masukSiap() {
 async function masukSimpanan(pin) {
   const p = await db.get('paket');
   if (!p || p.pin !== pin) return false;
-  PIN = pin; AKUN = p.akun; TOKO = p.toko; BRG = p.brg; HIST = p.hist || {}; FJ = p.fj || {}; RIWAYAT = p.riwayat || []; KJ = p.kj || []; PCP = p.pcp; INS = p.ins || null; PAKET_AT = p.at;
+  PIN = pin; AKUN = p.akun; TOKO = notaSendiri(p.toko); BRG = p.brg; HIST = p.hist || {}; FJ = p.fj || {}; RIWAYAT = p.riwayat || []; KJ = p.kj || []; PCP = p.pcp; INS = p.ins || null; PAKET_AT = p.at;
   $('btnKeluar').textContent = '⏻';
   $('login').classList.add('hidden'); buka('home');
   return true;
@@ -323,11 +326,10 @@ function muatPaket() {                            // ambil semua data sekaligus 
     for (const [fn, a] of [['sa_toko'], ['sa_barang', { p_customer: '' }], ['sa_riwayat_barang'], ['sa_order_list'], ['sa_kunjungan_list'], ['sa_pencapaian'], ['sa_insentif']]) {
       if (PIN !== pin) return;
       try { h.push({ status: 'fulfilled', value: await rpc(fn, a) }); } catch (e) { h.push({ status: 'rejected', reason: e }); if (h.length === 1 && TOKO) break; }
-      if (h.length === 1 && h[0].value && PIN === pin) { TOKO = h[0].value; segar(); }   // toko & nota langsung dipakai, tidak menunggu 6 data lain
+      if (h.length === 1 && h[0].value && PIN === pin) { TOKO = notaSendiri(h[0].value); segar(); }   // toko & nota langsung dipakai, tidak menunggu 6 data lain
     }
     if (PIN !== pin) return;                      // sudah ganti akun
     const v = i => h[i] && h[i].status === 'fulfilled' ? h[i].value : null;
-    if (v(0)) TOKO = v(0);
     if (v(1)) BRG = v(1);
     if (v(2)) { HIST = v(2).r || {}; FJ = v(2).f || {}; }
     if (v(3)) RIWAYAT = v(3);
@@ -480,14 +482,14 @@ function tokoHariIni() {
     .sort((a, b) => !!a.s - !!b.s || String(a.t.akhir || '').localeCompare(String(b.t.akhir || '')) || a.t.c.localeCompare(b.t.c));
 }
 // nota lewat JT milik salesman yang login & bukan toko CASH (ditandai server: n.m; data lama tanpa tanda tetap tampil)
-const notaku = t => t.jt.filter(n => n.m !== false);
+const notaku = t => t.jt;
 const jml = a => a.reduce((x, n) => x + (+n.sisa || 0), 0);
 const rpPendek = n => n >= 1e9 ? angka(Math.round(n / 1e7) / 100, 2) + ' M' : n >= 1e8 ? angka(Math.round(n / 1e6)) + ' jt' : n >= 1e6 ? angka(n / 1e6) + ' jt' : angka(Math.round(n / 1e3)) + ' rb';
 // 📅 janji bayar toko: isian di HP dulu, lalu dari server
 const janjiKu = t => { const a = AKUN && JBANTRE.find(j => j._ak === AKUN.id && j.c === t.c); return a ? a.tgl : t.janji || null; };
 const tagJanji = t => { const j = janjiKu(t); return !j ? '' : j >= hariIni() ? ` <span class="jj">📅 ${tgl(j)}</span>` : ` <span class="jt">📅 ✗ ${tgl(j)}</span>`; };
 const wajibJanji = t => !!t.wajib && !(janjiKu(t) >= hariIni());   // batas hari dihitung server
-const tagJt = t => { const a = notaku(t); return a.length ? `<span class="jt">🧾 Rp ${rpPendek(jml(a))} · ${Math.max(...a.map(n => n.lewat))} hr</span>${tagJanji(t)}` : `<span class="jt" title="Nota salesman lain">🔴 JT ${t.lewat} hr</span>`; };
+const tagJt = t => { const a = notaku(t); return `<span class="jt">🧾 Rp ${rpPendek(jml(a))} · ${Math.max(...a.map(n => n.lewat))} hr</span>${tagJanji(t)}`; };
 const tandaToko = t => `${t.lim ? `<span class="jt" title="Pernah ditolak karena limit">🚫 limit ${tgl(t.lim)}</span>` : ''}${t.jt.length ? tagJt(t) : ''}`;
 const barisToko = (t, s, jadwal) => `<div class="row ${s ? (s.ok ? 'beres' : 'tidak') : ''}" data-c="${esc(t.c)}"><div class="nm"><b>${esc(t.c)}</b>
   <small>${t.akhir ? 'order terakhir ' + tgl(t.akhir) : 'belum pernah'}</small> ${tandaToko(t)}${s && s.alasan ? `<small style="display:block">✗ ${esc(ALASAN_KJ[s.alasan] || s.alasan)}</small>` : ''}</div>
