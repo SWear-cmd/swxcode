@@ -192,9 +192,10 @@ dialog.tutup::backdrop{opacity:0;transition:opacity .24s}
 #marah::before{content:"";position:absolute;inset:0;background:radial-gradient(#4d1c3bcc,#2c112bf2);animation:pudar .5s}
 #marah .fig{position:absolute;left:50%;top:50%;will-change:transform}
 #marah .fig svg{width:100%;height:100%}
-#marah .lengan{transform-box:view-box;transform-origin:196px 196px;transform:rotate(75deg) scale(.2)}
+#marah .lengan{transform-box:view-box;transform-origin:var(--o,196px 196px);transform:rotate(75deg) scale(.2)}
+#marah canvas{position:absolute;inset:auto;left:20px;top:20px;width:100vw;height:calc(100% - 40px)}
 #marah .teks{position:absolute;left:0;right:0;top:50%;text-align:center;font:800 min(17.5vw,118px)/1 var(--judul);color:var(--susu);
-  -webkit-text-stroke:min(3vw,18px) var(--beri-tua);paint-order:stroke fill;opacity:0}
+  -webkit-text-stroke:min(3vw,18px) var(--beri-tua);paint-order:stroke fill;opacity:0;z-index:3}
 .kabur #kereta{visibility:hidden}
 .jejak{animation:lari .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
 .jejak.b{animation-direction:alternate-reverse}
@@ -287,6 +288,8 @@ dialog.tutup::backdrop{opacity:0;transition:opacity .24s}
       <ellipse cx="78" cy="80" rx="8" ry="5" fill="#f0917f"/><path d="M108 94q8 6 16 0" fill="none" stroke="#7b4630" stroke-width="3" stroke-linecap="round"/>
     </symbol>
 
+    <!-- kepalan berjari tengah; warna --j (isi), --g (garis) -->
+    <symbol id="jari" viewBox="206 38 80 96"><g style="fill:var(--j);stroke:var(--g)" stroke-width="4" stroke-linejoin="round"><rect x="235" y="42" width="19" height="62" rx="9.5"/><rect x="217" y="82" width="18" height="30" rx="9"/><rect x="254" y="82" width="17" height="30" rx="8.5"/><rect x="270" y="87" width="14" height="25" rx="7"/><rect x="215" y="96" width="69" height="36" rx="16"/><path d="M220 101h59" style="stroke:var(--j)" stroke-width="9" stroke-linecap="round"/><rect x="207" y="104" width="33" height="17" rx="8.5" transform="rotate(24 223 112)"/></g></symbol>
     <!-- rusa dari depan; warna hidung = currentColor -->
     <symbol id="rusaDepan" viewBox="0 0 100 140">
       <path class="jejak" d="M36 112v18" stroke="#96583a" stroke-width="14" stroke-linecap="round"/><path class="jejak b" d="M64 112v18" stroke="#96583a" stroke-width="14" stroke-linecap="round"/>
@@ -321,10 +324,27 @@ dialog.tutup::backdrop{opacity:0;transition:opacity .24s}
   <path d="M150 270c-26-17-20-34-10-34 6 0 10 5 10 9 0-4 4-9 10-9 10 0 16 17-10 34z" fill="#f3bd4f"/>
   <use href="#rusaDepan" x="0" y="172" width="92" height="128" color="#5b3128"/><use href="#rusaDepan" x="208" y="172" width="92" height="128" color="#e2394f"/>
   <!-- tangan: punggung kepalan, jari tengah berdiri -->
-  <g class="lengan"><path d="M196 196q40-12 46-54" fill="none" stroke="#b23049" stroke-width="27" stroke-linecap="round"/>
+  <g class="lengan santa"><path d="M196 196q40-12 46-54" fill="none" stroke="#b23049" stroke-width="27" stroke-linecap="round"/>
     <g fill="#3f7a62" stroke="#285645" stroke-width="3" stroke-linejoin="round"><rect x="236" y="42" width="17" height="62" rx="8.5"/><rect x="217" y="82" width="18" height="30" rx="9"/><rect x="254" y="82" width="17" height="30" rx="8.5"/><rect x="270" y="87" width="14" height="25" rx="7"/><rect x="215" y="96" width="69" height="36" rx="16"/></g>
     <path d="M219 100h61" stroke="#3f7a62" stroke-width="9" stroke-linecap="round"/><rect x="207" y="104" width="33" height="16" rx="8" transform="rotate(24 223 112)" fill="#4d9176" stroke="#285645" stroke-width="3"/>
     <rect x="216" y="128" width="58" height="19" rx="9.5" fill="#fffaf2"/></g>
+  <g class="lengan rusa" style="--o:64px 268px;--j:#a8683f;--g:#6b3d25"><path d="M64 268q38 4 40-34" fill="none" stroke="#a8683f" stroke-width="16" stroke-linecap="round"/><use href="#jari" x="84" y="188" width="42" height="50"/></g>
+  <g transform="translate(300 0) scale(-1 1)"><g class="lengan rusa" style="--o:64px 268px;--j:#a8683f;--g:#6b3d25"><path d="M64 268q38 4 40-34" fill="none" stroke="#a8683f" stroke-width="16" stroke-linecap="round"/><use href="#jari" x="84" y="188" width="42" height="50"/></g></g>
+</svg></template>
+
+<template id="tKurcaci"><svg viewBox="0 0 120 170">
+  <path d="M44 132v24M76 132v24" stroke="#fff5e4" stroke-width="15"/><path d="M44 137v6m0 6v5M76 137v6m0 6v5" style="stroke:var(--a)" stroke-width="15"/>
+  <path d="M52 166H31c-9 0-9-14-1-13 7 1 12 0 22 0zM68 166h21c9 0 9-14 1-13-7 1-12 0-22 0z" style="fill:var(--d)"/>
+  <path d="M32 112q-12 8-14 18" fill="none" style="stroke:var(--b)" stroke-width="15" stroke-linecap="round"/>
+  <path d="M36 96h48l12 42q-36 12-72 0z" style="fill:var(--a)"/><path d="M25 128q35 11 70 0l2 9q-37 12-74 0z" style="fill:var(--d)"/><rect x="52" y="129" width="16" height="13" rx="4" fill="#f3bd4f"/>
+  <path d="M22 66-2 54q3 24 25 27zM98 66l24-12q-3 24-25 27z" fill="#f7c4a3"/>
+  <ellipse cx="60" cy="72" rx="42" ry="35" fill="#ffd8bb"/>
+  <circle cx="43" cy="74" r="5.4" fill="#43212b"/><circle cx="77" cy="74" r="5.4" fill="#43212b"/><circle cx="45" cy="72" r="2" fill="#fff"/><circle cx="79" cy="72" r="2" fill="#fff"/>
+  <ellipse cx="31" cy="85" rx="7" ry="4.6" fill="#f79b93"/><ellipse cx="89" cy="85" rx="7" ry="4.6" fill="#f79b93"/>
+  <path d="M18 58C24 26 44 6 74 2c-5 8-3 12 3 18 14 10 23 22 25 38-26-12-58-12-84 0z" style="fill:var(--b)"/>
+  <path d="M17 60q43-20 86 0" fill="none" stroke="#fff5e4" stroke-width="10" stroke-linecap="round"/><circle cx="76" cy="5" r="8" fill="#f3bd4f"/>
+  <path d="M30 60l20 8M90 60l-20 8" stroke="#7b4630" stroke-width="6" stroke-linecap="round"/><path d="M50 95q10-9 20 0" fill="none" stroke="#a82f4b" stroke-width="4" stroke-linecap="round"/>
+  <g class="lengan" style="--o:88px 114px;--j:#fff5e4;--g:var(--d)"><path d="M88 114q22 6 26-14" fill="none" style="stroke:var(--a)" stroke-width="15" stroke-linecap="round"/><use href="#jari" x="88" y="36" width="56" height="67"/></g>
 </svg></template>
 
 <div id="latar" aria-hidden="true"></div>
@@ -683,6 +703,95 @@ async function terbangkan(s) {
 
 /* ----- Santa marah: putar 1x, lari menjauh, balik membesar, berhenti, SABARRR ----- */
 let marah = null;
+const PELANGI = [['#ea4b55','#d32f3f','#7d1420'],['#ff9a3d','#f07f1c','#96450a'],['#ffd84a','#f5c321','#94690a'],['#5cc46f','#3aa552','#1b5e2e'],['#58a6f2','#3585da','#164a86'],['#b07ae6','#9457d1','#4d2580']];
+
+/* ----- kerumunan 50 kurcaci: 30 berdesakan di depan, 20 di belakang (10 di antaranya = 5 pasang berkelahi) -----
+   Digambar di 2 kanvas dari gambar yang disiapkan sekali, supaya tetap ringan di HP. */
+let cap50 = null;
+function siapkanKurcaci() {
+  const svg = $('#tKurcaci').content.cloneNode(true).firstElementChild, tangan = $('.lengan', svg); tangan.remove();
+  const badan = svg.innerHTML, jari = $('#jari').outerHTML, lengan = 'fill="none" style="stroke:var(--a)" stroke-width="15" stroke-linecap="round"';
+  const pose = {
+    jari: tangan.outerHTML,
+    lari: `<path d="M88 112q14 6 17 18" ${lengan}/>`,
+    pukul: `<path d="M84 112h42" ${lengan}/><circle cx="134" cy="112" r="14" fill="#fff5e4" style="stroke:var(--d)" stroke-width="4"/>`,
+    kena: `<path d="M88 112q20-4 26-20" ${lengan}/><g fill="#ffd8bb"><circle cx="43" cy="74" r="9"/><circle cx="77" cy="74" r="9"/><ellipse cx="60" cy="93" rx="14" ry="7"/></g><path d="M37 68l12 12m0-12L37 80M71 68l12 12m0-12L71 80" stroke="#43212b" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="60" cy="95" rx="7" ry="8" fill="#a82f4b"/>`
+  };
+  return Promise.all(PELANGI.map(async w => Object.fromEntries(await Promise.all(Object.entries(pose).map(async ([n, isi]) => {
+    const g = new Image(); g.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="285" height="285" viewBox="-30 -10 190 190" style="--a:${w[0]};--b:${w[1]};--d:${w[2]}"><defs>${jari}</defs>${badan}${isi}</svg>`);
+    await g.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 285; c.getContext('2d').drawImage(g, 0, 0, 285, 285);
+    return [n, c];
+  })))));
+}
+async function kerumunan(M, depan, {besar, lebar, akhirY, kakiEnam}) {
+  const cap = await (cap50 ||= siapkanKurcaci()); if (marah !== M) return;
+  const LW = innerWidth, LH = innerHeight, cx = LW/2, cy = LH/2, d = Math.min(devicePixelRatio || 1, 1.5), R = (a, b) => a + Math.random()*(b - a);
+  const kanvas = z => { const c = document.createElement('canvas'); c.width = LW*d; c.height = LH*d; if (z) { c.style.zIndex = 2; M.append(c); } else M.insertBefore(c, depan); const x = c.getContext('2d'); x.scale(d, d); return x; };
+  const blk = kanvas(0), dpn = kanvas(1);
+  const lb = lebar ? Math.min(104, LH*.15) : LW*.165, semua = [];     // lebar badan kurcaci depan
+  const tambah = o => { const k = {w: Math.random()*6|0, fase: R(0, 6.28), hadap: Math.random() < .5 ? -1 : 1, vx: 0, dorong: R(.3, 1.2), ...o}; k.x = k.tx; semua.push(k); return k; };
+  /* depan: 3 baris (HP) / 2 baris (lebar), makin dekat makin besar */
+  const baris = lebar ? 2 : 3, per = 30/baris;
+  for (let b = 0; b < baris; b++) for (let i = 0; i < per; i++) {
+    const p = b/(baris - 1), geser = b % 2 ? .5 : 0;
+    tambah({baris: b, muka: 1, s: .88 + p*.2 + R(-.06, .06), tx: LW*(i + .25 + geser)/per, ty: (kakiEnam + lb*.72)*(1 - p) + (LH + lb*.42)*p + R(-4, 4)});
+  }
+  /* belakang: di kiri & kanan Santa; pasangan berkelahi paling belakang supaya kelihatan */
+  const y0 = cy + akhirY, dekat = lebar ? besar*.5 : LW*.27, jauh = LW/2 - lb*.35;
+  for (let i = 0; i < 10; i++) { const sg = i % 2 ? 1 : -1, n = (i >> 1)/4; tambah({baris: 10 + (sg > 0), s: lebar ? .82 : .74, tx: cx + sg*(dekat + (jauh - dekat)*n), ty: y0 + besar*(lebar ? .24 : .13) + R(-8, 8)}); }
+  for (let i = 0; i < 5; i++) {
+    const sg = i % 2 ? 1 : -1, n = i >> 1, banyak = sg < 0 ? 3 : 2, s = lebar ? .84 : .7, jr = lb*s*.5;
+    const x = cx + sg*(lebar ? dekat + jr*1.6 + (jauh - dekat - jr*2.6)*(n + (sg > 0 ? .3 : 0))/(banyak - (sg > 0 ? .4 : 1)) : LW*(n % 2 ? .3 : .37));
+    const y = y0 + besar*(lebar ? (n % 2 ? -.06 : .04) : -.23 + n*.13 + (sg > 0 ? .06 : 0)), a = R(0, 1);
+    const kiri = tambah({baris: 20 + i, s, tx: x - jr, ty: y, hadap: 1, duel: i, sisi: 0, mulai: a}), kanan = tambah({baris: 20 + i, s, tx: x + jr, ty: y + 1, hadap: -1, duel: i, sisi: 1, mulai: a});
+    kiri.w = i; kanan.w = (i + 3) % 6;
+  }
+  semua.forEach(k => { k.lahir = (k.duel != null ? R(0, .5) : k.muka ? R(.35, 2.3) : R(.1, 1.2)); k.sx = cx + (k.tx < cx ? -1 : 1)*R(.1, .34)*LW; });
+  semua.sort((a, b) => a.ty - b.ty);
+  const gambar = (c, k, n, x, y, s, rot, sy = 1) => { const u = lb*s/120; c.save(); c.translate(x, y); c.rotate(rot); c.scale(u*k.hadap, u*sy); c.drawImage(cap[k.w][n], -90, -176, 190, 190); c.restore(); };
+  function pow(c, x, y, r, warna) { c.beginPath(); for (let i = 0; i < 16; i++) { const a = i*.3927 + .2, q = i % 2 ? r*.45 : r; c.lineTo(x + Math.cos(a)*q, y + Math.sin(a)*q); } c.closePath(); c.fillStyle = warna; c.strokeStyle = '#7c1f38'; c.lineWidth = r*.12; c.lineJoin = 'round'; c.stroke(); c.fill(); }
+  let t = tenang ? 9 : 0, lalu = performance.now();
+  function langkah(now) {
+    if (marah !== M && !tenang) { if (!M.isConnected) return; }
+    const dt = Math.min(.04, (now - lalu)/1000); lalu = now; t += dt;
+    blk.clearRect(0, 0, LW, LH); dpn.clearRect(0, 0, LW, LH);
+    /* saling dorong: yang sebaris & terlalu rapat terdesak ke samping */
+    for (let i = 0; i < semua.length; i++) { const a = semua[i]; if (a.duel != null || t < a.lahir + 1.15) continue;
+      for (let j = i + 1; j < semua.length; j++) { const b = semua[j]; if (b.baris !== a.baris || t < b.lahir + 1.15) continue;
+        const jr = b.x - a.x, min = lb*.62; if (Math.abs(jr) < min) { const f = (min - Math.abs(jr))*(jr < 0 ? -1 : 1)*34*dt; a.vx -= f; b.vx += f; } }
+      a.dorong -= dt; if (a.dorong < 0) { a.dorong = R(.35, 1.3); a.vx += (Math.random() < .5 ? -1 : 1)*R(1.6, 3.6)*lb; }
+      a.vx += (a.tx - a.x)*26*dt; a.vx *= Math.pow(.03, dt); a.x += a.vx*dt;
+    }
+    for (const k of semua) {
+      const p = (t - k.lahir)/1.15; if (p <= 0) continue;
+      if (p < 1) {                                       // lari dari jauh, makin besar; lewat belakang Santa lalu ke depan
+        const q = p*p*p*.75 + p*.25, s = .05 + (k.s - .05)*q, y = LH*.3 + (k.ty - LH*.3)*q;
+        gambar(k.muka && p > .62 ? dpn : blk, k, 'lari', k.sx + (k.tx - k.sx)*q, y - Math.abs(Math.sin(p*25 + k.fase))*30*s, s, Math.sin(p*25 + k.fase)*.13);
+        continue;
+      }
+      const u = t - k.lahir - 1.15;
+      if (k.duel == null) {
+        const lompat = Math.abs(Math.sin(u*7 + k.fase)), rot = Math.max(-.32, Math.min(.32, k.vx/lb*.075));
+        gambar(k.muka ? dpn : blk, k, u > .25 ? 'jari' : 'lari', k.x, k.ty - lompat*lb*.09, k.s, rot, .95 + lompat*.07);
+        continue;
+      }
+      /* duel: tiap ketukan salah satu memukul, lawannya terpental */
+      const T = .46, w = Math.max(0, t - 1.7 - k.mulai)/T, n = Math.floor(w), v = w - n, pemukul = (n*7 + k.duel*3 + (n >> 1)) % 2, arah = k.hadap;
+      let x = k.tx, y = k.ty, rot = 0, pose = 'lari';
+      if (w > 0 && pemukul === k.sisi) { const m = Math.sin(Math.min(1, v*1.7)*Math.PI); x += arah*m*lb*.2; rot = arah*m*.16; if (v < .62) pose = 'pukul'; }
+      else if (w > 0 && v > .2) { const m = Math.sin((v - .2)/.8*Math.PI); x -= arah*m*lb*.24; y -= m*lb*.2; rot = -arah*m*.42; pose = 'kena'; }
+      gambar(blk, k, pose, x, y, k.s, rot);
+      if (k.sisi && w > 0) {                             // digambar 1x per pasang: debu + bintang pukulan
+        const tx = k.tx - lb*k.s*.5;
+        blk.fillStyle = '#fff5e4'; for (let i = 0; i < 6; i++) { blk.globalAlpha = .5*(1 - v); blk.beginPath(); blk.arc(tx + (i - 2.5)*lb*.2*(1 + v*.6), k.ty - v*lb*.16*(i % 3), lb*(.07 + v*.1), 0, 6.283); blk.fill(); } blk.globalAlpha = 1;
+        if (v > .16 && v < .6) pow(blk, tx + (pemukul ? -1 : 1)*lb*.2, k.ty - lb*k.s*.62, lb*.3*Math.sin((v - .16)/.44*Math.PI), n % 2 ? '#ffd84a' : '#fff5e4');
+      }
+    }
+    if (!tenang) requestAnimationFrame(langkah);
+  }
+  requestAnimationFrame(langkah);
+}
 async function santaMarah() {
   if (marah) return;
   const K = $('#kereta'); K.scrollIntoView({block:'nearest'});
@@ -702,13 +811,26 @@ async function santaMarah() {
   const lanjut = () => { if (marah !== M) throw 0; };
   const selesai = () => { if (marah !== M) return; marah = null; document.body.classList.remove('kabur'); M.animate([{opacity:1},{opacity:0}], {duration:tenang?0:350, fill:'forwards'}).finished.then(() => M.remove()); };
   M.onclick = selesai;                                  // ketuk = lewati
-  const akhirY = innerHeight*.09;
+  /* 6 kurcaci: layar lebar = berjajar di samping Santa, layar HP = berkerumun di depan kereta */
+  const sisi = (innerWidth - besar)/2, lebar = sisi/3 >= 60, akhirY = lebar ? innerHeight*.035 : -innerHeight*.03;
+  const kw = lebar ? Math.min(sisi/3*.78, innerHeight*.26, 150) : innerWidth*.2, kh = kw*170/120;
+  const kurcaci = [0,1,2].flatMap(i => [-1,1].map(sg => {
+    const e = fig($('#tKurcaci').content.cloneNode(true), kw, kh), tengah = i === 1;
+    /* kiri ke kanan: merah jingga kuning | hijau biru ungu (terang, sedang, gelap) */
+    const w = PELANGI[sg < 0 ? 2 - i : 3 + i];
+    ['a','b','d'].forEach((n, x) => e.style.setProperty('--' + n, w[x]));
+    if (sg < 0) $('svg', e).style.transform = 'scaleX(-1)';          // kiri dicermin, jari di sisi luar
+    return {e, sg, i, z: tengah ? 1 : 2, x: sg*(lebar ? besar/2 + sisi*(i+.38)/3 : innerWidth*(.075 + i*.14)),
+      y: lebar ? akhirY + besar/2 - kh/2 - (tengah ? kh*.16 : 0) : Math.min(innerHeight/2 - kh/2 - 12, akhirY + besar/2 + kh*.42) - (tengah ? kh*.3 : 0)};
+  }));
   teks.style.marginTop = `${akhirY - besar/2 - Math.min(innerWidth*.175,118)*.95}px`;
-  const lengan = $('.lengan', depan), alis = $('.alis', depan);
+  const ramai = {besar, lebar, akhirY, kakiEnam: innerHeight/2 + kurcaci[0].y + kh/2};
+  (cap50 ||= siapkanKurcaci()).catch(() => cap50 = null);   // disiapkan selagi Santa berputar
+  const lengan = $('.santa', depan), rusa = $$('.rusa', depan), alis = $('.alis', depan);
   try {
     if (tenang) {
-      depan.style.visibility = ''; depan.style.transform = tf(0, akhirY, 1); lengan.style.transform = 'none'; alis.setAttribute('opacity', 1);
-      teks.textContent = 'SABARRR'; teks.style.opacity = 1; await new Promise(r => setTimeout(r, 2500)); return;
+      depan.style.visibility = ''; depan.style.transform = tf(0, akhirY, 1); $$('.lengan', M).forEach(l => l.style.transform = 'none'); kurcaci.forEach(k => { k.e.style.visibility = ''; k.e.style.zIndex = k.z; k.e.style.transform = tf(k.x, k.y, 1); }); alis.setAttribute('opacity', 1);
+      teks.textContent = 'SABARRR'; teks.style.opacity = 1; kerumunan(M, depan, ramai).catch(console.error); await new Promise(r => setTimeout(r, 3500)); return;
     }
     /* 1. lingkaran penuh, moncong rusa selalu searah jalan */
     const x0 = kotak.left + kotak.width/2 - cx, y0 = kotak.top + kotak.height/2 - cy;
@@ -722,7 +844,7 @@ async function santaMarah() {
     const s0 = Math.min(.62, kotak.height*1.35/besar), xj = 0, yj = -innerHeight*.2;
     await gerak(belakang, [{transform:tf(x0,y0,s0,0,.04)},{transform:tf(x0,y0,s0)}], {duration:200, easing:pegas}); lanjut();
     /* 3. lari menjauh: mengecil, zigzag sambil melompat */
-    const lari = (dx, dy, da, kx, ky, ka, n, ayun) => Array.from({length:41}, (_, i) => { const p = i/40, q = da < ka ? p*p*p*.75+p*.25 : 1-(1-p)**3, s = da+(ka-da)*q; return {transform:tf(dx+(kx-dx)*q + Math.sin(p*6.283*ayun)*innerWidth*.13*s, dy+(ky-dy)*q - Math.abs(Math.sin(p*3.1416*n))*44*s, s, Math.sin(p*6.283*ayun)*7)}; });
+    const lari = (dx, dy, da, kx, ky, ka, n, ayun, goyang = innerWidth*.13, lompat = 44) => Array.from({length:41}, (_, i) => { const p = i/40, q = da < ka ? p*p*p*.75+p*.25 : 1-(1-p)**3, s = da+(ka-da)*q; return {transform:tf(dx+(kx-dx)*q + Math.sin(p*6.283*ayun)*goyang*s, dy+(ky-dy)*q - Math.abs(Math.sin(p*3.1416*n))*lompat*s, s, Math.sin(p*6.283*ayun)*7)}; });
     await gerak(belakang, lari(x0, y0, s0, xj, yj, .05, 7, 1), {duration:1300}); lanjut();
     /* 4. putar balik, lari ke arah layar makin besar */
     await gerak(belakang, [{transform:tf(xj,yj,.05)},{transform:tf(xj,yj,.05,0,.04)}], {duration:140}); lanjut();
@@ -735,14 +857,32 @@ async function santaMarah() {
     alis.setAttribute('opacity', 1);
     await gerak(depan, [{transform:tf(0,akhirY,1.12)},{transform:`translate(0,${akhirY+besar*.06}px) scale(1.14,.88)`},{transform:`translate(0,${akhirY-besar*.03}px) scale(.96,1.06)`},{transform:tf(0,akhirY,1)}], {duration:480, easing:'ease-out'}); lanjut();
     /* 6. jari tengah + SABARRR */
-    gerak(lengan, [{transform:'rotate(75deg) scale(.2)'},{transform:'none'}], {duration:420, easing:pegas});
+    const acung = (l, delay = 0) => gerak(l, [{transform:'rotate(75deg) scale(.2)'},{transform:'none'}], {duration:420, delay, easing:pegas});
+    acung(lengan);
     await new Promise(r => setTimeout(r, 220)); lanjut();
     teks.textContent = 'SABARRR'; navigator.vibrate?.([60,40,120]);
     gerak(teks, [{transform:'scale(3) rotate(8deg)', opacity:0},{transform:'scale(.9) rotate(-6deg)', opacity:1, offset:.7},{transform:'scale(1) rotate(-4deg)', opacity:1}], {duration:380, easing:'cubic-bezier(.5,0,.7,.5)'}).then(() => {
       M.animate([[0,0],[-9,5],[8,-6],[-6,-3],[4,3],[0,0]].map(([x,y]) => ({transform:`translate(${x}px,${y}px)`})), {duration:320});
       teks.animate([{transform:'scale(1) rotate(-4deg)'},{transform:'scale(1.05) rotate(-2deg)'}], {duration:260, iterations:Infinity, direction:'alternate', easing:'ease-in-out'});
     });
-    await new Promise(r => setTimeout(r, 2700));
+    /* 7. kedua rusa ikut */
+    await new Promise(r => setTimeout(r, 650)); lanjut();
+    acung(rusa[0]); acung(rusa[1], 160);
+    await new Promise(r => setTimeout(r, 450)); lanjut();
+    /* 8. enam kurcaci lari dari belakang (kecil ke besar), berhenti, lalu ikut mengacung */
+    await Promise.all(kurcaci.map(async k => {
+      await new Promise(r => setTimeout(r, k.i*190 + (k.sg > 0 ? 95 : 0))); lanjut();
+      k.e.style.visibility = '';
+      setTimeout(() => k.e.style.zIndex = k.z, 620);       // mulai dari belakang Santa, berakhir di depan
+      await gerak(k.e, lari(k.sg*innerWidth*.2, -innerHeight*.2, .05, k.x, k.y, 1, 8, 1, 14, 30), {duration:1150}); lanjut();
+      gerak(k.e, [{transform:tf(k.x,k.y,1)},{transform:`translate(${k.x}px,${k.y+kh*.06}px) scale(1.12,.86)`},{transform:tf(k.x,k.y,1)}], {duration:260, easing:'ease-out'});
+      await acung($('.lengan', k.e), 120);
+    })); lanjut();
+    /* 9. lima puluh kurcaci menyerbu: berdesakan di depan, berkelahi di belakang */
+    await new Promise(r => setTimeout(r, 350)); lanjut();
+    kerumunan(M, depan, ramai).catch(console.error);
+    M.animate(Array.from({length:25}, (_, i) => ({transform:i % 24 ? `translate(${(Math.random()-.5)*6}px,${(Math.random()-.5)*6}px)` : 'none'})), {duration:2600});
+    await new Promise(r => setTimeout(r, 8200));
   } catch (e) { if (e !== 0) console.error(e); } finally { selesai(); }
 }
 
