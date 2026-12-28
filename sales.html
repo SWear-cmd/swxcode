@@ -15,7 +15,7 @@
 <script>
 // Chrome HP mode "Situs desktop" mengabaikan ukuran layar HP (halaman jadi ±980px, tulisan kecil sekali)
 // → diperbesar sendiri supaya sama dengan tampilan HP. Kelas .sempit = layar HP (pengganti @media max-width:640px)
-const VERSI = '28-Des u';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
+const VERSI = '28-Des v';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
 function ukurLayar() {
   const h = document.documentElement, w = window.innerWidth, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
   const sentuh = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
@@ -952,7 +952,13 @@ function lembar(html, pasang) {
 const tutupLembar = () => document.querySelectorAll('.sheet').forEach(s => s.remove());
 
 /* ---------------- mulai ---------------- */
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sales_sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sales_sw.js', { updateViaCache: 'none' }).catch(() => {});
+  // versi baru sudah terunduh → muat ulang sendiri, tapi tunggu kalau sedang isi order / PIN
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data !== 'baru') return;
+    const ganti = () => { if ($('layer').innerHTML || document.querySelector('.sheet') || $('pin').value || _lepas) return setTimeout(ganti, 3000); location.reload(); };
+    ganti(); });
+}
 for (const k in DRAF) if (Date.now() - DRAF[k].at > 7 * 864e5) { delete DRAF[k]; ls.set('sa_draf', DRAF); }   // draf > 7 hari dibuang
 if (PIN) (async () => {
   const p = PIN, ada = await masukSimpanan(p);          // langsung tampil dari simpanan HP, lalu diperbarui kalau ada sinyal
