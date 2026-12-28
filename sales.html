@@ -15,7 +15,7 @@
 <script>
 // Chrome HP mode "Situs desktop" mengabaikan ukuran layar HP (halaman jadi ±980px, tulisan kecil sekali)
 // → diperbesar sendiri supaya sama dengan tampilan HP. Kelas .sempit = layar HP (pengganti @media max-width:640px)
-const VERSI = '28-Des t';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
+const VERSI = '28-Des u';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
 function ukurLayar() {
   const h = document.documentElement, w = window.innerWidth, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
   const sentuh = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
@@ -354,16 +354,24 @@ function keluar(msg) {
   $('login').classList.remove('hidden'); $('loginErr').textContent = msg || ''; $('pin').value = '';
   $('layer').innerHTML = ''; kosongkanHal();
 }
+// gagal menyambung → cari tahu sebabnya, supaya pesannya bukan "Failed to fetch"
+const putus = e => /fetch|network|abort|load failed/i.test((e && e.message) || '');
+async function sebabPutus() {
+  const bisa = async u => { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
+    try { await fetch(u, { mode: 'no-cors', cache: 'no-store', signal: c.signal }); return true; } catch (e) { return false; } finally { clearTimeout(t); } };
+  const [net, srv] = await Promise.all([bisa('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/package.json?' + Date.now()), bisa(sb.supabaseUrl + '/auth/v1/health?' + Date.now())]);
+  return srv ? '⏳ Server sedang sibuk, tekan Masuk lagi' : net ? '🚫 Internet jalan, tapi server data diblokir jaringan ini. Ganti WiFi ↔ data seluler, matikan VPN / pemblokir iklan' : '📴 Tidak ada internet';
+}
 $('btnLogin').onclick = async () => {
   const p = $('pin').value.trim(); if (!p) return;
   $('btnLogin').disabled = true; $('loginErr').textContent = '';
-  try { await masuk(p); }
+  try { try { await masuk(p); } catch (e) { if (!putus(e)) throw e; await new Promise(r => setTimeout(r, 1000)); await masuk(p); } }   // sinyal lompat → coba 1x lagi
   catch (e) {
     PIN = '';
     // bukan PIN salesman → coba sebagai Full Access: pilih salesman yang mau dilihat
     let daftar = null;
     if (/PIN salah/.test(e.message)) { try { const r = await sb.rpc('sa_akun_pilih', { p_pin: p }); if (!r.error) daftar = r.data; } catch (x) {} }
-    if (daftar) pilihSalesman(p, daftar); else $('loginErr').textContent = e.message;
+    if (daftar) pilihSalesman(p, daftar); else $('loginErr').textContent = putus(e) ? await sebabPutus() : e.message;
   }
   $('btnLogin').disabled = false;
 };
