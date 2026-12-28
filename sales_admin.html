@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Salesman</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<style>
+  :root{--bg:#0b0f14;--panel:#141a22;--panel2:#1a212b;--border:#242c38;--text:#e7ecf3;--muted:#8b95a5;
+        --green:#4caf82;--red:#e0637a;--blue:#5b9bd5;--teal:#4fb8b0;--yellow:#f0b93d}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding:14px;overflow:hidden;font-size:13px}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .top h1{font-size:19px;margin:0}
+  .tabs{display:flex;gap:6px}
+  .tabs button,.btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer}
+  .tabs button.on{background:var(--teal);color:#062421;border-color:var(--teal);font-weight:700}
+  .btn:hover{background:#212a36}
+  .btn.teal{background:var(--teal);color:#062421;border-color:var(--teal);font-weight:700}
+  .btn.red{background:#3a1820;border-color:var(--red);color:#ffb3c0}
+  .btn:disabled{opacity:.45;cursor:default}
+  .search,select,input.f{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;outline:none}
+  .search:focus,input.f:focus{border-color:var(--teal)}
+  .filterbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .seg{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .seg button{background:var(--panel);border:0;color:var(--muted);padding:8px 12px;cursor:pointer;font-size:13px}
+  .seg button.on{background:var(--panel2);color:var(--text);font-weight:700;box-shadow:inset 0 -2px 0 var(--teal)}
+  .hal{flex:1;min-height:0;display:flex;gap:12px}
+  .kiri{flex:1;min-width:0;display:flex;flex-direction:column}
+  .tbl{flex:1;min-height:0}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;overflow-y:auto}
+  .kanan{width:560px;max-width:50%;flex:none}
+  .acc-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;color:#fff}
+  .acc-DAF{background:#2eb45a}.acc-ABP{background:#3c82e6}.acc-KSI{background:#f0962f}
+  .st{font-weight:700;white-space:nowrap}
+  .st-BARU{color:var(--yellow)}.st-OK{color:var(--green)}.st-TOLAK{color:var(--red)}
+  .item{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1d2530}
+  .item .q{font-weight:700;white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(240,185,61,.18);color:var(--yellow);font-weight:700}
+  h3{margin:0 0 6px;font-size:16px}
+  .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}
+  .aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  /* Tabulator gaya RekeningView */
+  .tabulator{background:var(--panel);border:1px solid var(--border);border-radius:10px;font-size:13px}
+  .tabulator .tabulator-header{background:var(--panel);border-bottom:1px solid var(--border);color:var(--muted)}
+  .tabulator .tabulator-header .tabulator-col{background:var(--panel);border-right:none}
+  .tabulator .tabulator-col-title{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;font-weight:600}
+  .tabulator .tabulator-tableholder,.tabulator .tabulator-tableholder .tabulator-table{background:var(--panel);color:var(--text)}
+  .tabulator-row,.tabulator-row.tabulator-row-even{background-color:var(--panel);color:var(--text);border-bottom:1px solid #1d2530}
+  .tabulator-row .tabulator-cell{border-right:none;padding:9px 8px}
+  .tabulator .tabulator-footer{background:var(--panel2);border-top:1px solid var(--border);color:var(--muted)}
+  .tabulator-row.br-DAF{background:rgba(46,180,90,.13)}.tabulator-row.br-ABP{background:rgba(80,160,255,.24)}.tabulator-row.br-KSI{background:rgba(245,150,50,.14)}
+  .tabulator-row.pilih{box-shadow:inset 3px 0 0 var(--teal);background:rgba(79,184,176,.22)!important}
+  @media (hover:hover){ .tabulator-row.tabulator-selectable:hover{filter:brightness(1.15);cursor:pointer} }
+  /* fokus */
+  .plist{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+  .plist label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer}
+  .plist label:hover{background:var(--panel2)}
+  .plist label.on{background:rgba(240,185,61,.14)}
+  /* login */
+  #gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50}
+  #gate .box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px;width:300px;text-align:center}
+  #gate input{width:100%;text-align:center;font-size:22px;letter-spacing:6px;margin:14px 0}
+  #pinErr{color:var(--red);min-height:18px}
+  #toast{position:fixed;right:20px;bottom:20px;background:var(--panel2);border:1px solid var(--teal);padding:10px 14px;border-radius:10px;display:none;z-index:60;max-width:420px}
+  #toast.err{border-color:var(--red);color:#ffb3c0}
+  table.kd{width:100%;border-collapse:collapse;margin-top:6px}
+  table.kd td{padding:3px 3px 3px 0}
+  table.kd select,table.kd input{width:100%}
+</style>
+</head>
+<body>
+
+<div id="gate"><div class="box">
+  <h3>🛒 Order Salesman</h3>
+  <div class="muted">PIN Admin Order / SPV / SPVADMIN / Full Access</div>
+  <input id="pin" type="password" class="f" autocomplete="off">
+  <button class="btn teal" id="btnPin" style="width:100%">Masuk</button>
+  <div id="pinErr"></div>
+</div></div>
+
+<div class="top">
+  <h1>🛒 Order Salesman</h1>
+  <div class="tabs" id="tabs">
+    <button data-t="order" class="on">📝 Order</button>
+    <button data-t="jadwal" id="tJadwal" class="hidden">🗓 Jadwal toko</button>
+    <button data-t="fokus">🎯 Barang fokus</button>
+    <button data-t="insentif" id="tIns" class="hidden">💵 Insentif</button>
+    <button data-t="akun" id="tAkun">👤 Akun salesman</button>
+  </div>
+  <span style="flex:1"></span>
+  <span class="muted" id="siapa"></span>
+  <button class="btn" id="btnKeluar">⏻</button>
+</div>
+
+<!-- ============ ORDER ============ -->
+<div class="hal" id="h-order">
+  <div class="kiri">
+    <div class="filterbar">
+      <div class="seg" id="fStatus">
+        <button data-v="BARU" class="on">⏳ Baru <span id="nBaru"></span></button><button data-v="OK">✓ OK</button><button data-v="TOLAK">✗ Tidak jadi</button><button data-v="">Semua</button>
+      </div>
+      <div class="seg" id="fCab"><button data-v="" class="on">Semua</button><button data-v="KSI">KSI</button><button data-v="ABP">ABP</button><button data-v="DAF">DAF</button></div>
+      <input class="search" id="qOrder" placeholder="Search..." style="width:220px">
+      <select class="search" id="fHari"><option value="7">7 hari</option><option value="30">30 hari</option><option value="60">60 hari</option></select>
+      <button class="btn" id="btnMuat">🔄</button>
+      <span class="muted" id="jamMuat"></span>
+    </div>
+    <div class="tbl" id="tOrder"></div>
+  </div>
+  <div class="panel kanan" id="detail"><div class="muted">Klik order untuk lihat isi & tandai.</div></div>
+</div>
+
+<!-- ============ JADWAL TOKO ============ -->
+<div class="hal hidden" id="h-jadwal">
+  <div class="panel" style="width:260px;flex:none">
+    <h3>👤 Salesman</h3>
+    <div class="muted">✓ order · ✗ tidak · dari jadwal hari ini</div>
+    <div class="plist" id="jdAkun"></div>
+  </div>
+  <div class="kiri">
+    <div class="filterbar">
+      <div class="seg" id="fJd"><button data-v="JADWAL">🗓 Terjadwal</button><button data-v="MILIK" class="on">Toko salesman</button><button data-v="">Semua toko</button></div>
+      <div class="seg" id="fJdHari"><button data-v="" class="on">Semua hari</button><button data-v="1">Sen</button><button data-v="2">Sel</button><button data-v="3">Rab</button><button data-v="4">Kam</button><button data-v="5">Jum</button><button data-v="6">Sab</button></div>
+      <input class="search" id="qJd" placeholder="Search..." style="width:220px">
+      <span class="muted" id="jdInfo"></span>
+    </div>
+    <div class="tbl" id="tJd"></div>
+  </div>
+</div>
+
+<!-- ============ FOKUS ============ -->
+<div class="hal hidden" id="h-fokus">
+  <div class="panel" style="width:460px;flex:none;display:flex;flex-direction:column">
+    <h3>🎯 Pilih barang fokus</h3>
+    <div class="muted">Barang mid / slow moving yang wajib ditawarkan salesman di tiap toko. Maks 5 per salesman (semua divisi digabung), cukup dijawab 1x per toko per minggu.</div>
+    <div class="filterbar" style="margin-top:10px">
+      <select class="search" id="fkBulan"></select>
+      <select class="search" id="fkCab"><option>KSI</option><option>ABP</option><option>DAF</option></select>
+      <select class="search" id="fkDiv" style="flex:1"></select>
+    </div>
+    <input class="search" id="fkQ" placeholder="Search...">
+    <div class="muted" style="margin-top:8px" id="fkInfo"></div>
+    <div class="plist" id="fkList" style="flex:1;overflow-y:auto"></div>
+    <div class="aksi"><button class="btn teal" id="fkSimpan">✓ Simpan</button><span class="muted" id="fkOleh"></span></div>
+  </div>
+  <div class="kiri">
+    <div class="filterbar"><b>Hasil bulan ini</b><span class="muted">— berapa kali ditawarkan: dipesan / ditolak per alasan</span></div>
+    <div class="tbl" id="tFokus"></div>
+  </div>
+</div>
+
+<!-- ============ INSENTIF ============ -->
+<div class="hal hidden" id="h-insentif">
+  <div class="kiri">
+    <div class="filterbar">
+      <select class="search" id="inBulan"></select>
+      <button class="btn" id="inHitung" title="Hitung ulang bulan ini (yang sudah disetujui tidak berubah)">🔄 Hitung</button>
+      <button class="btn" id="inAtur">⚙ Atur</button>
+      <button class="btn" id="inXls">⬇ Excel</button>
+      <span class="muted" id="inInfo"></span>
+    </div>
+    <div class="tbl" id="tInsTbl"></div>
+  </div>
+  <div class="panel kanan" id="inDet"><div class="muted">Klik salesman untuk rincian + target barang fokus.</div></div>
+</div>
+
+<!-- ============ AKUN ============ -->
+<div class="hal hidden" id="h-akun">
+  <div class="kiri">
+    <div class="filterbar"><button class="btn teal" id="akBaru">➕ Akun baru</button><input class="search" id="qAkun" placeholder="Search..." style="width:220px"></div>
+    <div class="tbl" id="tAkunTbl"></div>
+  </div>
+  <div class="panel kanan" id="akForm"><div class="muted">Klik akun untuk ubah, atau ➕ Akun baru.</div></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const sb = supabase.createClient('https://swxgkuaoctrcfbgncwaz.supabase.co', 'sb_publishable_0e8sOfljWkkin-hwhNweEw_CWqt1Az-');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const rp = n => Math.round(+n || 0).toLocaleString('id-ID');
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const wit = s => new Date(new Date(s).getTime() + 9 * 3600e3);
+const tgl = s => { if (!s) return ''; const d = String(s).length <= 10 ? new Date(s + 'T00:00:00Z') : wit(s); return isNaN(d) ? '' : String(d.getUTCDate()).padStart(2,'0') + '-' + BLN[d.getUTCMonth()]; };
+const jam = s => { const d = wit(s); return String(d.getUTCHours()).padStart(2,'0') + ':' + String(d.getUTCMinutes()).padStart(2,'0'); };
+const ALASAN = { 'STOK HABIS': '📦 Stok habis', 'JATUH TEMPO': '🧾 Jatuh tempo', 'LIMIT': '🚫 Limit' };
+const ALASAN2 = { ...ALASAN, 'DIBATALKAN SALESMAN': '🗑 Dibatalkan salesman' };   // yang ini tidak bisa dipilih admin
+
+let PIN = '', PERAN = '', FOKUS_MAKS = 5, ORDERS = [], PILIH = null;
+try { PIN = sessionStorage.getItem('soadm_pin') || ''; } catch (e) {}
+
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', err ? 6000 : 2500); }
+async function rpc(fn, args = {}) {
+  const { data, error } = await sb.rpc(fn, { p_pin: PIN, ...args });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/* ---------- login ---------- */
+async function masuk(p) {
+  PIN = p;
+  const r = await rpc('so_peran');
+  PERAN = r.peran; FOKUS_MAKS = r.fokus_maks || 5;
+  $('tJadwal').classList.toggle('hidden', !r.jadwal);
+  try { sessionStorage.setItem('soadm_pin', p); } catch (e) {}
+  $('gate').classList.add('hidden');
+  $('siapa').textContent = r.label;
+  $('tAkun').classList.toggle('hidden', PERAN !== 'FULL'); $('tIns').classList.toggle('hidden', PERAN !== 'FULL');
+  bukaTab('order');
+}
+$('btnPin').onclick = async () => { $('pinErr').textContent = ''; try { await masuk($('pin').value.trim()); } catch (e) { $('pinErr').textContent = e.message; } };
+$('pin').onkeydown = e => { if (e.key === 'Enter') $('btnPin').click(); };
+$('btnKeluar').onclick = () => { try { sessionStorage.removeItem('soadm_pin'); } catch (e) {} location.reload(); };
+if (PIN) masuk(PIN).catch(() => { PIN = ''; });
+
+/* ---------- tab ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => bukaTab(b.dataset.t));
+function bukaTab(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ['order', 'jadwal', 'fokus', 'insentif', 'akun'].forEach(x => $('h-' + x).classList.toggle('hidden', x !== t));
+  if (t === 'order') muatOrder();
+  if (t === 'jadwal') muatJadwal();
+  if (t === 'fokus') mulaiFokus();
+  if (t === 'insentif') muatIns();
+  if (t === 'akun') muatAkun();
+}
+const seg = (id, lalu) => $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+  $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); lalu();
+});
+const segVal = id => $(id).querySelector('button.on').dataset.v;
+
+/* ================= ORDER ================= */
+// 1 order = 1 toko, isi bisa lintas cabang & divisi. Dipecah jadi BAGIAN (cabang + kode salesman = 1 faktur NexDist);
+// admin tandai ✓ / ✗ per bagian. Status order = ⏳ kalau masih ada bagian Baru.
+const stOrder = o => { const g = o.bagian || []; return g.some(x => x.status === 'BARU') ? 'BARU' : g.some(x => x.status === 'OK') ? 'OK' : 'TOLAK'; };
+const tOrder = new Tabulator('#tOrder', {
+  height: '100%', layout: 'fitColumns', index: 'id', responsiveLayout: 'hide', placeholder: 'Tidak ada order',
+  rowFormatter: row => row.getElement().classList.toggle('pilih', PILIH === row.getData().id),
+  footerElement: '<span id="infoOrder"></span>',
+  columns: [
+    { title: 'Masuk', field: 'at', minWidth: 90, widthGrow: .7, responsive: 0, formatter: c => tgl(c.getValue()) + ' ' + jam(c.getValue()), sorter: 'string' },
+    { title: 'Salesman', field: 'nama', minWidth: 100, widthGrow: .9, responsive: 2,
+      formatter: c => { const d = c.getRow().getData(); return esc(d.nama) + (d.dibuat_oleh ? ` <span title="Dibuat oleh ${esc(d.dibuat_oleh)}">👁</span>` : ''); } },
+    { title: 'Toko', field: 'customer', minWidth: 160, widthGrow: 2, responsive: 0,
+      formatter: c => { const d = c.getRow().getData(); return esc(d.customer) + (d.luar ? ' <span title="Order di luar jadwal hari itu">➕</span>' : '') + ((d.items || []).some(i => i.cek === 'KOSONG' || i.cek === 'KURANG') ? ' <span title="Ada barang kosong / kurang di faktur">📦</span>' : '') + ((d.bagian || []).some(g => g.beda) ? ' <span title="Isi faktur beda dengan order, cek no faktur">⚠</span>' : ''); } },
+    { title: 'Bagian', field: 'bagian', minWidth: 150, widthGrow: 1.4, responsive: 3, headerSort: false, tooltip: () => 'Cabang · divisi (1 bagian = 1 faktur NexDist)',
+      formatter: c => (c.getValue() || []).map(g => `<span class="acc-badge acc-${g.br}">${g.br}</span> ${esc(g.div)}`).join('<br>') },
+    { title: 'Total', field: 'total', minWidth: 95, widthGrow: .8, responsive: 0, hozAlign: 'right', formatter: c => rp(c.getValue()) },
+    { title: '🎯', field: 'fokus', minWidth: 60, widthGrow: .4, responsive: 4, hozAlign: 'center', headerSort: false, tooltip: () => 'Barang fokus: ✓ dipesan / ✗ ditolak',
+      formatter: c => { const f = c.getValue() || []; if (!f.length) return '—'; const p = f.filter(x => x.jawab === 'PESAN').length; return `✓${p} ✗${f.length - p}`; } },
+    { title: 'Status', field: 'bagian', minWidth: 140, widthGrow: 1.1, responsive: 0, headerSort: false,
+      formatter: c => (c.getValue() || []).map(g => g.status === 'OK' ? `<span class="st st-OK">✓ ${esc(g.inv)}</span>`
+        : g.status === 'TOLAK' ? `<span class="st st-TOLAK">✗ ${esc(ALASAN2[g.alasan] || g.alasan)}</span>` : '<span class="st st-BARU">⏳ Baru</span>').join('<br>') },
+    { title: 'PL / Antar', field: 'bagian', minWidth: 130, widthGrow: 1, responsive: 5, headerSort: false,
+      formatter: c => (c.getValue() || []).map(g => g.status !== 'OK' ? '—' : !g.inv_ada ? '<span class="muted">faktur belum masuk</span>'
+        : (g.no_pl ? '📦 ' + esc(g.no_pl) : '<span class="muted">belum PL</span>') + (g.tgl_antar ? ' 🛵 ' + tgl(g.tgl_antar) : '')).join('<br>') },
+  ],
+});
+tOrder.on('rowClick', (e, row) => pilihOrder(row.getData().id));
+tOrder.on('dataFiltered', () => setTimeout(() => { const r = tOrder.getData('active'); $('infoOrder').textContent = `${r.length} order · Rp ${rp(r.reduce((s, x) => s + (+x.total || 0), 0))}`; }));
+seg('fStatus', saring); seg('fCab', saring);
+$('qOrder').oninput = saring; $('fHari').onchange = muatOrder; $('btnMuat').onclick = muatOrder;
+
+const hitungBaru = () => $('nBaru').textContent = '(' + ORDERS.filter(o => stOrder(o) === 'BARU').length + ')';
+let _muatO = false;
+async function muatOrder(auto) {
+  if (auto === true && _muatO) return;           // yang tadi belum selesai, jangan ditumpuk
+  _muatO = true;
+  try {
+    ORDERS = await rpc('so_order_list', { p_hari: +$('fHari').value });
+    tOrder.replaceData(ORDERS); saring(); hitungBaru();
+    $('jamMuat').textContent = 'dimuat ' + jam(new Date().toISOString());
+    if (PILIH) pilihOrder(PILIH, true);
+  } catch (e) { toast(e.message, true); }
+  _muatO = false;
+}
+setInterval(() => { if (!$('h-order').classList.contains('hidden') && PIN && !document.activeElement?.closest('#detail')) muatOrder(true); }, 60000);
+function saring() {
+  const st = segVal('fStatus'), cb = segVal('fCab'), q = $('qOrder').value.trim().toLowerCase();
+  tOrder.setFilter(d => (!st || stOrder(d) === st) && (!cb || (d.bagian || []).some(g => g.br === cb))
+    && (!q || [d.customer, d.nama, ...(d.bagian || []).flatMap(g => [g.salesman, g.inv, g.no_pl, g.div])].join(' ').toLowerCase().includes(q)));
+}
+function pilihOrder(id, diam) {
+  const o = ORDERS.find(x => x.id === id);
+  PILIH = o ? id : null; tOrder.getRows().forEach(r => r.reformat());
+  if (!o) { $('detail').innerHTML = '<div class="muted">Klik order untuk lihat isi & tandai.</div>'; return; }
+  const bisa = ['FULL', 'ADMIN', 'SPVADMIN'].includes(PERAN);
+  const itemHtml = i => `<div class="item"><span>${i.fokus ? '<span class="tag">🎯</span> ' : ''}${esc(i.name)}<br><span class="muted">${esc(i.code)} · @${rp(i.harga)}</span>${i.cek === 'KOSONG' ? '<br><span class="st st-TOLAK">✗ tidak masuk faktur</span>' : i.cek === 'KURANG' ? `<br><span class="st st-BARU">⚠ di faktur hanya ${+i.fb ? +i.fb + ' ' + esc(i.sb || '') : ''} ${+i.fk ? +i.fk + ' ' + esc(i.sk || '') : ''}</span>` : ''}</span>
+      <span style="text-align:right"><span class="q">${+i.qb ? i.qb + ' ' + esc(i.sb || '') : ''} ${+i.qk ? i.qk + ' ' + esc(i.sk || '') : ''}</span><br><span class="muted">${rp(i.sub)}</span></span></div>`;
+  const bagianHtml = (g, n) => {
+    const items = (o.items || []).filter(i => i.br === g.br && i.salesman === g.salesman);
+    const aksi = g.status === 'BARU'
+      ? (bisa ? `<div style="display:flex;gap:8px;margin-top:8px"><input class="f" data-inv="${n}" placeholder="No faktur NexDist" style="flex:1"><button class="btn teal" data-ok="${n}">✓ OK</button></div>
+          <div class="aksi">${Object.entries(ALASAN).map(([v, l]) => `<button class="btn red" data-no="${n}" data-al="${v}">✗ ${l}</button>`).join('')}</div>`
+             : '<div class="muted" style="margin-top:6px">Hanya Admin Order / Full Access yang bisa menandai.</div>')
+      : `<div class="st st-${g.status}" style="margin-top:6px">${g.status === 'OK' ? '✓ OK · ' + esc(g.inv) : '✗ ' + esc(ALASAN2[g.alasan] || g.alasan)}
+           <span class="muted" style="font-weight:400">· ${esc((g.oleh || '').replace(/^ADMIN ORDER /, ''))} ${g.putus_at ? tgl(g.putus_at) + ' ' + jam(g.putus_at) : ''}</span></div>
+         ${g.status === 'OK' ? `<div>${g.inv_ada ? '' : '<span class="muted">⏳ faktur belum masuk data invoice (import malam)</span> '}${g.no_pl ? '📦 ' + esc(g.no_pl) : ''} ${g.tgl_antar ? '· 🛵 ' + tgl(g.tgl_antar) + ' ' + esc(g.pl_status || '') + ' ' + esc(g.sopir || '') : ''}</div>` : ''}
+         ${PERAN === 'FULL' ? `<div class="aksi"><button class="btn" data-buka="${n}">↺ Batal tandai</button></div>` : ''}`;
+    return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:12px">
+      <div style="display:flex;gap:8px;align-items:baseline"><span class="acc-badge acc-${g.br}">${g.br}</span><b style="flex:1">${esc(g.div)} <span class="muted" style="font-weight:400">· ${esc(g.salesman)}</span></b><b>Rp ${rp(g.total)}</b></div>
+      ${items.map(itemHtml).join('')}${aksi}
+      ${g.beda ? '<div class="st st-BARU" style="margin-top:6px;white-space:normal">⚠ Isi faktur tidak ada yang sama dengan order — cek no faktur</div>' : ''}
+      ${(g.tolak || []).length ? '<div class="lbl">🛵 Ditolak saat antar</div>' + g.tolak.map(t => `<div class="item"><span>${esc(t.name)}</span><span style="color:var(--red)">✗ ${esc((t.alasan || '').toLowerCase())}</span></div>`).join('') : ''}</div>`;
+  };
+  const tolak = (o.fokus || []).filter(f => f.jawab === 'TOLAK');
+  $('detail').innerHTML = `
+    <h3>${esc(o.customer)}</h3>
+    <div class="muted">${esc(o.nama)} · ${tgl(o.at)} ${jam(o.at)} · #${o.id}${o.dibuat_oleh ? ' · 👁 dibuat ' + esc(o.dibuat_oleh) : ''}</div>
+    <div class="item" style="margin-top:6px"><b>Total order</b><b>Rp ${rp(o.total)}</b></div>
+    ${(o.bagian || []).map(bagianHtml).join('')}
+    ${tolak.length ? '<div class="lbl">🎯 Ditolak toko</div>' + tolak.map(f => `<div class="item"><span><span class="acc-badge acc-${f.br}">${f.br}</span> ${esc(f.name || f.code)}</span><span style="color:var(--red)">✗ ${esc((f.alasan || '').toLowerCase())}</span></div>`).join('') : ''}
+    ${o.ket ? `<div class="lbl">✎ Catatan</div><div>${esc(o.ket)}</div>` : ''}`;
+  const g = n => o.bagian[+n];
+  const segar = r => { Object.assign(o, r[0]); tOrder.updateData([o]); saring(); hitungBaru(); pilihOrder(o.id, true); };
+  const putus = async (n, ok, inv, al) => {
+    try { segar(await rpc('so_order_putus', { p_id: o.id, p_branch: g(n).br, p_salesman: g(n).salesman, p_ok: ok, p_invoice_no: inv || null, p_alasan: al || null }));
+          toast(ok ? '✓ OK' : '✗ Tidak jadi'); }
+    catch (e) { toast(e.message, true); }
+  };
+  $('detail').querySelectorAll('[data-ok]').forEach(b => {
+    const inp = $('detail').querySelector(`[data-inv="${b.dataset.ok}"]`);
+    b.onclick = () => { const v = inp.value.trim(); if (!v) return toast('Isi no faktur dulu', true); putus(b.dataset.ok, true, v); };
+    inp.onkeydown = e => { if (e.key === 'Enter') b.click(); };
+  });
+  if (!diam) { const i = $('detail').querySelector('[data-inv]'); if (i) i.focus(); }
+  $('detail').querySelectorAll('[data-no]').forEach(b => b.onclick = () => {
+    if (confirm(`${g(b.dataset.no).br} ${g(b.dataset.no).div}: tandai tidak jadi — ${ALASAN[b.dataset.al]}?`)) putus(b.dataset.no, false, null, b.dataset.al); });
+  $('detail').querySelectorAll('[data-buka]').forEach(b => b.onclick = async () => {
+    if (!confirm('Kembalikan bagian ini ke ⏳ Baru?')) return;
+    try { segar(await rpc('so_order_buka', { p_id: o.id, p_branch: g(b.dataset.buka).br, p_salesman: g(b.dataset.buka).salesman })); } catch (e) { toast(e.message, true); }
+  });
+}
+
+/* ================= JADWAL TOKO (Full Access + SPVADMIN + SPV NANI) ================= */
+let JD_AKUN = [], JD = null, JD_DATA = [];
+const NAMA_HARI = ['', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const ALASAN_KJ = { 'TUTUP': '🔒 tutup', 'STOK MASIH': '📦 stok masih', 'BELUM ADA UANG': '💰 belum ada uang', 'PEMILIK TIDAK ADA': '👤 pemilik tidak ada' };
+const hariNo = () => wit(new Date().toISOString()).getUTCDay();
+const tJd = new Tabulator('#tJd', {
+  height: '100%', layout: 'fitColumns', index: 'c', responsiveLayout: 'hide', placeholder: 'Pilih salesman di kiri',
+  initialSort: [{ column: 'c', dir: 'asc' }],
+  columns: [
+    { title: 'Toko', field: 'c', minWidth: 180, widthGrow: 3, responsive: 0 },
+    { title: 'Order terakhir', field: 'akhir', minWidth: 90, widthGrow: .8, responsive: 2, formatter: c => c.getValue() ? tgl(c.getValue()) : '<span class="muted">—</span>' },
+    ...[1, 2, 3, 4, 5, 6].map(h => ({ title: NAMA_HARI[h], field: 'hr', colId: h, minWidth: 48, widthGrow: .4, responsive: 0, hozAlign: 'center', headerHozAlign: 'center', headerSort: false,
+      tooltip: () => 'Klik = pasang / lepas',
+      formatter: c => { const on = c.getValue().includes(h); c.getElement().style.cssText += ';cursor:pointer;background:' + (on ? 'var(--teal)' : h === hariNo() ? 'rgba(79,184,176,.10)' : ''); return on ? '<b style="color:#062421">✓</b>' : '<span style="opacity:.25">·</span>'; },
+      cellClick: (e, c) => gantiHari(c.getRow().getData(), h) })),
+    { title: 'Hari ini', field: 'kj', minWidth: 110, widthGrow: 1, responsive: 1, headerSort: false, formatter: c => { const d = c.getRow().getData();
+        return d.ord ? '<span class="st st-OK">✓ order</span>' : d.kj ? `<span class="st st-TOLAK">✗ ${esc(ALASAN_KJ[d.kj] || d.kj)}</span>` : d.hr.includes(hariNo()) ? '<span class="st st-BARU">⏳</span>' : ''; } },
+  ],
+});
+seg('fJd', () => saringJd()); seg('fJdHari', () => saringJd()); $('qJd').oninput = () => saringJd();
+async function muatJadwal() {
+  try { JD_AKUN = await rpc('so_jadwal_akun'); } catch (e) { return toast(e.message, true); }
+  gambarJdAkun();
+  if (JD) pilihJadwal(JD); else if (JD_AKUN.length) pilihJadwal(JD_AKUN[0].id);
+}
+function gambarJdAkun() {
+  $('jdAkun').innerHTML = JD_AKUN.map(a => `<label class="${a.id === JD ? 'on' : ''}" data-id="${a.id}"><span style="flex:1"><b>${esc(a.nama)}</b><br><span class="muted">${a.toko} toko terjadwal</span></span>
+    <span style="text-align:right">${a.jadwal ? `<span class="st-OK">✓${a.order}</span> <span class="st-TOLAK">✗${a.tidak}</span><br><span class="muted">dari ${a.jadwal}</span>` : '<span class="muted">—</span>'}</span></label>`).join('')
+    || '<div class="muted">Belum ada akun salesman aktif.</div>';
+  $('jdAkun').querySelectorAll('label').forEach(l => l.onclick = () => pilihJadwal(+l.dataset.id));
+}
+async function pilihJadwal(id) {
+  JD = id; gambarJdAkun();
+  try { const d = await rpc('so_jadwal_get', { p_akun: id }); if (JD !== id) return; JD_DATA = d; await tJd.replaceData(d); saringJd(); }
+  catch (e) { toast(e.message, true); }
+}
+function saringJd() {
+  const v = segVal('fJd'), h = +segVal('fJdHari'), q = $('qJd').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  tJd.setFilter(d => (v === 'JADWAL' ? d.hr.length > 0 : v === 'MILIK' ? d.m || d.hr.length > 0 : true) && (!h || d.hr.includes(h)) && q.every(w => d.c.toLowerCase().includes(w)));
+  infoJd();
+}
+const infoJd = () => $('jdInfo').textContent = [1, 2, 3, 4, 5, 6].map(h => NAMA_HARI[h] + ' ' + JD_DATA.filter(d => d.hr.includes(h)).length).join(' · ');
+async function gantiHari(d, h) {                 // klik kotak = langsung tersimpan
+  const akun = JD, on = !d.hr.includes(h);
+  try { await rpc('so_jadwal_simpan', { p_akun: akun, p_customer: d.c, p_hari: h, p_on: on }); }
+  catch (e) { return toast(e.message, true); }
+  if (JD !== akun) return;
+  const x = JD_DATA.find(y => y.c === d.c); x.hr = on ? [...x.hr, h].sort() : x.hr.filter(y => y !== h);
+  const row = tJd.getRow(d.c); if (row) { await row.update({ hr: x.hr }); row.reformat(); }
+  const a = JD_AKUN.find(y => y.id === akun); a.toko = JD_DATA.filter(y => y.hr.length).length;
+  gambarJdAkun(); infoJd();
+}
+
+/* ================= FOKUS ================= */
+let PRODUK = {}, FOKUS = [], fkPilih = new Set();
+const tFokus = new Tabulator('#tFokus', {
+  height: '100%', layout: 'fitColumns', responsiveLayout: 'hide', placeholder: 'Belum ada barang fokus bulan ini',
+  rowFormatter: row => { const e = row.getElement(); e.classList.remove('br-DAF','br-ABP','br-KSI'); e.classList.add('br-' + row.getData().branch); },
+  columns: [
+    { title: 'Cab', field: 'branch', minWidth: 58, widthGrow: .4, hozAlign: 'center', formatter: c => `<span class="acc-badge acc-${c.getValue()}">${c.getValue()}</span>` },
+    { title: 'Divisi', field: 'divisi', minWidth: 90, widthGrow: .8, responsive: 2 },
+    { title: 'Barang', field: 'name', minWidth: 180, widthGrow: 2.5 },
+    { title: '✓ Dipesan', field: 'pesan', minWidth: 80, widthGrow: .6, hozAlign: 'right' },
+    { title: '💰 Mahal', field: 'mahal', minWidth: 75, widthGrow: .6, hozAlign: 'right', responsive: 3 },
+    { title: '📦 Stok masih', field: 'masih', minWidth: 90, widthGrow: .6, hozAlign: 'right', responsive: 3 },
+    { title: '🚫 Tidak laku', field: 'tlaku', minWidth: 90, widthGrow: .6, hozAlign: 'right', responsive: 3 },
+    { title: '% laku', field: 'pesan', minWidth: 70, widthGrow: .5, hozAlign: 'right', headerSort: false, formatter: c => {
+        const d = c.getRow().getData(), n = d.pesan + d.mahal + d.masih + d.tlaku; return n ? Math.round(d.pesan / n * 100) + '%' : '—'; } },
+  ],
+});
+function bulanIni() { const d = wit(new Date().toISOString()); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-01'; }
+function bulanDepan() { const d = wit(new Date().toISOString()); const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)); return m.toISOString().slice(0, 10); }
+const blnTeks = s => BLN[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4);
+async function mulaiFokus() {
+  if (!$('fkBulan').options.length) {
+    $('fkBulan').innerHTML = [bulanIni(), bulanDepan()].map(b => `<option value="${b}">${blnTeks(b)}</option>`).join('');
+    $('fkBulan').onchange = muatFokus; $('fkCab').onchange = gantiCab; $('fkDiv').onchange = gambarFokus; $('fkQ').oninput = gambarFokus;
+    $('fkSimpan').onclick = simpanFokus;
+  }
+  $('fkSimpan').classList.toggle('hidden', PERAN === 'ADMIN');
+  await gantiCab();
+}
+async function gantiCab() {
+  const cb = $('fkCab').value;
+  try { if (!PRODUK[cb]) PRODUK[cb] = await rpc('so_produk', { p_branch: cb }); } catch (e) { return toast(e.message, true); }
+  const divs = [...new Set(PRODUK[cb].map(p => p.divisi))].sort();
+  const lama = $('fkDiv').value;
+  $('fkDiv').innerHTML = divs.map(d => `<option ${d === lama ? 'selected' : ''}>${esc(d)}</option>`).join('');
+  await muatFokus();
+}
+async function muatFokus() {
+  try { FOKUS = await rpc('so_fokus_list', { p_bulan: $('fkBulan').value }); } catch (e) { return toast(e.message, true); }
+  tFokus.replaceData(FOKUS);
+  gambarFokus(true);
+}
+function gambarFokus(ulang) {
+  const cb = $('fkCab').value, dv = $('fkDiv').value, q = $('fkQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (ulang === true || gambarFokus._k !== cb + '|' + dv + '|' + $('fkBulan').value) {
+    fkPilih = new Set(FOKUS.filter(f => f.branch === cb && f.divisi.toUpperCase() === dv.toUpperCase()).map(f => f.code));
+    gambarFokus._k = cb + '|' + dv + '|' + $('fkBulan').value;
+    const oleh = FOKUS.find(f => f.branch === cb && f.divisi.toUpperCase() === dv.toUpperCase());
+    $('fkOleh').textContent = oleh ? 'disimpan oleh ' + oleh.oleh : '';
+  }
+  const list = (PRODUK[cb] || []).filter(p => p.divisi === dv && q.every(w => p.name.toLowerCase().includes(w)))
+    .sort((a, b) => fkPilih.has(b.code) - fkPilih.has(a.code) || a.name.localeCompare(b.name));
+  const kunci = PERAN === 'ADMIN' || $('fkBulan').value < bulanIni();
+  $('fkInfo').innerHTML = `🎯 <b>${fkPilih.size}</b> / ${FOKUS_MAKS} dipilih · ${list.length} barang`;
+  $('fkList').innerHTML = list.map(p => `<label class="${fkPilih.has(p.code) ? 'on' : ''}"><input type="checkbox" data-c="${esc(p.code)}" ${fkPilih.has(p.code) ? 'checked' : ''} ${kunci ? 'disabled' : ''}> ${esc(p.name)} <span class="muted">${esc(p.code)}</span></label>`).join('');
+  $('fkList').querySelectorAll('input').forEach(i => i.onchange = () => {
+    if (i.checked && fkPilih.size >= FOKUS_MAKS) { i.checked = false; return toast(`Maksimal ${FOKUS_MAKS} barang fokus`, true); }
+    i.checked ? fkPilih.add(i.dataset.c) : fkPilih.delete(i.dataset.c);
+    i.parentElement.classList.toggle('on', i.checked);
+    $('fkInfo').innerHTML = `🎯 <b>${fkPilih.size}</b> / ${FOKUS_MAKS} dipilih · ${list.length} barang`;
+  });
+}
+async function simpanFokus() {
+  const cb = $('fkCab').value, dv = $('fkDiv').value;
+  if (!confirm(`Simpan ${fkPilih.size} barang fokus ${cb} · ${dv} · ${blnTeks($('fkBulan').value)}?`)) return;
+  try { const n = await rpc('so_fokus_simpan', { p_bulan: $('fkBulan').value, p_branch: cb, p_divisi: dv, p_codes: [...fkPilih] });
+        toast(`✓ ${n} barang fokus tersimpan`); await muatFokus(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ================= INSENTIF (Full Access) ================= */
+let INS = null, INS_ID = null;
+const bulanGeser = (b, n) => new Date(Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 10);
+const persen = p => p == null ? '—' : (+p).toLocaleString('id-ID') + '%';
+const INS_ST = { JALAN: ['⏳ berjalan', 'BARU'], CAIR: ['✓ cair', 'OK'], DITAHAN: ['🔒 ditahan', 'BARU'], HANGUS: ['✗ hangus', 'TOLAK'] };
+const insStatus = d => !d.hasil ? '<span class="muted">belum dihitung</span>' : d.setuju ? '<span class="st st-OK">✓ disetujui</span>'
+  : `<span class="st st-${INS_ST[d.status][1]}">${INS_ST[d.status][0]}</span>` + (d.status === 'JALAN' && adaTahan(d) ? ' <span title="Ada nota yang bisa membuat insentif ditahan">⚠</span>' : '');
+const adaTahan = d => ((d.piutang || {}).nota || []).some(n => n.tahan);
+const insKol = (judul, k, satuan) => ({ title: judul, field: 'hasil', colId: k, minWidth: 92, widthGrow: .9, hozAlign: 'right', responsive: k === 'rank' ? 2 : 1, headerSort: false,
+  formatter: c => { const h = (c.getValue() || {})[k]; if (!h) return '—';
+    return `<b>${rp(h.rp)}</b><br><span class="muted">${k === 'rank' ? (h.no ? '#' + h.no + ' dari ' + h.dari : '—') : persen(h.pct)}</span>`; } });
+const tIns = new Tabulator('#tInsTbl', {
+  height: '100%', layout: 'fitColumns', index: 'id', responsiveLayout: 'hide', placeholder: 'Belum ada akun salesman',
+  rowFormatter: row => row.getElement().classList.toggle('pilih', INS_ID === row.getData().id),
+  footerElement: '<span id="inTotal"></span>',
+  columns: [
+    { title: 'Salesman', field: 'nama', minWidth: 110, widthGrow: 1.2, responsive: 0, formatter: c => `<b>${esc(c.getValue())}</b><br><span class="muted">${esc(c.getRow().getData().cp || '')}</span>` },
+    insKol('Omset', 'omset'), insKol('Toko aktif', 'oa'), insKol('🎯 Fokus', 'fokus'), insKol('Piutang', 'piutang'), insKol('🏆 #1', 'rank'),
+    { title: 'Total', field: 'total', minWidth: 95, widthGrow: .9, responsive: 0, hozAlign: 'right', formatter: c => c.getValue() == null ? '—' : `<b style="font-size:15px">${rp(c.getValue())}</b>` },
+    { title: 'Status', field: 'status', minWidth: 105, widthGrow: 1, responsive: 0, formatter: c => insStatus(c.getRow().getData()) },
+  ],
+});
+tIns.on('rowClick', (e, row) => rinciIns(row.getData().id));
+$('inBulan').onchange = () => muatIns(); $('inXls').onclick = excelIns; $('inAtur').onclick = aturIns;
+$('inHitung').onclick = async () => {
+  const b = $('inHitung'); b.disabled = true; b.textContent = '⏳';
+  try { pasangIns(await rpc('so_insentif_hitung', { p_bulan: $('inBulan').value })); toast('✓ Dihitung ulang'); } catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = '🔄 Hitung';
+};
+async function muatIns() {
+  const b = $('inBulan').value || bulanIni();
+  try { const d = await rpc('so_insentif_get', { p_bulan: b });
+    const list = [...new Set([bulanDepan(), bulanIni(), bulanGeser(bulanIni(), -1), ...d.bulan])].sort().reverse();
+    $('inBulan').innerHTML = list.map(x => `<option value="${x}" ${x === b ? 'selected' : ''}>${blnTeks(x)}${x === bulanIni() ? ' (bulan ini)' : ''}</option>`).join('');
+    pasangIns(d); }
+  catch (e) { toast(e.message, true); }
+}
+function pasangIns(d) {
+  INS = d; const b = $('inBulan').value, r = d.rows.find(x => x.at);
+  $('inHitung').classList.toggle('hidden', b > bulanIni() || b < bulanGeser(bulanIni(), -1));
+  $('inInfo').innerHTML = (b < d.set.mulai ? `<b style="color:var(--yellow)">🧪 Coba — insentif mulai ${blnTeks(d.set.mulai)}, salesman belum melihat</b> · ` : '')
+    + (r ? (r.kunci ? '🔒 dikunci ' + tgl(r.kunci) : 'dihitung ' + tgl(r.at) + ' ' + jam(r.at)) : b > bulanIni() ? 'isi target barang fokus dulu' : 'belum dihitung');
+  tIns.replaceData(d.rows).then(() => tIns.getRows().forEach(x => x.reformat()));
+  const j = f => rp(d.rows.filter(f).reduce((s, x) => s + (+x.total || 0), 0));
+  $('inTotal').textContent = `Total Rp ${j(() => true)} · ✓ disetujui Rp ${j(x => x.setuju)} · 🔒 ditahan Rp ${j(x => x.status === 'DITAHAN')}`;
+  if (INS_ID) rinciIns(INS_ID);
+}
+function rinciIns(id) {
+  const d = INS.rows.find(x => x.id === id); INS_ID = d ? id : null; tIns.getRows().forEach(x => x.reformat());
+  if (!d) { $('inDet').innerHTML = '<div class="muted">Klik salesman untuk rincian.</div>'; return; }
+  const h = d.hasil, bln = $('inBulan').value, nota = (d.piutang || {}).nota || [];
+  const baris = (ik, nm, k, isi) => `<div class="item"><span>${ik} ${nm}<br><span class="muted">${isi}</span></span><span style="text-align:right"><span class="q">${rp(h[k].rp)}</span><br><span class="muted">${k === 'rank' ? '' : persen(h[k].pct)}</span></span></div>`;
+  const kosong = (x, t) => x.target > 0 ? t : '<span style="color:var(--yellow)">⚠ target belum diisi</span>';
+  $('inDet').innerHTML = `<h3>${esc(d.nama)}</h3><div>${insStatus(d)} <span class="muted">${d.setuju ? tgl(d.setuju) + ' · ' + esc(d.oleh) : ''}</span></div>
+    ${h ? `${baris('💰', 'Omset', 'omset', kosong(h.omset, `${rp(h.omset.x)} / ${rp(h.omset.target)}${h.omset.retur > 0 ? ` · retur −${rp(h.omset.retur)}` : ''}`))}
+      ${baris('🏪', 'Toko aktif', 'oa', kosong(h.oa, `${h.oa.x} / ${h.oa.target} toko`))}
+      ${baris('🎯', 'Barang fokus', 'fokus', kosong(h.fokus, `${(+h.fokus.x).toLocaleString('id-ID')} / ${(+h.fokus.target).toLocaleString('id-ID')}`))}
+      ${baris('🧾', 'Piutang telat', 'piutang', h.piutang.target == null ? '⚠ posisi akhir bulan tidak tersimpan' : `${rp(h.piutang.x)} / ${rp(h.piutang.target)}`)}
+      ${baris('🏆', 'Toko aktif #1', 'rank', h.rank.no ? `peringkat ${h.rank.no} dari ${h.rank.dari} di ${esc(d.cp)} · minimal ${h.rank.min}%` : '—')}
+      <div class="item"><b>Total</b><b style="font-size:17px">Rp ${rp(d.total)}</b></div>` : ''}
+    ${h && bln < bulanIni() && bln >= INS.set.mulai ? `<div class="aksi">${d.setuju ? '<button class="btn" id="inBatal">↺ Batal setujui</button>'
+        : `<button class="btn teal" id="inOk" ${d.kunci && d.status === 'CAIR' ? '' : 'disabled'}>✓ Setujui</button><span class="muted">${!d.kunci ? 'bisa mulai tgl 5' : d.status !== 'CAIR' ? 'masih ' + INS_ST[d.status][0] : 'tanda saja, uang tidak dikirim'}</span>`}</div>` : ''}
+    <div class="lbl">🎯 Target barang fokus · ${blnTeks(bln)}</div>
+    ${d.fokus.length ? d.fokus.map((f, i) => { const q = h && h.fokus.items.find(x => x.br === f.br && x.code === f.code);
+        return `<div class="item" style="align-items:center"><span><span class="acc-badge acc-${f.br}">${f.br}</span> ${esc(f.name || f.code)}${q ? `<br><span class="muted">terjual ${(+q.qty).toLocaleString('id-ID')} ${esc(q.sat || '')}</span>` : ''}</span>
+          <span style="white-space:nowrap"><input class="f" data-tg="${i}" inputmode="decimal" value="${f.target ?? ''}" placeholder="0" style="width:70px;text-align:right" ${d.setuju ? 'disabled' : ''}> ${esc(f.sat || '')}</span></div>`; }).join('')
+      + (d.setuju ? '' : '<div class="aksi"><button class="btn teal" id="inTg">✓ Simpan target</button><button class="btn" id="inSalin" title="Isi dari target bulan sebelumnya">⧉ Bulan lalu</button></div>')
+      : '<div class="muted">Pilih dulu barangnya di tab 🎯 Barang fokus.</div>'}
+    ${nota.length ? `<div class="lbl">🧾 Nota lewat jatuh tempo (${nota.length}) · posisi ${tgl(d.piutang.tgl)}</div>` + nota.map(n => `<div class="item"><span>${n.tahan ? '🔒 ' : ''}<span class="acc-badge acc-${n.br}">${n.br}</span> ${esc(n.inv)}<br><span class="muted">${esc(n.c)}</span></span>
+        <span style="text-align:right"><span class="q">${rp(n.sisa)}</span><br><span class="${n.tahan ? 'st-TOLAK' : 'muted'}">${n.lewat} hr</span></span></div>`).join('') : ''}
+    ${d.belum.length ? `<div class="lbl">🏪 Toko jadwal belum transaksi (${d.belum.length})</div><div class="muted">${d.belum.map(esc).join(' · ')}</div>` : ''}`;
+  const klik = (x, f) => { if ($(x)) $(x).onclick = f; };
+  const setuju = on => async () => {
+    if (!confirm(on ? `Setujui insentif ${d.nama} ${blnTeks(bln)}: Rp ${rp(d.total)}?\n(Tanda saja, uang tidak dikirim otomatis)` : `Batalkan persetujuan ${d.nama}?`)) return;
+    try { await rpc('so_insentif_setuju', { p_bulan: bln, p_akun: id, p_on: on }); toast('✓ Tersimpan'); await muatIns(); } catch (e) { toast(e.message, true); }
+  };
+  klik('inOk', setuju(true)); klik('inBatal', setuju(false));
+  klik('inTg', async () => {
+    const v = [...$('inDet').querySelectorAll('[data-tg]')].map(i => ({ br: d.fokus[+i.dataset.tg].br, code: d.fokus[+i.dataset.tg].code, target: i.value.trim() === '' ? 0 : Number(i.value.replace(',', '.')) }));
+    if (v.some(x => !(x.target >= 0))) return toast('Target harus angka', true);
+    try { await rpc('so_insentif_target_simpan', { p_bulan: bln, p_akun: id, p_items: v });
+      if (bln <= bulanIni()) pasangIns(await rpc('so_insentif_hitung', { p_bulan: bln })); else await muatIns();
+      toast('✓ Target tersimpan'); } catch (e) { toast(e.message, true); }
+  });
+  klik('inSalin', async () => {
+    try { const l = (await rpc('so_insentif_get', { p_bulan: bulanGeser(bln, -1) })).rows.find(x => x.id === id); let n = 0;
+      d.fokus.forEach((f, i) => { const o = l && l.fokus.find(x => x.br === f.br && x.code === f.code && x.target); if (o) { $('inDet').querySelector(`[data-tg="${i}"]`).value = o.target; n++; } });
+      toast(n ? `${n} target disalin, tekan ✓ Simpan target` : 'Tidak ada barang yang sama dengan bulan lalu', !n); } catch (e) { toast(e.message, true); }
+  });
+}
+function aturIns() {
+  const s = INS.set, nm = { omset: '💰 Omset', oa: '🏪 Toko aktif', fokus: '🎯 Barang fokus', piutang: '🧾 Piutang telat' };
+  INS_ID = null; tIns.getRows().forEach(x => x.reformat());
+  const inp = (id, v, w = 90) => `<input class="f" id="${id}" value="${v}" inputmode="decimal" style="width:${w}px;text-align:right">`;
+  $('inDet').innerHTML = `<h3>⚙ Atur insentif</h3><div class="muted">Berlaku untuk bulan yang belum disetujui saat dihitung lagi.</div>
+    <div class="lbl">Mulai bulan</div><input class="f" type="month" id="asMulai" value="${s.mulai.slice(0, 7)}">
+    ${Object.keys(nm).map(k => `<div class="lbl">${nm[k]} — maks Rp ${inp('as_' + k, s.maks[k])}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${s.tangga[k].map((t, i) => `<span>${k === 'piutang' ? '≤' : '≥'} ${inp(`as_${k}_${i}_0`, t[0], 48)}% → ${inp(`as_${k}_${i}_1`, t[1], 48)}%</span>`).join('')}</div>`).join('')}
+    <div class="lbl">🏆 Toko aktif #1 — Rp ${inp('as_rank', s.maks.rank)}, minimal ${inp('as_rmin', s.rank_min, 48)}%</div>
+    <div class="lbl">🔒 Ditahan kalau nota lewat ${inp('as_tahan', s.tahan, 48)} hari, hangus ${inp('as_hangus', s.hangus, 48)} hari</div>
+    <div class="lbl">Sisa nota di bawah Rp ${inp('as_nota', s.nota_min)} tidak menahan</div>
+    <div class="aksi" style="margin-top:16px"><button class="btn teal" id="asOk">✓ Simpan</button></div>`;
+  $('asOk').onclick = async () => {
+    const n = id => { const t = $(id).value.trim().replace(',', '.'); const v = Number(t); if (t === '' || !(v >= 0)) throw new Error('Ada kotak yang bukan angka'); return v; };
+    try {
+      const isi = { mulai: $('asMulai').value + '-01', maks: { rank: n('as_rank') }, tangga: {}, rank_min: n('as_rmin'), tahan: n('as_tahan'), hangus: n('as_hangus'), nota_min: n('as_nota') };
+      Object.keys(nm).forEach(k => { isi.maks[k] = n('as_' + k); isi.tangga[k] = s.tangga[k].map((t, i) => [n(`as_${k}_${i}_0`), n(`as_${k}_${i}_1`)]); });
+      if (!confirm('Simpan aturan insentif baru?')) return;
+      await rpc('so_insentif_atur', { p_isi: isi }); toast('✓ Tersimpan, tekan 🔄 Hitung'); await muatIns();
+    } catch (e) { toast(e.message, true); }
+  };
+}
+async function excelIns() {
+  if (!INS) return;
+  try {
+    if (!window.XLSX) await new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; x.onload = ok; x.onerror = () => no(new Error('Gagal memuat pembuat Excel')); document.head.appendChild(x); });
+    const K = ['omset', 'oa', 'fokus', 'piutang'], b = $('inBulan').value;
+    const aoa = [['Salesman', 'Grup CP', 'Omset bersih', 'Target', 'Omset %', 'Omset Rp', 'Toko aktif %', 'Toko aktif Rp', 'Fokus %', 'Fokus Rp', 'Piutang telat %', 'Piutang Rp', 'Bonus #1 Rp', 'TOTAL', 'Status']];
+    INS.rows.filter(d => d.hasil).forEach(d => { const h = d.hasil;
+      aoa.push([d.nama, d.cp, +h.omset.x, h.omset.target, ...K.flatMap(k => [h[k].pct, h[k].rp]), h.rank.rp, +d.total, d.setuju ? 'DISETUJUI' : d.status]); });
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Insentif'); XLSX.writeFile(wb, `Insentif_${blnTeks(b).replace(' ', '_')}.xlsx`);
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ================= AKUN SALESMAN (Full Access) ================= */
+let AK = { akun: [], salesman: [], divisi: [] };
+const tAkun = new Tabulator('#tAkunTbl', {
+  height: '100%', layout: 'fitColumns', placeholder: 'Belum ada akun salesman',
+  columns: [
+    { title: 'Nama', field: 'nama', minWidth: 120, widthGrow: 1 },
+    { title: 'PIN', field: 'pin', minWidth: 70, widthGrow: .5 },
+    { title: 'Kode salesman', field: 'kode', minWidth: 260, widthGrow: 3, headerSort: false,
+      formatter: c => (c.getValue() || []).map(k => `<span class="acc-badge acc-${k.branch}">${k.branch}</span> ${esc(k.salesman)} <span class="muted">(${esc(k.divisi)})</span>`).join('<br>') },
+    { title: 'Aktif', field: 'aktif', minWidth: 60, widthGrow: .4, hozAlign: 'center', formatter: c => c.getValue() ? '✓' : '<span style="color:var(--red)">✗</span>' },
+  ],
+});
+tAkun.on('rowClick', (e, row) => formAkun(row.getData()));
+$('akBaru').onclick = () => formAkun({ nama: '', pin: '', aktif: true, kode: [] });
+$('qAkun').oninput = () => { const q = $('qAkun').value.toLowerCase(); tAkun.setFilter(d => !q || (d.nama + ' ' + d.kode.map(k => k.salesman).join(' ')).toLowerCase().includes(q)); };
+async function muatAkun() {
+  try { AK = await rpc('so_akun_list'); tAkun.replaceData(AK.akun); } catch (e) { toast(e.message, true); }
+}
+// semua kode di faktur (180 hari, semua cabang) yang memuat nama orang ini sebagai kata utuh + tebakan divisinya
+function kodeMilik(nama) {
+  const kata = t => ' ' + String(t || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim() + ' ', n = kata(nama);
+  return AK.salesman.filter(s => kata(s.salesman).includes(n)).flatMap(s => {
+    const dv = AK.divisi.filter(d => d.branch === s.branch).map(d => d.divisi), sisa = kata(s.salesman).replace(n, ' ').trim();
+    let cocok = dv.filter(d => sisa && kata(d).trim() === sisa);                                   // BAIM CAPLANG → CAPLANG
+    if (!cocok.length) cocok = dv.filter(d => s.divisi && kata(d) === kata(s.divisi));              // dari salesman_divisi
+    if (!cocok.length && sisa) cocok = dv.filter(d => kata(d).includes(' ' + sisa + ' '));          // BAIM BERAS → semua divisi berkata BERAS
+    return (cocok.length ? cocok : ['']).map(d => ({ branch: s.branch, salesman: s.salesman, divisi: d }));
+  });
+}
+function formAkun(a) {
+  const kd = a.kode.map(k => ({ ...k }));
+  const opsi = (arr, v) => arr.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const gambar = () => {
+    $('akForm').innerHTML = `<h3>${a.id ? '✎ ' + esc(a.nama) : '➕ Akun baru'}</h3>
+      <div class="lbl">Nama</div><input class="f" id="akNama" value="${esc(a.nama)}" style="width:100%">
+      <div class="lbl">PIN (4–8 angka)</div><input class="f" id="akPin" value="${esc(a.pin)}" inputmode="numeric" style="width:140px">
+      <label style="margin-left:14px"><input type="checkbox" id="akAktif" ${a.aktif ? 'checked' : ''}> Aktif</label>
+      <div class="lbl">🎯 Nama di Target Sales</div><select class="search" id="akTarget"><option value="">sama dengan nama akun</option>${opsi([...new Set([...(AK.target || []), ...(a.target_nama ? [a.target_nama] : [])])], a.target_nama)}</select>
+      <div class="lbl">Semua divisi yang dipegang (boleh banyak baris, boleh beda cabang)</div>
+      <table class="kd">${kd.map((k, i) => `<tr data-i="${i}">
+        <td style="width:88px"><select class="search" data-f="branch">${opsi(['KSI','ABP','DAF'], k.branch)}</select></td>
+        <td><select class="search" data-f="salesman"><option value="">— salesman —</option>${opsi(AK.salesman.filter(s => s.branch === k.branch).map(s => s.salesman), k.salesman)}</select></td>
+        <td><select class="search" data-f="divisi"><option value="">— divisi —</option>${opsi(AK.divisi.filter(d => d.branch === k.branch).map(d => d.divisi), k.divisi)}</select></td>
+        <td style="width:110px;white-space:nowrap"><button class="btn" data-divisi="${i}" title="Tambah divisi lain untuk salesman yang sama">➕ Divisi</button></td>
+        <td style="width:30px"><button class="btn" data-hapus="${i}">✕</button></td></tr>`).join('')}</table>
+      <button class="btn teal" id="akCari" style="margin-top:6px" title="Cari semua kode salesman di faktur yang memuat nama ini, semua cabang">🔍 Ambil semua kode</button>
+      <button class="btn" id="akTambah" style="margin-top:6px">➕ Kode</button>
+      <div class="aksi" style="margin-top:16px"><button class="btn teal" id="akSimpan">✓ Simpan</button></div>
+      <div class="muted" style="margin-top:10px">1 orang = 1 akun = 1 PIN. Barang semua divisi di atas langsung muncul jadi satu di HP salesman. Salesman = nama persis di faktur NexDist.</div>`;
+    $('akForm').querySelectorAll('tr[data-i] select').forEach(s => s.onchange = () => {
+      const k = kd[+s.closest('tr').dataset.i]; k[s.dataset.f] = s.value;
+      if (s.dataset.f === 'branch') { k.salesman = ''; k.divisi = ''; }
+      if (s.dataset.f === 'salesman' && !k.divisi) {        // tebak divisi dari salesman_divisi
+        const t = AK.salesman.find(x => x.branch === k.branch && x.salesman === s.value);
+        const d = t && t.divisi && AK.divisi.find(x => x.branch === k.branch && x.divisi.toUpperCase() === t.divisi.toUpperCase());
+        if (d) k.divisi = d.divisi;
+      }
+      simpanIsian(); gambar();
+    });
+    $('akForm').querySelectorAll('[data-hapus]').forEach(b => b.onclick = () => { simpanIsian(); kd.splice(+b.dataset.hapus, 1); gambar(); });
+    $('akForm').querySelectorAll('[data-divisi]').forEach(b => b.onclick = () => { simpanIsian(); const i = +b.dataset.divisi; kd.splice(i + 1, 0, { ...kd[i], divisi: '' }); gambar(); });
+    $('akCari').onclick = () => {
+      simpanIsian(); if (!a.nama.trim()) return toast('Isi nama dulu', true);
+      const baru = kodeMilik(a.nama).filter(b => !kd.some(k => k.branch === b.branch && k.salesman === b.salesman && (k.divisi === b.divisi || !b.divisi)));
+      kd.push(...baru); gambar();
+      const kosong = baru.filter(b => !b.divisi).length;
+      toast(baru.length ? `${baru.length} baris ditambah, cek dulu${kosong ? ` (${kosong} divisi pilih sendiri)` : ''} lalu ✓ Simpan` : 'Tidak ada kode lain dengan nama ' + a.nama, !baru.length);
+    };
+    $('akTambah').onclick = () => { simpanIsian(); kd.push({ branch: kd.length ? kd[kd.length - 1].branch : 'KSI', salesman: '', divisi: '' }); gambar(); };
+    $('akSimpan').onclick = async () => {
+      simpanIsian();
+      if (kd.some(k => !k.salesman || !k.divisi)) return toast('Ada baris yang salesman / divisinya belum dipilih', true);
+      try { await rpc('so_akun_simpan', { p_akun: { id: a.id || null, nama: a.nama, pin: a.pin, aktif: a.aktif, target_nama: a.target_nama || null, kode: kd } });
+            toast('✓ Akun tersimpan'); await muatAkun(); $('akForm').innerHTML = '<div class="muted">✓ Tersimpan.</div>'; }
+      catch (e) { toast(e.message, true); }
+    };
+  };
+  const simpanIsian = () => { if (!$('akNama')) return; a.nama = $('akNama').value; a.pin = $('akPin').value; a.aktif = $('akAktif').checked; a.target_nama = $('akTarget').value; };
+  gambar();
+}
+</script>
+</body>
+</html>
