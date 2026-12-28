@@ -519,7 +519,7 @@ function gambarBarang() {
     return `<div class="brg ${b.fokus ? 'fokus' : ''} ${isi ? 'isi' : ''} ${tol && !isi ? 'tolak' : ''}" data-k="${esc(kb(b))}">
       <div class="atas"><div class="nm">${b.fokus ? '🎯 ' : ''}${esc(b.name)}${b.n ? `<div class="info" style="margin:2px 0 0;font-weight:400">🔁 ${b.n}x, terakhir ${tgl(b.akhir)}</div>` : ''}</div>
         <div class="kn"><span class="dv"><span class="br br-${b.br}">${b.br}</span> ${esc(b.div || '')}</span>
-          <span class="ak"><b>${rp(b.harga)}</b></span><span>/${esc(b.sb || '?')}</span>
+          ${b.harga ? `<span class="ak"><b>${rp(b.harga)}</b></span><span>/${esc(b.sb || '?')}</span>` : '<span class="ak"><b style="color:var(--yellow)">harga ?</b></span><span></span>'}
           ${s == null ? '<span class="hb">stok ?</span>' : s <= 0 ? '<span class="hb"><b class="habis">stok habis</b></span>' : `<span class="ak">stok <b>${s.toLocaleString('id-ID')}</b></span><span>${esc(b.sb || '')}</span>`}</div></div>
       <div class="qrow">${step(b.code, 'qb', q.qb, b.sb)}${b.sk && b.ik > 0 && (b.sk !== b.sb || b.ik !== b.ib || q.qk) ? step(b.code, 'qk', q.qk, b.sk) : ''}</div>
       ${b.fokus && !isi && b.sudah ? '<div class="info" style="margin:6px 0 0">✓ sudah ditawarkan minggu ini</div>' : b.fokus && !isi ? `<div class="alasan">${[['MAHAL','💰 Mahal'],['STOK MASIH','📦 Stok masih'],['TIDAK LAKU','🚫 Tidak laku']].map(([v, l]) =>
@@ -560,13 +560,14 @@ function gambarSatu() {   // gambar ulang daftar, posisi layar tidak lompat
   const box = $('lBrg'), top = box.scrollTop;
   gambarBarang(); box.scrollTop = top;
 }
+const adaTanya = its => its.some(b => b && !b.harga) ? ' + harga ?' : '';      // barang baru yang harganya belum diketahui
 const subtotal = (b, q) => (q.qb || 0) * b.harga + ((q.qk || 0) * b.harga * ((b.ik || 0) / (b.ib || 1)));
 function belumJawab() { return O.brg.filter(b => b.fokus && !b.sudah && !O.q[kb(b)] && !O.tolak[kb(b)]); }
 function hitung() {
   simpanDraf();
   let t = 0; const codes = Object.keys(O.q);
   codes.forEach(c => { const b = brgOf(c); if (b) t += subtotal(b, O.q[c]); });
-  $('tot').textContent = rp(t); $('totN').textContent = codes.length + ' barang';
+  $('tot').textContent = rp(t) + adaTanya(codes.map(brgOf)); $('totN').textContent = codes.length + ' barang';
   const bj = belumJawab().length, btn = $('bKirim');
   btn.disabled = bj > 0 || !codes.length;
   btn.textContent = bj ? `🎯 ${bj} belum dijawab` : !codes.length ? 'Pilih barang' : 'Kirim ▶';
@@ -580,8 +581,8 @@ function konfirmasi() {
   const items = Object.entries(O.q).map(([c, q]) => ({ b: brgOf(c), q }));
   const total = items.reduce((s, x) => s + subtotal(x.b, x.q), 0);
   lembar(`<h3>Kirim order?</h3><div class="muted">${esc(O.customer)}</div>
-    <div class="det">${items.map(x => `<div><span>${x.b.fokus ? '🎯 ' : ''}${esc(x.b.name)}<br><small class="muted"><span class="br br-${x.b.br}">${x.b.br}</span> ${esc(x.b.div || '')} · ${x.q.qb ? x.q.qb + ' ' + esc(x.b.sb || '') : ''} ${x.q.qk ? x.q.qk + ' ' + esc(x.b.sk || '') : ''}</small></span><b>${rp(subtotal(x.b, x.q))}</b></div>`).join('')}
-      <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><b>Total</b><b>${rp(total)}</b></div></div>
+    <div class="det">${items.map(x => `<div><span>${x.b.fokus ? '🎯 ' : ''}${esc(x.b.name)}<br><small class="muted"><span class="br br-${x.b.br}">${x.b.br}</span> ${esc(x.b.div || '')} · ${x.q.qb ? x.q.qb + ' ' + esc(x.b.sb || '') : ''} ${x.q.qk ? x.q.qk + ' ' + esc(x.b.sk || '') : ''}</small></span><b>${x.b.harga ? rp(subtotal(x.b, x.q)) : 'harga ?'}</b></div>`).join('')}
+      <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><b>Total</b><b>${rp(total)}${adaTanya(items.map(x => x.b))}</b></div></div>
     ${Object.keys(O.tolak).length ? `<div class="det">${Object.entries(O.tolak).map(([c, a]) => `<div><span>🎯 ${esc(brgOf(c).name)}</span><span style="color:var(--red)">✗ ${esc(a.toLowerCase())}</span></div>`).join('')}</div>` : ''}
     <div style="margin-top:12px"><textarea id="ket" rows="2" placeholder="✎ Catatan (boleh kosong)">${esc(O.keterangan)}</textarea></div>
     <div style="display:flex;gap:10px;margin-top:12px"><button class="btn2" style="flex:1" data-tutup>Kembali</button><button class="big" style="flex:2;margin:0" id="kirim">Kirim ▶</button></div>`,
@@ -653,7 +654,7 @@ async function riwayat(ambil) {
       const i = it.find(x => x.code === t.code) || {}, d = t.k.map((v, n) => v - t.t[n]);
       return `✗ ${esc(t.name)} — ${esc(satuan(d[0], d[1] + d[2], i))}${t.alasan ? ' · ' + esc(t.alasan.toLowerCase()) : ''}`;
     });
-    return (g.beda ? '<div class="kurang">⚠ Isi faktur beda dengan order, tanya admin</div>' : '')
+    return (g.beda && !g.cek?.benar && !g.cek?.hasil?.length ? '<div class="kurang">⚠ Isi faktur beda dengan order, tanya admin</div>' : '')
       + (kosong.length || kurang.length ? `<div class="kurang"><b>📦 Tidak masuk faktur</b><br>${kosong.map(i => `✗ ${esc(i.name)} — kosong`).concat(kurang.map(i => `⚠ ${esc(i.name)} — hanya ${esc(satuan(i.fb, i.fk, i))} dari ${esc(satuan(i.qb, i.qk, i))}`)).join('<br>')}</div>` : '')
       + (tolak.length ? `<div class="kurang no"><b>🛵 Ditolak toko</b><br>${tolak.join('<br>')}</div>`
          : g.pl_status === 'CORETAN' || g.pl_status === 'BATAL' ? `<div class="kurang no"><b>🛵 ${g.pl_status === 'BATAL' ? 'Semua ditolak toko' : 'Ada barang ditolak toko'}</b>${g.alasan_antar ? ' · ' + esc(g.alasan_antar.toLowerCase()) : ''}</div>` : '');
@@ -673,7 +674,7 @@ async function riwayat(ambil) {
       const antar = g.tgl_antar && g.pl_status ? [g.pl_status === 'BATAL' ? 'no' : 'ok', '🛵', (g.pl_status === 'FULL' ? '✓ ' : g.pl_status === 'CORETAN' ? '⚠ coretan ' : '✗ batal ') + tgl(g.tgl_antar)] : ['', '🛵', 'Antar'];
       return `<div style="margin-top:10px;font-size:13px"><span class="br br-${g.br}">${g.br}</span> <b>${esc(g.div)}</b> <span class="muted">· ${rp(g.total)}</span></div>
         <div class="jalur" style="margin-top:4px">${s(faktur)}${g.status === 'TOLAK' ? '' : s(pl) + s(antar)}</div>
-        ${g.status === 'OK' && !g.inv_ada ? '<div class="muted" style="font-size:12px;margin-top:2px">⏳ faktur belum masuk data (besok pagi)</div>' : ''}${masalah(o, g)}`;
+        ${g.status !== 'OK' ? '' : g.cek?.hasil?.length ? '<div class="kurang">⚠ No faktur sedang dicek admin</div>' : !g.inv_ada ? '<div class="muted" style="font-size:12px;margin-top:2px">⏳ 📦 PL & 🛵 antar menyusul besok pagi</div>' : ''}${masalah(o, g)}`;
     };
     const isi = RIWAYAT.filter(o => cocok(o.customer, (o.bagian || []).flatMap(g => [g.inv, g.no_pl, g.div]), (o.items || []).map(i => i.name))).map(o => {
       const bisaBatal = !o.batal && (o.bagian || []).length && o.bagian.every(g => g.status === 'BARU');
@@ -681,7 +682,7 @@ async function riwayat(ambil) {
         <div class="muted" style="font-size:14px">📝 <b style="color:var(--text)">${rp(o.total)}</b>${o.dibuat_oleh ? ' · 👁' : ''}</div>
         ${o.batal ? '<div class="kurang no">🗑 Dibatalkan</div>' : (o.bagian || []).map(jalur(o)).join('')}
         ${bisaBatal ? `<button class="btn2" style="margin-top:10px;padding:8px 14px" data-batal="${o.id}">🗑 Batalkan</button>` : ''}
-        <div class="det hidden">${(o.items || []).map(i => `<div><span>${i.fokus ? '🎯 ' : ''}${esc(i.name)}<br><small class="muted"><span class="br br-${i.br}">${i.br}</span> ${esc(i.div || '')} · ${+i.qb ? i.qb + ' ' + esc(i.sb || '') : ''} ${+i.qk ? i.qk + ' ' + esc(i.sk || '') : ''}</small></span><b>${rp(i.sub)}</b></div>`).join('')}
+        <div class="det hidden">${(o.items || []).map(i => `<div><span>${i.fokus ? '🎯 ' : ''}${esc(i.name)}<br><small class="muted"><span class="br br-${i.br}">${i.br}</span> ${esc(i.div || '')} · ${+i.qb ? i.qb + ' ' + esc(i.sb || '') : ''} ${+i.qk ? i.qk + ' ' + esc(i.sk || '') : ''}</small></span><b>${+i.harga ? rp(i.sub) : 'harga ?'}</b></div>`).join('')}
           ${(o.fokus || []).filter(f => f.jawab === 'TOLAK').map(f => `<div><span>🎯 ${esc(f.name || f.code)}</span><span style="color:var(--red)">✗ ${esc((f.alasan || '').toLowerCase())}</span></div>`).join('')}
           ${o.ket ? `<div><span class="muted">✎ ${esc(o.ket)}</span></div>` : ''}</div></div>`;
     }).join('');

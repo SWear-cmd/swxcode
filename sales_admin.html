@@ -104,7 +104,7 @@
   <div class="kiri">
     <div class="filterbar">
       <div class="seg" id="fStatus">
-        <button data-v="BARU" class="on">⏳ Baru <span id="nBaru"></span></button><button data-v="OK">✓ OK</button><button data-v="TOLAK">✗ Tidak jadi</button><button data-v="">Semua</button>
+        <button data-v="BARU" class="on">⏳ Baru <span id="nBaru"></span></button><button data-v="CEK" title="No faktur yang bermasalah menurut cek otomatis tiap malam (23:30)">⚠ Cek faktur <span id="nCek"></span></button><button data-v="OK">✓ OK</button><button data-v="TOLAK">✗ Tidak jadi</button><button data-v="">Semua</button>
       </div>
       <div class="seg" id="fCab"><button data-v="" class="on">Semua</button><button data-v="KSI">KSI</button><button data-v="ABP">ABP</button><button data-v="DAF">DAF</button></div>
       <input class="search" id="qOrder" placeholder="Search..." style="width:220px">
@@ -241,6 +241,12 @@ const segVal = id => $(id).querySelector('button.on').dataset.v;
 // 1 order = 1 toko, isi bisa lintas cabang & divisi. Dipecah jadi BAGIAN (cabang + kode salesman = 1 faktur NexDist);
 // admin tandai ✓ / ✗ per bagian. Status order = ⏳ kalau masih ada bagian Baru.
 const stOrder = o => { const g = o.bagian || []; return g.some(x => x.status === 'BARU') ? 'BARU' : g.some(x => x.status === 'OK') ? 'OK' : 'TOLAK'; };
+// 🔍 cek malam: no faktur ketikan admin dibandingkan dengan data faktur NexDist (aturan di server, _so_faktur_cek)
+const CEK_TEKS = { 'TIDAK ADA': () => 'No faktur tidak ditemukan', 'TOKO': i => 'Toko di faktur: ' + (i.toko || '—'), 'SALESMAN': i => 'Salesman di faktur: ' + (i.salesman || '—'),
+  'ISI': () => 'Barangnya tidak ada yang sama', 'TANGGAL': i => 'Faktur lebih lama dari order' + (i.tgl ? ' (' + tgl(i.tgl) + ')' : ''), 'MIRIP': () => 'Ada faktur lain yang lebih cocok' };
+const cekSalah = g => g.status === 'OK' && !!g.cek?.hasil?.length;
+const cekTeks = g => g.cek.hasil.map(h => (CEK_TEKS[h] || (() => h))(g.cek.info || {}));
+const adaCek = o => (o.bagian || []).some(cekSalah);
 const tOrder = new Tabulator('#tOrder', {
   height: '100%', layout: 'fitColumns', index: 'id', responsiveLayout: 'hide', placeholder: 'Tidak ada order',
   rowFormatter: row => row.getElement().classList.toggle('pilih', PILIH === row.getData().id),
@@ -250,14 +256,14 @@ const tOrder = new Tabulator('#tOrder', {
     { title: 'Salesman', field: 'nama', minWidth: 100, widthGrow: .9, responsive: 2,
       formatter: c => { const d = c.getRow().getData(); return esc(d.nama) + (d.dibuat_oleh ? ` <span title="Dibuat oleh ${esc(d.dibuat_oleh)}">👁</span>` : ''); } },
     { title: 'Toko', field: 'customer', minWidth: 160, widthGrow: 2, responsive: 0,
-      formatter: c => { const d = c.getRow().getData(); return esc(d.customer) + (d.luar ? ' <span title="Order di luar jadwal hari itu">➕</span>' : '') + ((d.items || []).some(i => i.cek === 'KOSONG' || i.cek === 'KURANG') ? ' <span title="Ada barang kosong / kurang di faktur">📦</span>' : '') + ((d.bagian || []).some(g => g.beda) ? ' <span title="Isi faktur beda dengan order, cek no faktur">⚠</span>' : ''); } },
+      formatter: c => { const d = c.getRow().getData(); return esc(d.customer) + (d.luar ? ' <span title="Order di luar jadwal hari itu">➕</span>' : '') + ((d.items || []).some(i => i.cek === 'KOSONG' || i.cek === 'KURANG') ? ' <span title="Ada barang kosong / kurang di faktur">📦</span>' : '') + ((d.bagian || []).some(g => g.beda && !g.cek?.benar && !cekSalah(g)) ? ' <span title="Isi faktur beda dengan order, cek no faktur">⚠</span>' : ''); } },
     { title: 'Bagian', field: 'bagian', minWidth: 150, widthGrow: 1.4, responsive: 3, headerSort: false, tooltip: () => 'Cabang · divisi (1 bagian = 1 faktur NexDist)',
       formatter: c => (c.getValue() || []).map(g => `<span class="acc-badge acc-${g.br}">${g.br}</span> ${esc(g.div)}`).join('<br>') },
     { title: 'Total', field: 'total', minWidth: 95, widthGrow: .8, responsive: 0, hozAlign: 'right', formatter: c => rp(c.getValue()) },
     { title: '🎯', field: 'fokus', minWidth: 60, widthGrow: .4, responsive: 4, hozAlign: 'center', headerSort: false, tooltip: () => 'Barang fokus: ✓ dipesan / ✗ ditolak',
       formatter: c => { const f = c.getValue() || []; if (!f.length) return '—'; const p = f.filter(x => x.jawab === 'PESAN').length; return `✓${p} ✗${f.length - p}`; } },
     { title: 'Status', field: 'bagian', minWidth: 140, widthGrow: 1.1, responsive: 0, headerSort: false,
-      formatter: c => (c.getValue() || []).map(g => g.status === 'OK' ? `<span class="st st-OK">✓ ${esc(g.inv)}</span>`
+      formatter: c => (c.getValue() || []).map(g => cekSalah(g) ? `<span class="st st-BARU" title="${esc(cekTeks(g).join(' · '))}">⚠ ${esc(g.inv)}</span>` : g.status === 'OK' ? `<span class="st st-OK">✓ ${esc(g.inv)}</span>`
         : g.status === 'TOLAK' ? `<span class="st st-TOLAK">✗ ${esc(ALASAN2[g.alasan] || g.alasan)}</span>` : '<span class="st st-BARU">⏳ Baru</span>').join('<br>') },
     { title: 'PL / Antar', field: 'bagian', minWidth: 130, widthGrow: 1, responsive: 5, headerSort: false,
       formatter: c => (c.getValue() || []).map(g => g.status !== 'OK' ? '—' : !g.inv_ada ? '<span class="muted">faktur belum masuk</span>'
@@ -269,7 +275,8 @@ tOrder.on('dataFiltered', () => setTimeout(() => { const r = tOrder.getData('act
 seg('fStatus', saring); seg('fCab', saring);
 $('qOrder').oninput = saring; $('fHari').onchange = muatOrder; $('btnMuat').onclick = muatOrder;
 
-const hitungBaru = () => $('nBaru').textContent = '(' + ORDERS.filter(o => stOrder(o) === 'BARU').length + ')';
+const hitungBaru = () => { $('nBaru').textContent = '(' + ORDERS.filter(o => stOrder(o) === 'BARU').length + ')';
+  const n = ORDERS.filter(adaCek).length; $('nCek').textContent = '(' + n + ')'; $('nCek').style.color = n ? 'var(--red)' : ''; };
 let _muatO = false;
 async function muatOrder(auto) {
   if (auto === true && _muatO) return;           // yang tadi belum selesai, jangan ditumpuk
@@ -285,7 +292,7 @@ async function muatOrder(auto) {
 setInterval(() => { if (!$('h-order').classList.contains('hidden') && PIN && !document.activeElement?.closest('#detail')) muatOrder(true); }, 60000);
 function saring() {
   const st = segVal('fStatus'), cb = segVal('fCab'), q = $('qOrder').value.trim().toLowerCase();
-  tOrder.setFilter(d => (!st || stOrder(d) === st) && (!cb || (d.bagian || []).some(g => g.br === cb))
+  tOrder.setFilter(d => (!st || (st === 'CEK' ? adaCek(d) : stOrder(d) === st)) && (!cb || (d.bagian || []).some(g => g.br === cb))
     && (!q || [d.customer, d.nama, ...(d.bagian || []).flatMap(g => [g.salesman, g.inv, g.no_pl, g.div])].join(' ').toLowerCase().includes(q)));
 }
 function pilihOrder(id, diam) {
@@ -293,8 +300,18 @@ function pilihOrder(id, diam) {
   PILIH = o ? id : null; tOrder.getRows().forEach(r => r.reformat());
   if (!o) { $('detail').innerHTML = '<div class="muted">Klik order untuk lihat isi & tandai.</div>'; return; }
   const bisa = ['FULL', 'ADMIN', 'SPVADMIN'].includes(PERAN);
-  const itemHtml = i => `<div class="item"><span>${i.fokus ? '<span class="tag">🎯</span> ' : ''}${esc(i.name)}<br><span class="muted">${esc(i.code)} · @${rp(i.harga)}</span>${i.cek === 'KOSONG' ? '<br><span class="st st-TOLAK">✗ tidak masuk faktur</span>' : i.cek === 'KURANG' ? `<br><span class="st st-BARU">⚠ di faktur hanya ${+i.fb ? +i.fb + ' ' + esc(i.sb || '') : ''} ${+i.fk ? +i.fk + ' ' + esc(i.sk || '') : ''}</span>` : ''}</span>
+  const itemHtml = i => `<div class="item"><span>${i.fokus ? '<span class="tag">🎯</span> ' : ''}${esc(i.name)}<br><span class="muted">${esc(i.code)} · ${+i.harga ? '@' + rp(i.harga) : '⚠ harga ?'}</span>${i.cek === 'KOSONG' ? '<br><span class="st st-TOLAK">✗ tidak masuk faktur</span>' : i.cek === 'KURANG' ? `<br><span class="st st-BARU">⚠ di faktur hanya ${+i.fb ? +i.fb + ' ' + esc(i.sb || '') : ''} ${+i.fk ? +i.fk + ' ' + esc(i.sk || '') : ''}</span>` : ''}</span>
       <span style="text-align:right"><span class="q">${+i.qb ? i.qb + ' ' + esc(i.sb || '') : ''} ${+i.qk ? i.qk + ' ' + esc(i.sk || '') : ''}</span><br><span class="muted">${rp(i.sub)}</span></span></div>`;
+  const cekHtml = (g, n) => {
+    if (g.status !== 'OK') return '';
+    const salah = cekSalah(g), ubah = bisa && (salah || !g.inv_ada || PERAN === 'FULL');
+    const saran = salah ? (g.cek.saran || []).map((s, i) => `<button class="btn teal" data-saran="${n}" data-i="${i}" style="white-space:normal;text-align:left">${s.tukar ? '⇄ Tukar: ' : '✓ Pakai: '}<b>${esc(s.inv)}</b> · ${tgl(s.tgl)} · Rp ${rp(s.nilai)}${s.sama == null ? '' : ` · ${s.sama}/${s.n} barang sama`}${s.tukar ? ` (dengan order #${s.tukar})` : ''}</button>`).join('') : '';
+    return (salah ? `<div class="st st-BARU" style="margin-top:8px;white-space:normal;display:block;text-align:left">⚠ ${cekTeks(g).map(esc).join('<br>⚠ ')}</div>` : '')
+      + (saran && bisa ? `<div class="aksi" style="flex-direction:column;align-items:stretch">${saran}</div>` : '')
+      + (ubah ? `<div style="display:flex;gap:8px;margin-top:8px"><input class="f" data-betul="${n}" placeholder="✎ No faktur yang benar" style="flex:1"><button class="btn" data-simpan="${n}">Simpan</button></div>` : '')
+      + (salah && bisa && !g.cek.hasil.includes('TIDAK ADA') ? `<div class="aksi"><button class="btn" data-benar="${n}" title="No faktur sudah benar, jangan ditandai lagi">✓ Memang benar</button></div>` : '')
+      + (g.cek && !salah && g.inv_ada ? `<div class="muted" style="margin-top:4px">🔍 ${g.cek.benar ? 'dinyatakan benar oleh ' + esc(g.cek.benar.replace(/^ADMIN ORDER /, '')) : 'cocok dengan faktur'} · dicek ${tgl(g.cek.at)} ${jam(g.cek.at)}</div>` : '');
+  };
   const bagianHtml = (g, n) => {
     const items = (o.items || []).filter(i => i.br === g.br && i.salesman === g.salesman);
     const aksi = g.status === 'BARU'
@@ -303,12 +320,13 @@ function pilihOrder(id, diam) {
              : '<div class="muted" style="margin-top:6px">Hanya Admin Order / Full Access yang bisa menandai.</div>')
       : `<div class="st st-${g.status}" style="margin-top:6px">${g.status === 'OK' ? '✓ OK · ' + esc(g.inv) : '✗ ' + esc(ALASAN2[g.alasan] || g.alasan)}
            <span class="muted" style="font-weight:400">· ${esc((g.oleh || '').replace(/^ADMIN ORDER /, ''))} ${g.putus_at ? tgl(g.putus_at) + ' ' + jam(g.putus_at) : ''}</span></div>
-         ${g.status === 'OK' ? `<div>${g.inv_ada ? '' : '<span class="muted">⏳ faktur belum masuk data invoice (import malam)</span> '}${g.no_pl ? '📦 ' + esc(g.no_pl) : ''} ${g.tgl_antar ? '· 🛵 ' + tgl(g.tgl_antar) + ' ' + esc(g.pl_status || '') + ' ' + esc(g.sopir || '') : ''}</div>` : ''}
+         ${g.status === 'OK' ? `<div>${g.inv_ada || cekSalah(g) ? '' : '<span class="muted">⏳ faktur belum masuk data (dicek otomatis tiap malam)</span> '}${g.no_pl ? '📦 ' + esc(g.no_pl) : ''} ${g.tgl_antar ? '· 🛵 ' + tgl(g.tgl_antar) + ' ' + esc(g.pl_status || '') + ' ' + esc(g.sopir || '') : ''}</div>` : ''}
          ${PERAN === 'FULL' ? `<div class="aksi"><button class="btn" data-buka="${n}">↺ Batal tandai</button></div>` : ''}`;
     return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:12px">
       <div style="display:flex;gap:8px;align-items:baseline"><span class="acc-badge acc-${g.br}">${g.br}</span><b style="flex:1">${esc(g.div)} <span class="muted" style="font-weight:400">· ${esc(g.salesman)}</span></b><b>Rp ${rp(g.total)}</b></div>
       ${items.map(itemHtml).join('')}${aksi}
-      ${g.beda ? '<div class="st st-BARU" style="margin-top:6px;white-space:normal">⚠ Isi faktur tidak ada yang sama dengan order — cek no faktur</div>' : ''}
+      ${cekHtml(g, n)}
+      ${g.beda && !g.cek?.benar && !cekSalah(g) ? '<div class="st st-BARU" style="margin-top:6px;white-space:normal">⚠ Isi faktur tidak ada yang sama dengan order — cek no faktur</div>' : ''}
       ${(g.tolak || []).length ? '<div class="lbl">🛵 Ditolak saat antar</div>' + g.tolak.map(t => `<div class="item"><span>${esc(t.name)}</span><span style="color:var(--red)">✗ ${esc((t.alasan || '').toLowerCase())}</span></div>`).join('') : ''}</div>`;
   };
   const tolak = (o.fokus || []).filter(f => f.jawab === 'TOLAK');
@@ -320,7 +338,7 @@ function pilihOrder(id, diam) {
     ${tolak.length ? '<div class="lbl">🎯 Ditolak toko</div>' + tolak.map(f => `<div class="item"><span><span class="acc-badge acc-${f.br}">${f.br}</span> ${esc(f.name || f.code)}</span><span style="color:var(--red)">✗ ${esc((f.alasan || '').toLowerCase())}</span></div>`).join('') : ''}
     ${o.ket ? `<div class="lbl">✎ Catatan</div><div>${esc(o.ket)}</div>` : ''}`;
   const g = n => o.bagian[+n];
-  const segar = r => { Object.assign(o, r[0]); tOrder.updateData([o]); saring(); hitungBaru(); pilihOrder(o.id, true); };
+  const segar = r => { r.forEach(x => { const y = ORDERS.find(z => z.id === x.id); if (y) { Object.assign(y, x); tOrder.updateData([y]); } }); saring(); hitungBaru(); pilihOrder(o.id, true); };
   const putus = async (n, ok, inv, al) => {
     try { segar(await rpc('so_order_putus', { p_id: o.id, p_branch: g(n).br, p_salesman: g(n).salesman, p_ok: ok, p_invoice_no: inv || null, p_alasan: al || null }));
           toast(ok ? '✓ OK' : '✗ Tidak jadi'); }
@@ -330,6 +348,21 @@ function pilihOrder(id, diam) {
     const inp = $('detail').querySelector(`[data-inv="${b.dataset.ok}"]`);
     b.onclick = () => { const v = inp.value.trim(); if (!v) return toast('Isi no faktur dulu', true); putus(b.dataset.ok, true, v); };
     inp.onkeydown = e => { if (e.key === 'Enter') b.click(); };
+  });
+  const betul = async (n, inv, tukar) => {
+    try { segar(await rpc('so_faktur_betul', { p_id: o.id, p_branch: g(n).br, p_salesman: g(n).salesman, p_invoice_no: inv, p_tukar: !!tukar })); toast(tukar ? '⇄ Ditukar' : '✓ No faktur dibetulkan'); }
+    catch (e) { toast(e.message, true); }
+  };
+  $('detail').querySelectorAll('[data-saran]').forEach(b => b.onclick = () => { const s = g(b.dataset.saran).cek.saran[+b.dataset.i];
+    if (confirm(s.tukar ? `Tukar no faktur dengan order #${s.tukar}?\n\nOrder ini: ${g(b.dataset.saran).inv} → ${s.inv}\nOrder #${s.tukar}: ${s.inv} → ${g(b.dataset.saran).inv}` : `Ganti no faktur ${g(b.dataset.saran).inv} → ${s.inv}?`)) betul(b.dataset.saran, s.inv, s.tukar); });
+  $('detail').querySelectorAll('[data-simpan]').forEach(b => {
+    const inp = $('detail').querySelector(`[data-betul="${b.dataset.simpan}"]`);
+    b.onclick = () => { const v = inp.value.trim(); if (!v) return toast('Isi no faktur dulu', true); if (confirm(`Ganti no faktur ${g(b.dataset.simpan).inv} → ${v.toUpperCase()}?`)) betul(b.dataset.simpan, v); };
+    inp.onkeydown = e => { if (e.key === 'Enter') b.click(); };
+  });
+  $('detail').querySelectorAll('[data-benar]').forEach(b => b.onclick = async () => {
+    if (!confirm(`No faktur ${g(b.dataset.benar).inv} memang benar?`)) return;
+    try { segar(await rpc('so_faktur_benar', { p_id: o.id, p_branch: g(b.dataset.benar).br, p_salesman: g(b.dataset.benar).salesman, p_invoice_no: g(b.dataset.benar).inv })); } catch (e) { toast(e.message, true); }
   });
   if (!diam) { const i = $('detail').querySelector('[data-inv]'); if (i) i.focus(); }
   $('detail').querySelectorAll('[data-no]').forEach(b => b.onclick = () => {
