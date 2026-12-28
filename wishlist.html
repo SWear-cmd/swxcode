@@ -194,6 +194,11 @@ dialog.tutup::backdrop{opacity:0;transition:opacity .24s}
 #marah .fig svg{width:100%;height:100%}
 #marah .lengan{transform-box:view-box;transform-origin:var(--o,196px 196px);transform:rotate(75deg) scale(.2)}
 #marah canvas{position:absolute;inset:auto;left:20px;top:20px;width:100vw;height:calc(100% - 40px)}
+#marah .hantam{display:none}#marah .darat .hantam{display:inline}#marah .darat .jatuh{display:none}
+#marah .bayang,#marah .gelombang{position:absolute;left:50%;border-radius:50%;pointer-events:none}
+#marah .bayang{background:#1c0a1c;filter:blur(8px);z-index:2}
+#marah .gelombang{border:14px solid #fff5e4;z-index:3}
+#marah .kilat{position:absolute;inset:0;background:#fff;z-index:6;pointer-events:none}
 #marah .teks{position:absolute;left:0;right:0;top:50%;text-align:center;font:800 min(17.5vw,118px)/1 var(--judul);color:var(--susu);
   -webkit-text-stroke:min(3vw,18px) var(--beri-tua);paint-order:stroke fill;opacity:0;z-index:3}
 .kabur #kereta{visibility:hidden}
@@ -330,6 +335,23 @@ dialog.tutup::backdrop{opacity:0;transition:opacity .24s}
     <rect x="216" y="128" width="58" height="19" rx="9.5" fill="#fffaf2"/></g>
   <g class="lengan rusa" style="--o:64px 268px;--j:#a8683f;--g:#6b3d25"><path d="M64 268q38 4 40-34" fill="none" stroke="#a8683f" stroke-width="16" stroke-linecap="round"/><use href="#jari" x="84" y="188" width="42" height="50"/></g>
   <g transform="translate(300 0) scale(-1 1)"><g class="lengan rusa" style="--o:64px 268px;--j:#a8683f;--g:#6b3d25"><path d="M64 268q38 4 40-34" fill="none" stroke="#a8683f" stroke-width="16" stroke-linecap="round"/><use href="#jari" x="84" y="188" width="42" height="50"/></g></g>
+</svg></template>
+
+<!-- Gumpal, yeti salju: .jatuh = di udara, .hantam = memukul lantai -->
+<template id="tYeti"><svg viewBox="0 0 300 300">
+  <g class="hantam" fill="none" stroke-linecap="round"><path d="M74 176Q22 190 48 254M226 176q52 14 26 78" stroke="#3f7390" stroke-width="58"/><path d="M74 176Q22 190 48 254M226 176q52 14 26 78" stroke="#b5d9e6" stroke-width="48"/></g>
+  <g class="jatuh" fill="none" stroke-linecap="round"><path d="M72 170Q14 110 88 26M228 170q58-60-16-144" stroke="#3f7390" stroke-width="54"/><path d="M72 170Q14 110 88 26M228 170q58-60-16-144" stroke="#b5d9e6" stroke-width="44"/></g>
+  <g fill="#7fb6d0" stroke="#3f7390" stroke-width="5"><ellipse cx="108" cy="282" rx="34" ry="14"/><ellipse cx="192" cy="282" rx="34" ry="14"/></g>
+  <path d="M84 96C54 84 38 54 50 20c10 24 30 34 60 38zM216 96c30-12 46-42 34-76-10 24-30 34-60 38z" fill="#f3bd4f" stroke="#a06a16" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M150 48L161 63L174 51L181 69L196 61L200 80L216 77L216 96L232 98L228 117L244 123L235 140L249 150L238 164L249 178L235 188L244 205L228 211L232 230L216 232L216 251L200 248L196 267L181 259L174 277L161 265L150 280L139 265L126 277L119 259L104 267L100 248L84 251L84 232L68 230L72 211L56 205L65 188L51 178L62 164L51 150L65 140L56 123L72 117L68 98L84 96L84 77L100 80L104 61L119 69L126 51L139 63z" fill="#e6f4f8" stroke="#3f7390" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M104 214l10 12 10-12M140 232l10 12 10-12M176 214l10 12 10-12" fill="none" stroke="#b5d9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M150 78c50 0 62 24 60 52-2 32-28 48-60 48s-58-16-60-48c-2-28 10-52 60-52z" fill="#7fb6d0" stroke="#3f7390" stroke-width="4"/>
+  <circle cx="124" cy="113" r="14" fill="#fff"/><circle cx="176" cy="113" r="14" fill="#fff"/><circle cx="127" cy="115" r="6" fill="#2b2340"/><circle cx="173" cy="115" r="6" fill="#2b2340"/>
+  <path d="M102 92l38 13M198 92l-38 13" stroke="#e6f4f8" stroke-width="15" stroke-linecap="round"/><ellipse cx="150" cy="126" rx="10" ry="6" fill="#3f7390"/>
+  <path d="M112 142q38-10 76 0 2 28-38 28t-38-28z" fill="#5b1c3a" stroke="#3f7390" stroke-width="4" stroke-linejoin="round"/><path d="M120 142l7 17 8-18zM165 141l8 18 7-17z" fill="#fff"/><ellipse cx="150" cy="163" rx="14" ry="5" fill="#ee8093"/>
+  <path d="M84 186q66 34 132 0" fill="none" stroke="#fff5e4" stroke-width="20" stroke-linecap="round"/><path d="M84 186q66 34 132 0" fill="none" stroke="#c63a54" stroke-width="20" stroke-dasharray="15 15"/>
+  <g class="hantam"><g transform="translate(50 258)"><path d="M-36 4q-6-30 18-32 18-8 36 0 24 2 18 32-6 24-36 24T-36 4z" fill="#e6f4f8" stroke="#3f7390" stroke-width="5" stroke-linejoin="round"/><path d="M-20 14l4 14 6-13M-4 17l4 14 5-14M12 15l6 13 3-15" fill="#f3bd4f" stroke="#3f7390" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(250 258)"><path d="M-36 4q-6-30 18-32 18-8 36 0 24 2 18 32-6 24-36 24T-36 4z" fill="#e6f4f8" stroke="#3f7390" stroke-width="5" stroke-linejoin="round"/><path d="M-20 14l4 14 6-13M-4 17l4 14 5-14M12 15l6 13 3-15" fill="#f3bd4f" stroke="#3f7390" stroke-width="3" stroke-linejoin="round"/></g></g>
+  <g class="jatuh"><g transform="translate(92 20)"><path d="M-36 4q-6-30 18-32 18-8 36 0 24 2 18 32-6 24-36 24T-36 4z" fill="#e6f4f8" stroke="#3f7390" stroke-width="5" stroke-linejoin="round"/><path d="M-20 14l4 14 6-13M-4 17l4 14 5-14M12 15l6 13 3-15" fill="#f3bd4f" stroke="#3f7390" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(208 20)"><path d="M-36 4q-6-30 18-32 18-8 36 0 24 2 18 32-6 24-36 24T-36 4z" fill="#e6f4f8" stroke="#3f7390" stroke-width="5" stroke-linejoin="round"/><path d="M-20 14l4 14 6-13M-4 17l4 14 5-14M12 15l6 13 3-15" fill="#f3bd4f" stroke="#3f7390" stroke-width="3" stroke-linejoin="round"/></g></g>
 </svg></template>
 
 <template id="tKurcaci"><svg viewBox="0 0 120 170">
@@ -703,6 +725,96 @@ async function terbangkan(s) {
   $('.kertas', kartu(s)).animate([{transform:'scale(1)'},{transform:'scale(1.09,.92)'},{transform:'scale(.97,1.05)'},{transform:'scale(1)'}], {duration:600, easing:'ease-out'});
 }
 
+/* ----- efek suara adegan: semua dibuat langsung (tanpa file audio) -----
+   Dibuat baru tiap adegan (di dalam ketukan jari, supaya HP mengizinkan) & ditutup saat adegan selesai / dilewati. */
+const SABAR_MP3 = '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nmJMWA5E4ZBFjxE1Cs4LFsQgcMECldD9K+kGYA9ZTrLAOCNIY+nK9cYhh/m0WxRUDxO4yd8K7pw9yPSWWyiK2qWWvQWFQZDsTfGMJxgHCwjo75dd3h5flJymRPLW/jcqzwpBPfmfd+HSi9ZtzsbzheG1mFoMJQKZK4P/81DEwxjBclwWe8aUQx7w0rTr///11TaHABscdMQFAYsWIZfJHBVK+LAhrcUJ9CQkXdNHVBTpuhGVCbx5tw+T2YgzibD5EfBepcGcFuLIW9UQWPT0VhZppHD2+maGvVwWjlaGiQLBgseahRYRWy1dyPtK/+laDQInIrrmJsBC6cxI//NSxNUaSX5EFMPNIHbnZG4DP3YZYpgvaKqCORGHYZZF4mwCEdkkOyhqL/gwyAxoQqOFI7s+A0FQzEojduhhseVJNcsexBA3tsFxaIoEUn/W668w+F2nTNqM4EmWnH+QVS1atDHoq2s0V6J/rqzF66JPq08zfIKM1Xe1aExBTUUzLjH/81LE4RepIjgIy9B4MDCqqqqqqqqqqqqqqqqqqqpWU3JrLISh6ZIaIxfWym7SFCkTNbJMobPZPE2UmwyMABDxdQuw/L3+BRmUvYMwUtY5bMKLO+eQRKyqGOFv87/9pIqd+zizX/02aw1s23IZ2yVZtJMCfJOZyoJmLkPyicrlGJYdif/zUMT4HsF6KALBh0pLBespR2hget4h1/kIDhcHU0HMUIl4EC+kZPKTENipY3v5QjxBol8/Knq8p7mgYFjIkZCBcvrTiogMpVUaIJe+gxbGNLqEw8oy64Ue3WLRYi4MJcrkew6UeokOXthZnaNVTEFNArqsMl4Ij6VkWISZJEaVFJL/81LE2hQ5GkAWYkZc4qCIZKil0pXiyJCKRSSkIpQoeRIyWrLBprSINEzR5x5QNB3EoBO8Gqw0LAUgJUqBoFRh6Jj2qRDRU6SK1O5UFcrLHj0q4FQ1ywMhqJXFXA0eOyx7EruCri06JVBye+IgZypMQU1FMy4xMDCqRQBIEgEgWF1GkP/zUMT/HRFuGAR7BlzLLoT8viIXa6Uq6Xz0RaIam1iUqKTKQRacMLONOEgRNAaSNKPMPMLNONKLMPMC4qKioqLCwtFxUVrFhZsXFRUVFRYWFhYXZ///////KhUVFRUFhYWEguKioqCbf/1CwsLC1UxBTUUzLjEwMFVVVVVVVVVVVVX/81LE/By4xgwUY9IgVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zUsT1GtjVAMRjzBhVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';   // teriakan Santa, ditanam supaya sama & utuh di semua HP
+function buatSuara() {
+  const AC = window.AudioContext || window.webkitAudioContext, diam = new Proxy({}, {get: () => () => {}});
+  if (!AC) return diam;
+  let c; try { c = new AC(); } catch { return diam; }
+  c.resume?.().catch?.(() => {});
+  const R = (a, b) => a + Math.random()*(b - a), kini = () => c.currentTime + .02;
+  const master = c.createGain(), komp = c.createDynamicsCompressor(); master.gain.value = .85;
+  komp.threshold.value = -14; komp.ratio.value = 14; komp.attack.value = .002; komp.release.value = .18; master.connect(komp).connect(c.destination);
+  const bis = c.createBuffer(1, c.sampleRate*2, c.sampleRate), isi = bis.getChannelData(0); for (let i = 0; i < isi.length; i++) isi[i] = Math.random()*2 - 1;
+  const keluarKe = pan => { if (!pan || !c.createStereoPanner) return master; const p = c.createStereoPanner(); p.pan.value = pan; p.connect(master); return p; };
+  /* amplop: naik cepat, turun halus */
+  const amp = (t, v, naik, lama, ke) => { const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, v), t + naik); g.gain.exponentialRampToValueAtTime(.0001, t + lama); g.connect(ke || master); return g; };
+  const nada = (t, f0, f1, v, lama, {tipe = 'sine', naik = .004, pan = 0} = {}) => { const o = c.createOscillator(); o.type = tipe; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + lama); o.connect(amp(t, v, naik, lama, keluarKe(pan))); o.start(t); o.stop(t + lama + .02); };
+  const desis = (t, jenis, f0, f1, q, v, lama, {naik = .003, pan = 0} = {}) => { const n = c.createBufferSource(), b = c.createBiquadFilter(); n.buffer = bis; n.loop = true; b.type = jenis; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + lama); n.connect(b).connect(amp(t, v, naik, lama, keluarKe(pan))); n.start(t, Math.random()*1.5); n.stop(t + lama + .02); };
+  /* suara mulut: gelombang gergaji lewat saringan rongga mulut (forman) */
+  const vokal = (t, lama, nadaN, forman, v, {pan = 0, naik = .03, getar = 0, kasar = 0} = {}) => {
+    const g = amp(t, v, naik, lama, keluarKe(pan)), masuk = c.createGain();
+    if (getar) { const m = c.createGain(), l = c.createOscillator(), k = c.createGain(); l.type = 'square'; l.frequency.value = getar; k.gain.value = .45; m.gain.value = .55; l.connect(k).connect(m.gain); m.connect(g); l.start(t); l.stop(t + lama); forman.tuju = m; }
+    for (const [f, q, a] of forman) { const b = c.createBiquadFilter(), h = c.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; h.gain.value = a; masuk.connect(b).connect(h).connect(forman.tuju || g); }
+    for (const sumbang of kasar ? [1, 1 + kasar, 1 - kasar*.8] : [1]) { const o = c.createOscillator(); o.type = 'sawtooth'; nadaN.forEach((f, i) => o.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](f*sumbang, t + lama*i/Math.max(1, nadaN.length - 1))); o.connect(masuk); o.start(t); o.stop(t + lama + .02); }
+  };
+  const A = () => [[730,6,1.6],[1180,8,1],[2600,9,.45]], timer = new Set();
+  const tiap = (ms, fn) => { const i = setInterval(fn, ms); timer.add(i); fn(); return () => { clearInterval(i); timer.delete(i); }; };
+  let stopRusuh = null, rekaman = null;
+  try { c.decodeAudioData(Uint8Array.from(atob(SABAR_MP3), h => h.charCodeAt(0)).buffer, b => rekaman = b, () => {}); } catch {}
+  const teriakSantaBuatan = (k = 1) => { k *= 2.4;           // S - A - B - A - RRR, suara berat
+    const t = kini(), o = {kasar: .012};
+    desis(t, 'highpass', 5200, 4600, .7, .32*k, .17, {naik: .05});
+    vokal(t + .14, .3, [135,158], A(), .75*k, o);
+    nada(t + .42, 125, 105, .22*k, .09); nada(t + .5, 220, 90, .5*k, .05);
+    vokal(t + .5, .95, [175,215,205,180], A(), 1.25*k, o);
+    vokal(t + 1.25, .95, [182,165,105], [[520,6,1.6],[1350,8,1],[1800,9,.6]], 1.1*k, {...o, getar: 25});
+  };
+  return {
+    c, master,
+    /* derap kaki rusa + lonceng kereta; v0 ke v1 = menjauh / mendekat */
+    derap(detik, v0, v1) {
+      const t0 = kini();
+      for (let t = 0, i = 0; t < detik; i++) {
+        const v = 2.8*(v0 + (v1 - v0)*t/detik), pan = R(-.25, .25);
+        desis(t0 + t, 'bandpass', R(1000, 1500), 700, 3, .8*v, .06, {pan}); nada(t0 + t, R(210, 260), 85, .7*v, .08, {pan});
+        if (i % 3 === 0) for (const f of [4186, 5274, 6272]) nada(t0 + t + R(0, .02), f, f*.995, .05*v, .22, {pan});
+        t += [.085, .085, .13][i % 3];
+      }
+    },
+    rem() { desis(kini(), 'bandpass', 2600, 500, 2.5, .8, .5, {naik: .02}); nada(kini(), 900, 260, .12, .42, {tipe: 'sawtooth'}); },
+    pop(v = .5, tinggi = 1, pan = 0) { nada(kini(), 260*tinggi, 980*tinggi, v, .13, {tipe: 'triangle', pan}); },
+    /* rekaman utuh "SABARRR"; gagal dibaca = suara buatan */
+    sabar() {
+      nada(kini(), 150, 45, .6, .3); desis(kini(), 'lowpass', 900, 120, .7, .4, .2);
+      if (!rekaman) return teriakSantaBuatan();
+      const n = c.createBufferSource(), g = c.createGain(); n.buffer = rekaman; g.gain.value = 3; n.connect(g).connect(master); n.start(kini() + .1);
+    },
+    larikecil(detik, n = 9, v = .16) { v *= 2; const t0 = kini(); for (let i = 0; i < detik*n; i++) { const t = t0 + i/n + R(0, .04), pan = R(-.8, .8); desis(t, 'bandpass', R(1500, 2600), 900, 2.5, v*2, .035, {pan}); nada(t, R(300, 420), 150, v, .04, {pan}); } },
+    /* kerusuhan di latar: gumaman, teriakan kecil, pukulan; berbunyi sampai rusuhStop() */
+    rusuh() {
+      const n = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(), t = kini();
+      n.buffer = bis; n.loop = true; b.type = 'bandpass'; b.frequency.value = 850; b.Q.value = .9; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.3, t + 2.4); l.frequency.value = 5.3; lg.gain.value = 260; l.connect(lg).connect(b.frequency);
+      n.connect(b).connect(g).connect(master); n.start(); l.start();
+      let ke = 0;
+      const henti = tiap(160, () => {
+        if (c.state !== 'running') return;
+        const penuh = Math.min(1, .25 + ke++/14), t = kini();
+        for (let i = 0; i < 1 + 2*penuh; i++) { const f = R(330, 720), pan = R(-.9, .9); vokal(t + R(0, .15), R(.12, .32), [f, f*R(1.05, 1.5), f*R(.7, 1)], [[R(700, 1100),5,1.4],[R(1500, 2400),7,1]], R(.32, .7)*penuh, {pan, naik: .015}); }
+        if (ke > 12 && Math.random() < .5) { const w = t + R(0, .15), pan = (Math.random() < .5 ? -1 : 1)*R(.5, .9); desis(w, 'lowpass', 2400, 300, .8, 1.2, .09, {pan}); nada(w, 190, 60, 1.1, .11, {pan}); }
+      });
+      stopRusuh = () => { henti(); const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(.0001, t, .05); n.stop(t + .5); l.stop(t + .5); stopRusuh = null; };
+    },
+    rusuhStop() { stopRusuh?.(); },
+    jatuh(detik) { const t = kini(); nada(t, 1900, 260, .34, detik, {naik: .25}); desis(t, 'bandpass', 300, 1500, 1, .22, detik, {naik: detik*.85}); },
+    hantam() { const t = kini(); nada(t, 125, 26, 1.1, 1.3); nada(t, 62, 30, .7, 1.6, {tipe: 'triangle'}); desis(t, 'lowpass', 1500, 60, .6, 1.5, .95); desis(t + .12, 'lowpass', 260, 50, .6, .8, 1.5, {naik: .1}); },
+    /* kaca: retakan tajam, lalu denting pecahan kecil */
+    kaca() {
+      const t = kini() + .03;
+      for (let i = 0; i < 9; i++) desis(t + (i ? R(0, .32) : 0), 'highpass', R(2600, 5200), 6500, .8, i ? R(.25, .7) : 1.1, R(.03, .09), {pan: R(-.8, .8)});
+      for (let i = 0; i < 46; i++) { const f = R(2300, 8800), w = t + Math.pow(Math.random(), 1.7)*1.5; nada(w, f, f*.985, R(.04, .15), R(.08, .42), {naik: .002, pan: R(-1, 1)}); }
+      desis(t, 'highpass', 4200, 7000, .5, .4, .8);
+    },
+    kabur() { const t = kini() + .15; for (let i = 0; i < 26; i++) { const f = R(520, 1050); vokal(t + R(0, .9), R(.35, .8), [f, f*1.25, f*.6], [[R(850, 1150),5,1.4],[R(1700, 2600),7,1]], R(.35, .7), {pan: R(-1, 1)}); } this.larikecil(1.9, 24, .12); },
+    raung() { const t = kini() + .55; vokal(t, 1.5, [70,105,96,58], [[420,4,1.8],[900,5,1.2],[2100,6,.5]], 1.5, {naik: .18, kasar: .03, getar: 31}); desis(t, 'bandpass', 500, 260, 1, .5, 1.4, {naik: .2}); },
+    henti() {
+      timer.forEach(i => { clearInterval(i); clearTimeout(i); }); timer.clear();
+      if (c.state === 'closed') return; master.gain.setTargetAtTime(0, c.currentTime, .08); setTimeout(() => c.close().catch(() => {}), 500);
+    }
+  };
+}
+
 /* ----- Santa marah: putar 1x, lari menjauh, balik membesar, berhenti, SABARRR ----- */
 let marah = null;
 const PELANGI = [['#ea4b55','#d32f3f','#7d1420'],['#ff9a3d','#f07f1c','#96450a'],['#ffd84a','#f5c321','#94690a'],['#5cc46f','#3aa552','#1b5e2e'],['#58a6f2','#3585da','#164a86'],['#b07ae6','#9457d1','#4d2580']];
@@ -715,6 +827,7 @@ function siapkanKurcaci() {
   const badan = svg.innerHTML, jari = $('#jari').outerHTML, lengan = 'fill="none" style="stroke:var(--a)" stroke-width="15" stroke-linecap="round"';
   const pose = {
     jari: tangan.outerHTML,
+    takut: `<path d="M88 112q24-12 26-38" ${lengan}/><g fill="#fff" stroke="#43212b" stroke-width="3"><circle cx="43" cy="72" r="11"/><circle cx="77" cy="72" r="11"/></g><circle cx="43" cy="70" r="4" fill="#43212b"/><circle cx="77" cy="70" r="4" fill="#43212b"/><ellipse cx="60" cy="95" rx="10" ry="9" fill="#7c1f38"/>`,
     lari: `<path d="M88 112q14 6 17 18" ${lengan}/>`,
     pukul: `<path d="M84 112h42" ${lengan}/><circle cx="134" cy="112" r="14" fill="#fff5e4" style="stroke:var(--d)" stroke-width="4"/>`,
     kena: `<path d="M88 112q20-4 26-20" ${lengan}/><g fill="#ffd8bb"><circle cx="43" cy="74" r="9"/><circle cx="77" cy="74" r="9"/><ellipse cx="60" cy="93" rx="14" ry="7"/></g><path d="M37 68l12 12m0-12L37 80M71 68l12 12m0-12L71 80" stroke="#43212b" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="60" cy="95" rx="7" ry="8" fill="#a82f4b"/>`
@@ -758,6 +871,25 @@ async function kerumunan(M, depan, {besar, lebar, akhirY, kakiEnam}) {
     if (marah !== M && !tenang) { if (!M.isConnected) return; }
     const dt = Math.min(.04, (now - lalu)/1000); lalu = now; t += dt;
     blk.clearRect(0, 0, LW, LH); dpn.clearRect(0, 0, LW, LH);
+    if (M.bubar) {                                       // lantai dihantam: terlempar lalu lari ke segala arah
+      let u = (now - M.bubar.t)/1000;
+      for (const k of semua) {
+        if (k.lari == null) {
+          const sg = k.x < cx ? -1 : 1, a = R(-1.35, 1.35), v = R(.85, 1.35)*Math.max(LW, LH);
+          k.lari = [sg*Math.cos(a)*v, Math.sin(a)*v*.9]; k.y = k.ty; k.jeda = R(0, .16); k.putar = Math.random() < .38 ? sg*R(6, 13) : 0; k.hadap = sg;
+        }
+        const w = Math.max(0, u - k.jeda), g = Math.max(0, w - .22), jauh2 = g*g*1.1 + g*.35, naik = w < .44 ? Math.sin(w/.44*Math.PI)*lb*.7 : 0;
+        const s = Math.max(.12, k.s*(1 + k.lari[1]/LH*jauh2*.75)), x = k.x + k.lari[0]*jauh2, y = k.y + k.lari[1]*jauh2 - naik - Math.abs(Math.sin(w*16 + k.fase))*lb*.14;
+        if (x < -lb*2 || x > LW + lb*2 || y < -lb || y > LH + lb*4) continue;
+        gambar(k.muka ? dpn : blk, k, k.putar ? 'kena' : 'takut', x, y, s, k.putar ? k.putar*w*.8 : Math.sin(w*18 + k.fase)*.16);
+      }
+      if (u < 4 && !tenang) requestAnimationFrame(langkah);
+      return;
+    }
+    if (M.takut) {                                       // ada bayangan dari langit: semua berhenti & gemetar
+      for (const k of semua) gambar(k.muka ? dpn : blk, k, 'takut', k.x + Math.sin(now/22 + k.fase)*1.6, k.ty, k.s, 0);
+      requestAnimationFrame(langkah); return;
+    }
     /* saling dorong: yang sebaris & terlalu rapat terdesak ke samping */
     for (let i = 0; i < semua.length; i++) { const a = semua[i]; if (a.duel != null || t < a.lahir + 1.15) continue;
       for (let j = i + 1; j < semua.length; j++) { const b = semua[j]; if (b.baris !== a.baris || t < b.lahir + 1.15) continue;
@@ -799,6 +931,8 @@ async function santaMarah() {
   const K = $('#kereta'); K.scrollIntoView({block:'nearest'});
   const kotak = $('svg', K).getBoundingClientRect();
   const M = marah = document.createElement('div'); M.id = 'marah'; M.setAttribute('role', 'alert');
+  const B = M.bunyi = buatSuara();
+  if (ac && main_) keluar.gain.setTargetAtTime(.12, ac.currentTime, .1);     // musik latar dikecilkan dulu
   const cx = innerWidth/2, cy = innerHeight/2;
   /* fig(): gambar berpusat di tengah layar; semua gerak dihitung dari titik itu */
   const fig = (isi, w, h) => { const d = document.createElement('div'); d.className = 'fig'; d.style.cssText = `width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;visibility:hidden`; d.append(isi); M.append(d); return d; };
@@ -811,7 +945,7 @@ async function santaMarah() {
   const pegas = 'cubic-bezier(.34,1.56,.64,1)', tf = (x, y, s, r = 0, sx = 1) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${s*sx},${s})`;
   const gerak = (e, kf, o) => e.animate(kf, {fill:'forwards', ...o}).finished;
   const lanjut = () => { if (marah !== M) throw 0; };
-  const selesai = () => { if (marah !== M) return; marah = null; document.body.classList.remove('kabur'); M.animate([{opacity:1},{opacity:0}], {duration:tenang?0:350, fill:'forwards'}).finished.then(() => M.remove()); };
+  const selesai = () => { if (marah !== M) return; marah = null; B.henti(); if (ac) keluar.gain.setTargetAtTime(.7, ac.currentTime, .3); document.body.classList.remove('kabur'); M.animate([{opacity:1},{opacity:0}], {duration:tenang?0:350, fill:'forwards'}).finished.then(() => M.remove()); };
   M.onclick = selesai;                                  // ketuk = lewati
   /* 6 kurcaci: layar lebar = berjajar di samping Santa, layar HP = berkerumun di depan kereta */
   const sisi = (innerWidth - besar)/2, lebar = sisi/3 >= 60, akhirY = lebar ? innerHeight*.035 : -innerHeight*.03;
@@ -832,13 +966,14 @@ async function santaMarah() {
   try {
     if (tenang) {
       depan.style.visibility = ''; depan.style.transform = tf(0, akhirY, 1); $$('.lengan', M).forEach(l => l.style.transform = 'none'); kurcaci.forEach(k => { k.e.style.visibility = ''; k.e.style.zIndex = k.z; k.e.style.transform = tf(k.x, k.y, 1); }); alis.setAttribute('opacity', 1);
-      teks.textContent = 'SABARRR'; teks.style.opacity = 1; kerumunan(M, depan, ramai).catch(console.error); await new Promise(r => setTimeout(r, 3500)); return;
+      teks.textContent = 'SABARRR'; teks.style.opacity = 1; B.sabar(); kerumunan(M, depan, ramai).catch(console.error); await new Promise(r => setTimeout(r, 3500)); return;
     }
     /* 1. lingkaran penuh, moncong rusa selalu searah jalan */
     const x0 = kotak.left + kotak.width/2 - cx, y0 = kotak.top + kotak.height/2 - cy;
     const R = Math.min(innerWidth*.3, innerHeight*.27), kf = [];
     for (let i = 0; i <= 48; i++) { const p = i/48, a = p*6.28319, s = 1 - .45*Math.sin(Math.min(1, p*4, (1-p)*4)*1.5708); kf.push({transform:tf(x0 + R*Math.sin(a), y0 + R*(1-Math.cos(a)), s, p*360)}); }
     samping.style.visibility = '';
+    B.derap(1.95, .75, .75);
     await gerak(samping, kf, {duration:1700, easing:'cubic-bezier(.45,.05,.55,.95)'}); lanjut();
     /* 2. berbalik membelakangi layar */
     await gerak(samping, [{transform:tf(x0,y0,1)},{transform:tf(x0,y0,.9,0,.04)}], {duration:170, easing:'ease-in'}); lanjut();
@@ -847,45 +982,109 @@ async function santaMarah() {
     await gerak(belakang, [{transform:tf(x0,y0,s0,0,.04)},{transform:tf(x0,y0,s0)}], {duration:200, easing:pegas}); lanjut();
     /* 3. lari menjauh: mengecil, zigzag sambil melompat */
     const lari = (dx, dy, da, kx, ky, ka, n, ayun, goyang = innerWidth*.13, lompat = 44) => Array.from({length:41}, (_, i) => { const p = i/40, q = da < ka ? p*p*p*.75+p*.25 : 1-(1-p)**3, s = da+(ka-da)*q; return {transform:tf(dx+(kx-dx)*q + Math.sin(p*6.283*ayun)*goyang*s, dy+(ky-dy)*q - Math.abs(Math.sin(p*3.1416*n))*lompat*s, s, Math.sin(p*6.283*ayun)*7)}; });
+    B.derap(1.4, .7, .05);
     await gerak(belakang, lari(x0, y0, s0, xj, yj, .05, 7, 1), {duration:1300}); lanjut();
     /* 4. putar balik, lari ke arah layar makin besar */
     await gerak(belakang, [{transform:tf(xj,yj,.05)},{transform:tf(xj,yj,.05,0,.04)}], {duration:140}); lanjut();
     belakang.style.visibility = 'hidden'; depan.style.visibility = '';
     await gerak(depan, [{transform:tf(xj,yj,.05,0,.04)},{transform:tf(xj,yj,.05)}], {duration:140}); lanjut();
+    B.derap(1.45, .05, 1.1);
     await gerak(depan, lari(xj, yj, .05, 0, akhirY, 1.12, 8, 1), {duration:1500}); lanjut();
     /* 5. rem mendadak */
+    B.rem();
     $$('.jejak', depan).forEach(k => k.style.animation = 'none');
     ledak(cx, cy + akhirY + besar*.45, 60, 8, '#fffaf2');
     alis.setAttribute('opacity', 1);
     await gerak(depan, [{transform:tf(0,akhirY,1.12)},{transform:`translate(0,${akhirY+besar*.06}px) scale(1.14,.88)`},{transform:`translate(0,${akhirY-besar*.03}px) scale(.96,1.06)`},{transform:tf(0,akhirY,1)}], {duration:480, easing:'ease-out'}); lanjut();
     /* 6. jari tengah + SABARRR */
     const acung = (l, delay = 0) => gerak(l, [{transform:'rotate(75deg) scale(.2)'},{transform:'none'}], {duration:420, delay, easing:pegas});
-    acung(lengan);
+    acung(lengan); B.pop(.6, .7);
     await new Promise(r => setTimeout(r, 220)); lanjut();
-    teks.textContent = 'SABARRR'; navigator.vibrate?.([60,40,120]);
+    teks.textContent = 'SABARRR'; B.sabar(); navigator.vibrate?.([60,40,120]);
     gerak(teks, [{transform:'scale(3) rotate(8deg)', opacity:0},{transform:'scale(.9) rotate(-6deg)', opacity:1, offset:.7},{transform:'scale(1) rotate(-4deg)', opacity:1}], {duration:380, easing:'cubic-bezier(.5,0,.7,.5)'}).then(() => {
       M.animate([[0,0],[-9,5],[8,-6],[-6,-3],[4,3],[0,0]].map(([x,y]) => ({transform:`translate(${x}px,${y}px)`})), {duration:320});
       teks.animate([{transform:'scale(1) rotate(-4deg)'},{transform:'scale(1.05) rotate(-2deg)'}], {duration:260, iterations:Infinity, direction:'alternate', easing:'ease-in-out'});
     });
     /* 7. kedua rusa ikut */
     await new Promise(r => setTimeout(r, 650)); lanjut();
-    acung(rusa[0]); acung(rusa[1], 160);
+    acung(rusa[0]); acung(rusa[1], 160); B.pop(.12, 1, -.4); setTimeout(() => marah === M && B.pop(.12, 1.15, .4), 160);
     await new Promise(r => setTimeout(r, 450)); lanjut();
     /* 8. enam kurcaci lari dari belakang (kecil ke besar), berhenti, lalu ikut mengacung */
+    B.larikecil(1.6);
     await Promise.all(kurcaci.map(async k => {
       await new Promise(r => setTimeout(r, k.i*190 + (k.sg > 0 ? 95 : 0))); lanjut();
       k.e.style.visibility = '';
       setTimeout(() => k.e.style.zIndex = k.z, 620);       // mulai dari belakang Santa, berakhir di depan
       await gerak(k.e, lari(k.sg*innerWidth*.2, -innerHeight*.2, .05, k.x, k.y, 1, 8, 1, 14, 30), {duration:1150}); lanjut();
       gerak(k.e, [{transform:tf(k.x,k.y,1)},{transform:`translate(${k.x}px,${k.y+kh*.06}px) scale(1.12,.86)`},{transform:tf(k.x,k.y,1)}], {duration:260, easing:'ease-out'});
+      B.pop(.6, 1.5 + k.i*.2, k.sg*.6);
       await acung($('.lengan', k.e), 120);
     })); lanjut();
     /* 9. lima puluh kurcaci menyerbu: berdesakan di depan, berkelahi di belakang */
     await new Promise(r => setTimeout(r, 350)); lanjut();
-    kerumunan(M, depan, ramai).catch(console.error);
+    kerumunan(M, depan, ramai).catch(console.error); B.rusuh(); B.larikecil(3, 22, .13);
     M.animate(Array.from({length:25}, (_, i) => ({transform:i % 24 ? `translate(${(Math.random()-.5)*6}px,${(Math.random()-.5)*6}px)` : 'none'})), {duration:2600});
-    await new Promise(r => setTimeout(r, 8200));
+    await new Promise(r => setTimeout(r, 7000)); lanjut();
+    /* 10. Gumpal si yeti membubarkan semuanya */
+    await yetiDatang(M, {fig, gerak, tf, lanjut, pegas, depan, teks, kurcaci});
   } catch (e) { if (e !== 0) console.error(e); } finally { selesai(); }
+}
+
+/* ----- Gumpal si yeti jatuh dari langit, menghantam lantai, kaca layar retak ----- */
+function retakan(M, x, y) {
+  const LW = innerWidth, LH = innerHeight, d = Math.min(devicePixelRatio || 1, 2), c = document.createElement('canvas');
+  c.width = LW*d; c.height = LH*d; c.style.zIndex = 5; M.append(c);
+  const g = c.getContext('2d'), R = (a, b) => a + Math.random()*(b - a), jauh = Math.hypot(LW, LH), n = 17, cincin = [.035,.08,.15,.25,.38,.55,.78,1.1];
+  /* jari-jari patah-patah + sambungan antar jari = pecahan kaca */
+  const jari = Array.from({length:n}, (_, i) => { let a = (i + R(-.28, .28))/n*6.283; return cincin.map(q => { a += R(-.07, .07); const r = q*jauh*R(.88, 1.12); return [x + Math.cos(a)*r, y + Math.sin(a)*r, r]; }); });
+  const garis = [], pecah = [];
+  jari.forEach((j, i) => { const l = jari[(i + 1) % n]; j.forEach((p, k) => {
+    garis.push([k ? j[k-1] : [x, y, 0], p, Math.max(1, 4.2 - k*.45)]);
+    if (k < 7 && Math.random() < .72 - k*.05) garis.push([p, l[k], Math.max(.8, 2.6 - k*.25)]);
+    if (Math.random() < .3 && p[2] < jauh) garis.push([p, [p[0] + R(-60, 60), p[1] + R(-60, 60), p[2] + 40], 1]);
+    if (k && Math.random() < .3) pecah.push([j[k-1], p, l[k], l[k-1], R(.05, .2)]);
+  }); });
+  const t0 = performance.now();
+  (function gambar(now) {
+    const b = Math.min(1, Math.max(0, now - t0)/260)*jauh*1.3;
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, LW, LH); g.lineCap = 'round';
+    for (const [a, p, q, z, o] of pecah) if (p[2] < b) { g.fillStyle = `rgba(255,255,255,${o})`; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(z[0], z[1]); g.fill(); }
+    for (const [warna, geser, tebal] of [['rgba(28,10,28,.75)', 2, 1.5], ['rgba(255,255,255,.95)', 0, 1]]) { g.strokeStyle = warna;
+      for (const [a, p, w] of garis) if (a[2] < b) { const m = Math.min(1, (b - a[2])/Math.max(1, Math.abs(p[2] - a[2]))); g.lineWidth = w*tebal; g.beginPath(); g.moveTo(a[0] + geser, a[1] + geser); g.lineTo(a[0] + (p[0] - a[0])*m + geser, a[1] + (p[1] - a[1])*m + geser); g.stroke(); } }
+    if (b < jauh*1.3 && M.isConnected) requestAnimationFrame(gambar);
+  })(t0);
+}
+async function yetiDatang(M, {fig, gerak, tf, lanjut, pegas, depan, teks, kurcaci}) {
+  const LW = innerWidth, LH = innerHeight, hb = Math.min(LW*.86, LH*.56, 470), y = LH/2 - hb/2 - LH*.015, lantai = LH*.985;
+  const kotak = (kelas, w, h, atas) => { const e = document.createElement('div'); e.className = kelas; e.style.cssText = `width:${w}px;height:${h}px;margin-left:${-w/2}px;top:${atas + 20 - h/2}px`; M.append(e); return e; };
+  /* bayangan membesar, semua mendadak diam ketakutan */
+  M.takut = true; M.bunyi.rusuhStop(); M.bunyi.jatuh(1.33);
+  const bayang = kotak('bayang', hb*.9, hb*.2, lantai - hb*.06);
+  await gerak(bayang, [{transform:'scale(.1)', opacity:0},{transform:'scale(1)', opacity:.75}], {duration:900, easing:'ease-in'}); lanjut();
+  const h = fig($('#tYeti').content.cloneNode(true), hb, hb); h.style.zIndex = 4; h.style.visibility = '';
+  await gerak(h, [{transform:tf(0, -LH*.5 - hb, 1.15, -8)},{transform:tf(0, y, 1)}], {duration:430, easing:'cubic-bezier(.6,0,.9,.5)'}); lanjut();
+  /* hantam! */
+  h.classList.add('darat'); bayang.remove();
+  M.bubar = {t: performance.now()};
+  M.bunyi.hantam(); M.bunyi.kaca(); M.bunyi.kabur(); M.bunyi.raung();
+  retakan(M, LW/2, lantai - hb*.12);
+  navigator.vibrate?.([200,60,120]);
+  const kilat = document.createElement('div'); kilat.className = 'kilat'; M.append(kilat);
+  gerak(kilat, [{opacity:.9},{opacity:0}], {duration:320, easing:'ease-out'}).then(() => kilat.remove());
+  for (const [i, k] of [0, 130].entries()) { const o = kotak('gelombang', hb*.7, hb*.22, lantai - hb*.06); gerak(o, [{transform:'scale(.3)', opacity:.95},{transform:`scale(${4.5 + i})`, opacity:0}], {duration:750, delay:k, easing:'ease-out'}).then(() => o.remove()); }
+  ledak(LW/2 - hb*.33, lantai - 20, 55, 11, '#fff5e4'); ledak(LW/2 + hb*.33, lantai - 20, 55, 11, '#e3a39c');
+  M.animate(Array.from({length:15}, (_, i) => { const a = 18*(1 - i/14); return {transform:`translate(${(i%2?1:-1)*a*Math.random()}px,${(i%3-1)*a}px)`}; }), {duration:750});
+  gerak(h, [{transform:tf(0, y, 1)},{transform:`translate(0,${y+hb*.07}px) scale(1.16,.84)`},{transform:`translate(0,${y-hb*.02}px) scale(.97,1.04)`},{transform:tf(0, y, 1)}], {duration:480, easing:'ease-out'})
+    .then(() => h.animate([{transform:tf(0, y, 1)},{transform:`translate(0,${y-hb*.008}px) scale(1.015,1.03)`}], {duration:420, iterations:Infinity, direction:'alternate', easing:'ease-in-out'}));
+  /* Santa & rusa mental, tangan langsung turun; tulisan miring */
+  const ay = new DOMMatrix(getComputedStyle(depan).transform).m42;
+  gerak(depan, [{transform:tf(0, ay, 1)},{transform:tf(0, ay - LH*.13, .97, -7), offset:.35},{transform:tf(0, ay, 1, 3), offset:.75},{transform:tf(0, ay, 1)}], {duration:800, easing:'ease-out'});
+  $$('.lengan', depan).forEach(l => gerak(l, [{transform:'none'},{transform:'rotate(75deg) scale(.2)'}], {duration:260, delay:150}));
+  teks.getAnimations().forEach(a => a.pause());
+  gerak(teks, [{transform:'rotate(-4deg)'},{transform:'rotate(13deg) translateY(10px)', offset:.35},{transform:'rotate(5deg) translateY(4px)', offset:.65},{transform:'rotate(9deg) translateY(8px)'}], {duration:900, easing:'ease-out'});
+  /* 6 kurcaci pelangi ikut kabur */
+  kurcaci.forEach(k => gerak(k.e, [{transform:tf(k.x, k.y, 1)},{transform:tf(k.x + k.sg*LW*.08, k.y - LH*.12, 1, k.sg*25), offset:.3},{transform:tf(k.sg*(LW*.5 + kurcaci.length*30), k.y + (k.i - 1)*LH*.35, 1.1, k.sg*(140 + k.i*90))}], {duration:820 + k.i*140, easing:'ease-in'}));
+  await new Promise(r => setTimeout(r, 4000));
 }
 
 /* ----- buka gembok ----- */
@@ -1053,6 +1252,7 @@ $('#bMusik').onclick = async () => {
 };
 
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && marah) $('#marah')?.click();     // pindah aplikasi = adegan & suaranya berhenti
   if (ac && main_) document.hidden ? ac.suspend() : ac.resume();
   if (!document.hidden && mode !== 'lokal') muatStatus();
 });
