@@ -26,7 +26,7 @@
   #home{flex:1;overflow:auto;padding:24px 16px}
   #home h1{margin:0 0 4px;font-size:22px}
   #home p{margin:0 0 20px;color:var(--muted)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;max-width:900px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;max-width:1100px}
   .tombol{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;
     background:var(--card);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:14px;
     padding:22px 20px;cursor:pointer;font:inherit;color:inherit;min-height:120px}
@@ -40,7 +40,7 @@
   #area iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
   #area iframe.tampil{display:block}
 
-  /* kotak alur faktur (sama dengan gedung.html lantai Alur) */
+  /* kotak alur faktur */
   .alur{max-width:1100px;margin:0 0 26px}
   .alur h2{margin:0 0 4px;font-size:18px}
   .alur .sub{margin:0 0 12px;color:var(--muted);font-size:13px}
@@ -121,7 +121,8 @@
 var TOOLS = [
   { id:'gudang',  nama:'Gudang',       ikon:'📦', file:'gudang.html',      warna:'var(--green)',  ket:'Packing list keluar, sopir, cek faktur' },
   { id:'opname',  nama:'Stock Opname', ikon:'📋', file:'opname.html',      warna:'var(--blue)',   ket:'Opname, barcode, kanvas' },
-  { id:'packing', nama:'Packing List', ikon:'🚚', file:'packinglist.html', warna:'var(--orange)', ket:'Invoice, packing list, tracking' }
+  { id:'packing', nama:'Packing List', ikon:'🚚', file:'packinglist.html', warna:'var(--orange)', ket:'Invoice, packing list, tracking' },
+  { id:'order',   nama:'Order Salesman', ikon:'📝', file:'sales_admin.html', warna:'#9333ea',     ket:'Order, jadwal toko, barang fokus' }
 ];
 
 var KEY = 'spvadmin_last';
@@ -185,7 +186,7 @@ buatMenu();
 <script>
 /* =====================================================================
    3 kotak alur faktur (Print / Packing list / Uang cash belum diterima)
-   Aturan disalin dari gedung.html (lantai Alur) — kalau aturan di sana berubah, ubah juga di sini.
+   Batas hari dibaca dari server (sensor_aturan, diubah di Alur Bisnis › Atur), sama dengan Sensor.
    Data lewat SQL sadmin_alur.sql (PIN SPVADMIN / Full Access).
    ===================================================================== */
 (function(){
@@ -210,6 +211,8 @@ function parseAny(v){
   const x = new Date(s); return isNaN(x) ? null : new Date(x.getFullYear(), x.getMonth(), x.getDate());
 }
 const daysSince = v => { const d = parseAny(v); return d ? Math.round((todayWIT() - d) / 86400000) : null; };
+// umur tanpa hari Minggu (sama dengan sensor_umur di sensor_kpi.sql)
+const daysKerja = v => { const n = daysSince(v); return n == null ? null : n - Math.floor((parseAny(v).getDay() + n) / 7); };
 const dm = v => { const d = parseAny(v); return d ? pad(d.getDate()) + '-' + BLN[d.getMonth()] : '—'; };
 const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isNaN(n) ? 0 : n; };
 const normBr = b => String(b || '').toUpperCase().replace(/\s+/g, '');
@@ -231,7 +234,7 @@ async function rpc(name, args){
   return parseJson(data);
 }
 
-/* batas wajar (hari) — sama dengan POS di gedung.html */
+/* batas (hari) diisi dari server saat muat; angka di sini hanya cadangan */
 const POS = [
   { k:'print', ic:'🖨️', n:'Print',  batas:1, sejak:'print',   why:'Faktur sudah dicetak, belum masuk packing list.' },
   { k:'pl',    ic:'📦', n:'Packing list', batas:3, sejak:'tgl PL', why:'Packing list belum tuntas (tgl antar / sopir / status faktur belum lengkap).' },
@@ -244,7 +247,9 @@ const PL_DONE = ['FULL', 'CORETAN', 'BATAL'];
 let RAW = null, BR = '', view = null, q = '';
 
 async function loadAll(){
-  const [d, pls] = await Promise.all([ rpc('sadmin_alur_data'), rpc('gd_pl_list').catch(() => null) ]);
+  const [d, pls, rk, atr] = await Promise.all([ rpc('sadmin_alur_data'), rpc('gd_pl_list').catch(() => null), rpc('pl_rekap_list').catch(() => []), rpc('sensor_aturan_list').catch(() => []) ]);   // pl_rekap_list: SQL sensor_kpi.sql
+  (atr || []).forEach(x => { if (POS_BY[x.pos] && x.batas > 0) POS_BY[x.pos].batas = x.batas; });
+  const rkMap = new Map((rk || []).map(x => [normBr(x.branch) + '|' + up(x.invoice_no), x.tgl]));
   const inv = d.inv || [];
   const kasSet = new Set((d.kas || []).map(up));
   const kasus = [].concat(...(d.kasus || []).map(x => Array.isArray(x) ? x : [x])).filter(Boolean);
@@ -262,7 +267,7 @@ async function loadAll(){
     });
   }
   const ket = new Map((d.ket || []).map(x => [up(x.kunci), x]));
-  RAW = { inv, kasSet, kasusSet, invMap, pls, plMap, plStat, ket, at:new Date() };
+  RAW = { rkMap, inv, kasSet, kasusSet, invMap, pls, plMap, plStat, ket, at:new Date() };
 }
 
 /* faktur per pos (print / uang) */
@@ -279,7 +284,7 @@ function stageRows(){
     else k = 'tagih';
     if (k !== 'print' && k !== 'uang') return;
     if (k === 'uang' && RAW.kasusSet.has(normBr(r.branch) + '|' + no)) return;
-    const age = daysSince(k === 'print' ? r.print_date : r.tracking_date);
+    const age = daysKerja(k === 'print' ? (RAW.rkMap.get(normBr(r.branch) + '|' + no) || r.print_date) : r.tracking_date);
     out.push({ k, r, age, over: age != null && age > POS_BY[k].batas });
   });
   return out.filter(x => !BR || normBr(x.r.branch) === BR);
@@ -298,7 +303,7 @@ function plRows(){
     const rs = fak.map(f => RAW.invMap.get(f)).filter(Boolean);
     const brs = [...new Set(rs.map(r => normBr(r.branch)))];
     if (BR && !brs.includes(BR)) return;
-    const age = daysSince(p.tgl);
+    const age = daysKerja(p.tgl);
     out.push({ p, fak, brs, kurang, age, over: age != null && age > POS_BY.pl.batas, nilai: rs.reduce((s, r) => s + num(r.amount), 0) });
   });
   return out;
@@ -363,7 +368,7 @@ function drawBoxes(){
     <div class="road">${S.map(p => `<button type="button" class="pos" data-k="${p.k}">
       <div class="num" style="color:${col(p.over ? p.s : 'ok')}">${fmtN(p.over)}</div>
       <div class="nm">${p.ic} ${esc(p.n)}</div>
-      <div class="inf">${p.unit} &gt; ${p.batas} hari sejak ${p.sejak}${p.over ? ' · ' + rp(p.nilai) : ''}<br>dari ${fmtN(p.c)} ${p.unit} di pos ini</div>
+      <div class="inf">${p.unit} &gt; ${p.batas} hari kerja sejak ${p.sejak}${p.over ? ' · ' + rp(p.nilai) : ''}<br>dari ${fmtN(p.c)} ${p.unit} di pos ini</div>
       ${pill(p.s)}<div class="strip" style="background:${col(p.s)}"></div></button>`).join('')}</div>
     ${RAW.pls ? '' : '<p class="sub dn" style="margin-top:8px">Data packing list gagal dimuat (gd_pl_list).</p>'}`;
   box.querySelectorAll('[data-br]').forEach(a => a.onclick = () => { BR = a.dataset.br; drawBoxes(); });
@@ -432,7 +437,7 @@ function drawDetail(){
       .sort((a, b) => (b.age || 0) - (a.age || 0));
     const sel = rows[view.i];
     head = `<h1>Packing list bermasalah${BR ? ' · ' + esc(BR) : ''}: ${rows.length} PL</h1>
-      <p class="sub">${esc(P.why)} Hanya yang &gt; ${P.batas} hari sejak tgl PL · paling lama di atas · klik PL untuk lihat fakturnya</p>`;
+      <p class="sub">${esc(P.why)} Hanya yang &gt; ${P.batas} hari kerja sejak tgl PL · paling lama di atas · klik PL untuk lihat fakturnya</p>`;
     table = `<table><tr><th>No PL</th><th>Cabang</th><th>Tgl PL</th><th class="r">Umur</th><th class="r">Faktur</th><th>Belum lengkap</th><th style="min-width:200px">Keterangan</th></tr>
       ${rows.length ? rows.map((x, j) => `<tr class="rw ${j === view.i ? 'sel' : ''}" data-i="${j}">
         <td><b>${esc(x.p.no_pl)}</b></td><td>${x.brs.map(cab).join(' ')}</td><td>${dm(x.p.tgl)}</td>
@@ -453,7 +458,7 @@ function drawDetail(){
     const sel = rows[view.i];
     const tglCol = view.k === 'uang' ? 'Terkirim' : 'Print';
     head = `<h1>Daftar faktur · ${esc(P.n)} (bermasalah)${BR ? ' · ' + esc(BR) : ''}</h1>
-      <p class="sub">${esc(P.why)} Hanya yang &gt; ${P.batas} hari sejak ${P.sejak} · ${rows.length} faktur · paling lama di atas · klik faktur untuk lihat perjalanannya</p>`;
+      <p class="sub">${esc(P.why)} Hanya yang &gt; ${P.batas} hari kerja sejak ${P.sejak} · ${rows.length} faktur · paling lama di atas · klik faktur untuk lihat perjalanannya</p>`;
     table = `<table><tr><th>Cabang</th><th>Invoice</th><th>Customer</th><th>Salesman</th><th>${tglCol}</th><th class="r">Amount</th><th class="r">Umur</th><th style="min-width:200px">Keterangan</th></tr>
       ${rows.length ? rows.map((x, j) => `<tr class="rw ${j === view.i ? 'sel' : ''}" data-i="${j}">
         <td>${cab(x.r.branch)}</td><td><b class="cp" data-copy="${esc(x.r.invoice_no)}" title="Klik untuk copy">${esc(x.r.invoice_no)}</b></td>
