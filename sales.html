@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Sales Order</title>
 <meta name="theme-color" content="#ea580c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <script>
 // Chrome HP mode "Situs desktop" mengabaikan ukuran layar HP (halaman jadi ±980px, tulisan kecil sekali)
 // → diperbesar sendiri supaya sama dengan tampilan HP. Kelas .sempit = layar HP (pengganti @media max-width:640px)
-const VERSI = '28-Des p';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
+const VERSI = '28-Des t';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
 function ukurLayar() {
   const h = document.documentElement, w = window.innerWidth, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
   const sentuh = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
@@ -31,7 +31,8 @@ ukurLayar(); addEventListener('resize', ukurLayar);
 <style>
   :root{--bg:#f5f5f4;--card:#fff;--line:#e7e5e4;--text:#1c1917;--muted:#78716c;--acc:#ea580c;--acc2:#fff7ed;
         --green:#16a34a;--red:#dc2626;--yellow:#ca8a04;--blue:#2563eb}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* touch-action: hanya geser — cubit & ketuk 2x tidak membesarkan layar (iPhone mengabaikan user-scalable=no) */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
   body{display:flex;flex-direction:column;overflow:hidden}
   button{font:inherit;color:inherit;cursor:pointer}
@@ -42,11 +43,19 @@ ukurLayar(); addEventListener('resize', ukurLayar);
   header{background:var(--acc);color:#fff;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
   header .t{flex:1;font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header button{background:rgba(255,255,255,.2);border:0;border-radius:10px;padding:8px 12px;color:#fff;font-weight:600}
-  main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  nav{display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
-  nav button b{font-size:24px;line-height:1}
-  nav button.on{color:var(--acc);font-weight:700}
+  /* tiap tab punya halaman sendiri, digeser waktu pindah */
+  main{flex:1;position:relative;overflow:hidden}
+  .hal{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);visibility:hidden}
+  .hal.on{visibility:visible}
+  nav{position:relative;display:flex;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.12);padding-bottom:env(safe-area-inset-bottom);z-index:3}
+  nav button{position:relative;flex:1;border:0;background:none;padding:8px 0 9px;font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
+  nav button b{width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;opacity:.6;transition:opacity .25s,transform .25s}
+  nav button.on{color:var(--acc);font-weight:800}
+  nav button.on b{opacity:1;transform:scale(1.12)}
+  /* lingkaran penanda tab, ikut bergeser */
+  nav i{position:absolute;top:8px;left:calc((var(--i,0) + .5) * 100% / 3 - 25px);width:50px;height:50px;border-radius:50%;background:#ffedd5;border:3px solid var(--acc);box-shadow:0 3px 10px rgba(234,88,12,.35);transition:left .26s cubic-bezier(.3,.7,.3,1)}
+  #selesai{position:fixed;inset:0;z-index:80;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-size:18px}
+  @media (prefers-reduced-motion:reduce){nav i,nav button b{transition:none}}
   .pad{padding:14px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
   .big{display:block;width:100%;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:20px;font-weight:800;padding:18px;margin:6px 0 14px}
@@ -215,13 +224,14 @@ ukurLayar(); addEventListener('resize', ukurLayar);
 </div>
 
 <header><div class="t" id="judul">Beranda</div><button id="btnKeluar" title="Keluar">⏻</button></header>
-<main id="main"></main>
-<nav id="nav">
+<main id="main"><section class="hal on" id="h_home"></section><section class="hal" id="h_capai"></section><section class="hal" id="h_riwayat"></section></main>
+<nav id="nav"><i></i>
   <button data-hal="home" class="on"><b>🏠</b>Beranda</button>
   <button data-hal="capai"><b>📈</b>Pencapaian</button>
   <button data-hal="riwayat"><b>📋</b>Order saya</button>
 </nav>
 <div id="layer"></div>
+<div id="selesai" class="hidden"><b style="font-size:44px">👋</b><b>Tekan back sekali lagi untuk menutup</b><button class="btn2" style="color:var(--acc)" id="bStay">↩ Kembali ke aplikasi</button></div>
 <div id="toast"></div>
 <div id="muat" class="hidden">⏳ Memuat…</div>
 
@@ -301,7 +311,7 @@ async function masukSimpanan(pin) {
   $('login').classList.add('hidden'); buka('home');
   return true;
 }
-let _paket = null, _gagal = 0, _coba = 0;
+let _paket = null, _gagal = 0, _coba = 0, GALAT = '';   // GALAT = kenapa data terbaru gagal dimuat, tampil di bawah Beranda
 // muat ulang otomatis: data sudah lewat batas menit, dan kalau tadi gagal tunggu dulu (2, 4, 8 … 30 menit, acak supaya HP tidak serentak)
 const muatOtomatis = menit => { if (AKUN && Date.now() - PAKET_AT > menit * 60e3 && Date.now() > _coba) muatPaket(); };
 function muatPaket() {                            // ambil semua data sekaligus lalu simpan di HP
@@ -313,6 +323,7 @@ function muatPaket() {                            // ambil semua data sekaligus 
     for (const [fn, a] of [['sa_toko'], ['sa_barang', { p_customer: '' }], ['sa_riwayat_barang'], ['sa_order_list'], ['sa_kunjungan_list'], ['sa_pencapaian'], ['sa_insentif']]) {
       if (PIN !== pin) return;
       try { h.push({ status: 'fulfilled', value: await rpc(fn, a) }); } catch (e) { h.push({ status: 'rejected', reason: e }); if (h.length === 1 && TOKO) break; }
+      if (h.length === 1 && h[0].value && PIN === pin) { TOKO = h[0].value; segar(); }   // toko & nota langsung dipakai, tidak menunggu 6 data lain
     }
     if (PIN !== pin) return;                      // sudah ganti akun
     const v = i => h[i] && h[i].status === 'fulfilled' ? h[i].value : null;
@@ -323,6 +334,7 @@ function muatPaket() {                            // ambil semua data sekaligus 
     if (v(4)) KJ = v(4);
     if (v(5)) PCP = v(5);
     if (v(6)) INS = v(6);
+    GALAT = h.filter(x => x.status === 'rejected').map(x => x.reason.message)[0] || '';
     if (v(0) && v(1)) { PAKET_AT = Date.now(); _gagal = 0; } else _gagal++;
     _coba = Date.now() + Math.min(30, 2 ** _gagal) * 60e3 * (1 + Math.random() / 2);
     simpanPaket(akun);
@@ -340,7 +352,7 @@ function keluar(msg) {
   PIN = ''; AKUN = null; TOKO = BRG = PCP = INS = null; RIWAYAT = []; KJ = []; HIST = {}; FJ = {}; PAKET_AT = 0; db.set('paket', null); ls.set('sa_pin', ''); try { sessionStorage.removeItem('sa_pin_full'); } catch (e) {}
   $('pilihAkun').classList.add('hidden');
   $('login').classList.remove('hidden'); $('loginErr').textContent = msg || ''; $('pin').value = '';
-  $('layer').innerHTML = '';
+  $('layer').innerHTML = ''; kosongkanHal();
 }
 $('btnLogin').onclick = async () => {
   const p = $('pin').value.trim(); if (!p) return;
@@ -361,7 +373,7 @@ function pilihSalesman(full, daftar) {
   el.innerHTML = daftar.map(a => `<button data-id="${a.id}"><b>${esc(a.nama)}</b>${a.aktif ? '' : ' ✗ tidak aktif'}<small>${esc(a.kode || 'belum ada kode')}</small></button>`).join('');
   el.classList.remove('hidden');
   el.querySelectorAll('button').forEach(b => b.onclick = async () => {
-    try { AKUN = TOKO = BRG = PCP = INS = null; RIWAYAT = []; KJ = []; HIST = {}; FJ = {}; PAKET_AT = 0; await masuk(full + '#' + b.dataset.id); el.classList.add('hidden'); }
+    try { AKUN = TOKO = BRG = PCP = INS = null; RIWAYAT = []; KJ = []; HIST = {}; FJ = {}; PAKET_AT = 0; kosongkanHal(); await masuk(full + '#' + b.dataset.id); el.classList.add('hidden'); }
     catch (x) { $('loginErr').textContent = x.message; }
   });
 }
@@ -377,14 +389,67 @@ $('btnKeluar').onclick = async () => {
 };
 
 /* ---------------- navigasi ---------------- */
-document.querySelectorAll('#nav button').forEach(b => b.onclick = () => buka(b.dataset.hal));
+const URUT = ['home', 'capai', 'riwayat'];
+const kosongkanHal = () => document.querySelectorAll('.hal').forEach(e => e.innerHTML = '');
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => b.dataset.hal === HAL ? $('h_' + HAL).scrollTo({ top: 0, behavior: 'smooth' }) : buka(b.dataset.hal));
 function buka(h) {
+  const lama = document.querySelector('.hal.on'), baru = $('h_' + h), pindah = lama !== baru;
   HAL = h; R30 = false;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.hal === h));
+  $('nav').style.setProperty('--i', URUT.indexOf(h));
   $('judul').textContent = (AKUN && AKUN.full ? '👁 ' : '') + (h === 'home' ? (AKUN ? AKUN.nama : 'Beranda') : h === 'capai' ? 'Pencapaian ' + BLN[+hariIni().slice(5, 7) - 1] : 'Order saya');
-  if (h === 'home') home(); else if (h === 'capai') { $('main').scrollTop = 0; capai(); muatOtomatis(30); } else riwayat(true);
+  if (h === 'home') home(); else if (h === 'capai') { capai(); muatOtomatis(30); } else riwayat(true);
+  if (pindah) geser(lama, baru);                   // isi halaman baru sudah tergambar → tidak berkedip
+}
+function geser(lama, baru) {
+  const arah = Math.sign(URUT.indexOf(baru.id.slice(2)) - URUT.indexOf(lama.id.slice(2)));
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // tutup keyboard
+  document.querySelectorAll('.hal').forEach(e => { e.getAnimations().forEach(a => a.cancel()); e.classList.toggle('on', e === baru); });
+  if (baru.id === 'h_capai') baru.scrollTop = 0;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const o = { duration: 260, easing: 'cubic-bezier(.3,.7,.3,1)' };
+  baru.animate([{ transform: `translateX(${arah * 100}%)` }, { transform: 'none' }], o);
+  lama.animate([{ transform: 'none', visibility: 'visible' }, { transform: `translateX(${-arah * 100}%)`, visibility: 'visible' }], o);
 }
 
+/* ---------------- tombol back HP ---------------- */
+// Back: lembar → layar penuh → Beranda → tanya keluar. Caranya: riwayat browser diisi beberapa langkah cadangan, tiap back memakai 1.
+// Diisi saat layar disentuh, karena Chrome mengabaikan langkah yang dibuat tanpa sentuhan.
+const CADANG = 10, diBingkai = window.top !== window;     // di dalam master (PC) tidak dipakai
+let _langkah = (history.state && history.state.sa) || 0, _lepas = false;
+function isiCadangan() {
+  if (diBingkai || !AKUN || _lepas) return;
+  if (!history.state || history.state.sa == null) { history.replaceState({ sa: 0 }, ''); _langkah = 0; }
+  while (_langkah < CADANG) history.pushState({ sa: ++_langkah }, '');
+}
+document.addEventListener('click', isiCadangan);
+addEventListener('popstate', e => {
+  const n = (e.state && e.state.sa) || 0, mundur = n < _langkah; _langkah = n;
+  if (diBingkai || !mundur) return;
+  if (_lepas) { window.close(); history.back(); return; }
+  if (!AKUN) { if (n) history.go(-n); return; }            // layar PIN: back = keluar seperti biasa
+  kembali();
+});
+function kembali() {
+  const lb = [...document.querySelectorAll('.sheet')].pop(), k = $('layer').querySelector('.back');
+  if (lb) { if (!lb.dataset.tanya) lb.remove(); return; }  // pertanyaan keluar tetap tampil walau back ditekan terus
+  if (!$('login').classList.contains('hidden')) { $('login').classList.add('hidden'); return; }   // 👁 batal ganti salesman
+  if (k) return k.click();
+  if (HAL !== 'home') return buka('home');
+  tanyaKeluar();
+}
+function tanyaKeluar() {
+  const n = antreku().length; $('toast').style.display = 'none';
+  lembar(`<h3>Yakin keluar aplikasi?</h3>${n ? `<div class="awas tunggu">⏳ ${n} order belum terkirim</div>` : ''}
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn2" style="flex:1;padding:16px" id="kKeluar">Keluar</button><button class="big" style="flex:1;margin:0" data-tutup>Stay</button></div>`,
+    el => { el.dataset.tanya = 1; el.querySelector('#kKeluar').onclick = e => {
+      e.stopPropagation(); el.remove(); _lepas = true; $('selesai').classList.remove('hidden');   // aplikasi web tidak selalu boleh menutup dirinya sendiri
+      if (_langkah) history.go(-_langkah); else { window.close(); history.back(); }
+    }; });
+}
+const batalKeluar = () => { _lepas = false; $('selesai').classList.add('hidden'); };
+$('bStay').onclick = batalKeluar;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && _lepas) batalKeluar(); });   // dibuka lagi
 
 /* ---------------- toko hari ini ---------------- */
 const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
@@ -435,7 +500,7 @@ function tidakOrder(c, lalu) {
 
 /* ---------------- beranda ---------------- */
 function home() {
-  const m = $('main'), h = hariIni(), aku = antreku().filter(p => !p._err), gagal = antreku().filter(p => p._err);   // gagal = ditolak server, tidak terkirim sendiri
+  const m = $('h_home'), h = hariIni(), aku = antreku().filter(p => !p._err), gagal = antreku().filter(p => p._err);   // gagal = ditolak server, tidak terkirim sendiri
   const order = RIWAYAT.filter(o => o.tgl === h && !o.batal).length + aku.filter(p => wit(p._at).toISOString().slice(0, 10) === h).length;
   const hi = tokoHariIni(), beres = hi.filter(x => x.s).length;
   const pct = PCP && PCP.target > 0 ? Math.round(PCP.sales / PCP.target * 100) : null;
@@ -453,7 +518,7 @@ function home() {
     </div>
     <div class="daftar" id="lHari"><div class="sec">🛵 ${HARI[hariKe()].toUpperCase()}${hi.length ? ` · <span style="color:${beres === hi.length ? 'var(--green)' : 'var(--text)'}">${beres}/${hi.length} toko</span>` : ''}</div>${!TOKO ? '<div class="kosong">⏳ Memuat…</div>'
       : hi.length ? hi.map(x => barisToko(x.t, x.s, true)).join('') : `<div class="kosong">${hariKe() ? 'Belum ada jadwal toko hari ini' : 'Libur 😴'}</div>`}</div>
-    <div class="muted" style="text-align:center;font-size:12px">${document.documentElement.dataset.ukur}<br>${PAKET_AT ? 'data ' + tgl(new Date(PAKET_AT).toISOString()) + ' ' + jam(PAKET_AT) + (Date.now() - PAKET_AT > 12 * 3600e3 ? ' 📴' : '') : ''}</div>
+    <div class="muted" style="text-align:center;font-size:12px">${document.documentElement.dataset.ukur}<br>${PAKET_AT ? 'data ' + tgl(new Date(PAKET_AT).toISOString()) + ' ' + jam(PAKET_AT) + (Date.now() - PAKET_AT > 12 * 3600e3 ? ' 📴' : '') : ''}${GALAT ? `<br><span style="color:var(--red)">⚠ data terbaru gagal dimuat: ${esc(/abort|fetch/i.test(GALAT) ? 'tidak ada sinyal' : /statement timeout/i.test(GALAT) ? 'server lambat' : GALAT)}</span>` : ''}</div>
     <div class="tempel"><button class="big" id="bOrder">➕ Toko luar jadwal</button></div>
   </div>`;
   $('bOrder').onclick = mulaiOrder;
@@ -507,7 +572,7 @@ function hariKerja() {                            // hari kerja ke-x dari y (Min
 /* ---------------- 📈 pencapaian: semua KPI bulan ini + insentif (hitungan dari server) ---------------- */
 const BUKA = new Set();                           // kartu yang rinciannya sedang terbuka
 function capai() {
-  const m = $('main'), i = insIni(), hk = hariKerja(), bln = hariIni().slice(0, 7);
+  const m = $('h_capai'), i = insIni(), hk = hariKerja(), bln = hariIni().slice(0, 7);
   const pcp = PCP && (PCP.bulan || '').slice(0, 7) === bln ? PCP : null, h = i ? i.hasil : null;
   const tahan = i ? i.nota.filter(n => n.tahan) : [], telat = (TOKO || []).flatMap(notaku);
   const belum = (TOKO || []).filter(t => (t.hr || []).length && !(t.akhir && t.akhir.slice(0, 7) === bln));
@@ -559,7 +624,7 @@ function bukaTelat() {
   if (!a.length) return toast('🟢 Tidak ada nota kamu yang lewat jatuh tempo');
   const h = hariKe(), hi = a.filter(x => (x.t.hr || []).includes(h)), lain = a.filter(x => !hi.includes(x)), L = $('layer');
   const toko = ({ t, jt }) => `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(t.c)}${tagJanji(t)}</b>${jt.length > 1 ? `<b style="white-space:nowrap">${rp(jml(jt))}</b>` : ''}</div><div class="nota">${jt.map(n =>
-      `<div class="nt nt-${n.br}"><span>${esc(n.inv)}</span><span>JT ${tgl(n.jt)}</span><span class="hr">${n.lewat} hr</span><b>${rp(n.sisa)}</b></div>`).join('')}</div></div>`;
+      `<div class="nt nt-${n.br}"><span>${esc(n.inv)}${n.div ? `<br><small style="white-space:normal"><b style="text-align:left">${esc(n.div)}</b></small>` : ''}</span><span>JT ${tgl(n.jt)}</span><span class="hr">${n.lewat} hr</span><b>${rp(n.sisa)}</b></div>`).join('')}</div></div>`;
   const grup = (nm, x) => x.length ? `<div class="card" style="margin-bottom:12px"><div style="font-weight:800;font-size:14px;color:var(--muted)">${nm}</div>${x.map(toko).join('')}</div>` : '';
   L.innerHTML = `<div class="full"><header><button class="back" id="xJt">←</button><div class="t">🧾 Nota telat</div></header>
     <div style="flex:1;overflow-y:auto"><div class="pad">
@@ -598,7 +663,7 @@ function pilihToko(t) {
   const jb = butuhJanji(t), lalu = janjiKu(t), h = hariIni(); let pilih = null;
   if (!t.jt.length && !t.lim && !jb) return bukaBarang(t);
   lembar(`<h3>🔴 ${esc(t.c)}</h3>${t.lim ? `<div class="kurang no" style="margin-bottom:8px">🚫 Ditolak karena limit ${tgl(t.lim)} — tanya kantor dulu</div>` : ''}${t.jt.length ? '<div class="muted" style="margin-bottom:6px">Nota lewat jatuh tempo:</div>' : ''}
-    ${t.jt.map(n => `<div class="det"><div><b><span class="br br-${n.br}">${n.br}</span> ${esc(n.inv)}</b><span class="jt">${n.lewat} hr</span></div><div><span class="muted">JT ${tgl(n.jt)}</span><b>${rp(n.sisa)}</b></div></div>`).join('')}
+    ${t.jt.map(n => `<div class="det"><div><b><span class="br br-${n.br}">${n.br}</span> ${esc(n.inv)}</b><span class="jt">${n.lewat} hr</span></div><div><span class="muted">${n.div ? `<b style="color:var(--ink,#1c1917)">${esc(n.div)}</b> · ` : ''}JT ${tgl(n.jt)}</span><b style="white-space:nowrap">${rp(n.sisa)}</b></div></div>`).join('')}
     <div style="position:sticky;bottom:-16px;background:#fff;margin:12px -16px -16px;padding:12px 16px 16px;border-top:1px solid var(--line)">
       ${jb ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="flex:1"><b>📅 Janji bayar tgl?</b>${lalu ? `<div style="margin-top:4px"><span class="jt">📅 ✗ ${tgl(lalu)}</span></div>` : ''}</div><button class="jb" id="isiJb">📅 Isi</button></div>` : ''}
       <div style="display:flex;gap:10px"><button class="btn2" style="flex:1" data-tutup>Batal</button>${jb && (AKUN.full || AKUN.lewat_maks) ? `<button class="btn2" style="flex:1;white-space:nowrap" id="lJb" title="Sisa lewati bulan ini" ${AKUN.full || sisaLewat() ? '' : 'disabled'}>Lewati${AKUN.full ? '' : ` ${sisaLewat()}x`}</button>` : ''}<button class="big" style="flex:2;margin:0" id="lanjut" ${jb ? 'disabled' : ''}>${jb ? 'Lanjut ▶' : 'Lanjut order'}</button></div></div>`,
@@ -797,7 +862,7 @@ let QR = '', R30 = false;                         // R30 = tampilkan 30 hari (ba
 const hariLalu = n => new Date(Date.parse(hariIni() + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
 const belumProses = o => !o.batal && (o.bagian || []).some(g => g.status === 'BARU');
 async function riwayat(ambil) {
-  const m = $('main');
+  const m = $('h_riwayat');
   if (!$('lRiw')) {
     m.innerHTML = '<div class="cari"><input id="qRiw" placeholder="Search..." autocomplete="off" inputmode="search"></div><div class="pad" id="lRiw"></div>';
     $('qRiw').value = QR; $('qRiw').oninput = () => { QR = $('qRiw').value; riwayat(); };
@@ -845,15 +910,17 @@ async function riwayat(ambil) {
           ${(o.fokus || []).filter(f => f.jawab === 'TOLAK').map(f => `<div><span>🎯 ${esc(f.name || f.code)}</span><span style="color:var(--red)">✗ ${esc((f.alasan || '').toLowerCase())}</span></div>`).join('')}
           ${o.ket ? `<div><span class="muted">✎ ${esc(o.ket)}</span></div>` : ''}</div></div>`;
     }).join('');
-    el.innerHTML = (antre + isi || `<div class="kosong">${kata.length ? 'Tidak ketemu' : `Belum ada order ${R30 ? 30 : 14} hari terakhir`}</div>`)
+    const html = (antre + isi || `<div class="kosong">${kata.length ? 'Tidak ketemu' : `Belum ada order ${R30 ? 30 : 14} hari terakhir`}</div>`)
       + (kata.length ? '' : `<button class="btn2" style="width:100%" id="b30">${R30 ? '▲ 14 hari saja' : `📅 Lihat 30 hari${n30.length > n14.length ? ` (+${n30.length - n14.length})` : ''}`}</button>`);
+    if (el._h === html) return;                    // tidak ada yang berubah → jangan digambar ulang (rincian tetap terbuka)
+    el._h = html; el.innerHTML = html;
     if ($('b30')) $('b30').onclick = () => { R30 = !R30; gambar(); if (!R30) m.scrollTop = 0; };
     m.querySelectorAll('[data-batal]').forEach(b => b.onclick = async e => { e.stopPropagation();
       if (!confirm('Batalkan order ini?')) return;
       b.disabled = true;
       try { const r = await rpc('sa_order_batal', { p_id: +b.dataset.batal }); RIWAYAT = RIWAYAT.map(o => o.id === r[0].id ? r[0] : o); toast('🗑 Order dibatalkan'); muatPaket(); }
       catch (x) { toast(x.message, true); try { RIWAYAT = await rpc('sa_order_list'); } catch (y) {} }
-      gambar(); });
+      el._h = ''; gambar(); });
     m.querySelectorAll('[data-baiki]').forEach(b => b.onclick = e => { e.stopPropagation();   // ditolak server → buka lagi isinya
       const p = ANTRE.find(x => x.client_id === b.dataset.baiki);
       DRAF[kDraf(p.customer)] = { client_id: p.client_id, customer: p.customer, keterangan: p.keterangan, q: p._q || {}, tolak: p._tolak || {}, at: Date.now() }; ls.set('sa_draf', DRAF);
