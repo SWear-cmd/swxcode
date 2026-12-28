@@ -573,6 +573,8 @@
         <input id="thr_q" placeholder="Search..." oninput="renderThr()" style="min-width:200px">
         <span class="muted" id="thr_info"></span>
         <button class="secondary" id="thr_addbtn" style="margin-left:auto;display:none" onclick="thrHOpen()">+ Karyawan Harian</button>
+        <button class="secondary" id="thr_csvbtn" onclick="thrExportCSV()" title="Karyawan bulanan metode Payroll → file CSV bank per cabang">⬇ CSV Payroll</button>
+        <button class="secondary" id="thr_pdfbtn" onclick="thrExportPDF()" title="Tunai → 2 file PDF: karyawan bulanan & karyawan harian, dengan total">⬇ PDF Tunai</button>
         <button id="thr_ajubtn" onclick="thrAjuOpen()">Ajukan THR</button>
       </div>
       <p class="muted" id="thr_rule">Masa kerja ≥ 12 bulan = 1 × UMR. Di bawah 12 bulan = (hari kerja ÷ 30, dibulatkan ke bawah) ÷ 12 × UMR. Kelompok Kristen termasuk Katolik.</p>
@@ -1023,7 +1025,7 @@ function renderIssueAdmin(){
   : '<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">Tidak ada data ✓</td></tr>';
 }
 
-// Jabatan yang boleh tampil di Rincian Gajian & Slip
+// Jabatan yang boleh tampil di Rincian Gajian & Slip. Pembatasan PIN HRD yang sebenarnya di server: _payroll_hrd_boleh (sql/hrd_tutup_gaji.sql)
 const HRD_JABATAN = new Set(['ADMIN','KANVAS','KOLEKTOR','SALES','SOPIR','SOPIR KANVAS']);
 function jabOK(j){ return HRD_JABATAN.has(String(j||'').trim().toUpperCase().replace(/\s+/g,' ')); }
 
@@ -1065,7 +1067,7 @@ async function loadPayroll(){
   if (error) { toast('Gagal load: '+error.message); return; }
   // HRD: tunjangan disembunyikan & dianggap 0 -> total pendapatan & take home dikurangi tunjangan
   if (!Object.keys(bankMap).length) await loadBank();
-  window._payrollData = (data || []).filter(r => jabOK(r.jabatan)).map(withBank).map(r => {
+  window._payrollData = (data || []).filter(r => !r.sembunyi && jabOK(r.jabatan)).map(withBank).map(r => {
     const tj = Number(r.tunjangan_tetap || 0);
     return { ...r, tunjangan_tetap: 0,
       total_pendapatan: Number(r.total_pendapatan || 0) - tj,
@@ -1198,7 +1200,7 @@ async function showPenaltyDetail(empId, type){
     document.getElementById('dt_body').innerHTML = manual ? '' : rows.map(x => `<tr><td>${fmtD(x.tanggal)}</td><td class="neg">tidak ada finger masuk & pulang</td></tr>`).join('');
   }
   document.getElementById('dt_note').textContent = manual
-    ? 'Karyawan Sentani: diinput manual (tab Absensi Sentani), tidak ada rincian per tanggal.'
+    ? 'Karyawan Sentani: diinput manual (periode lama), tidak ada rincian per tanggal.'
     : (type==='ABSENT'
         ? `Angka di tabel (${r.days_absent}) = alpha fingerprint − Rute Arso/Sarmi − Ijin/Sakit/Cuti + Alpha Manual (tab Ijin HRD).`
         : `Angka di tabel (${r.days_late}) dari fingerprint; denda sudah dikurangi Izin Telat di tab Ijin HRD.`);
@@ -1244,7 +1246,7 @@ async function slipRefresh(){
   if (error) { toast('Gagal load: '+error.message); return; }
   // HRD: tunjangan disembunyikan & dianggap 0
   if (!Object.keys(bankMap).length) await loadBank();
-  window._slipData = (data || []).filter(r => jabOK(r.jabatan)).map(withBank).map(r => {
+  window._slipData = (data || []).filter(r => !r.sembunyi && jabOK(r.jabatan)).map(withBank).map(r => {
     const tj = Number(r.tunjangan_tetap || 0);
     return { ...r, tunjangan_tetap: 0,
       total_pendapatan: Number(r.total_pendapatan || 0) - tj,
@@ -1294,13 +1296,7 @@ async function renderSlip(empId){
   const n = v => Math.round(Number(v||0));
   const rp = v => n(v) ? numID(v) : '-';
   const line = (label, v, qty, sfx) => `<tr><td>${label}${qty ? ` (${qty}${sfx||''})` : ''}</td><td class="num">${rp(v)}</td></tr>`;
-  // jumlah nota batal = potongan / tarif nota batal
-  let notaQty = 0;
-  if (n(r.pot_nota_batal)) {
-    const { data: mr } = await sb.rpc('get_manual_rates', { p_pin: PIN });
-    const rate = Number((mr||{}).nota_batal_rate||0);
-    if (rate > 0) notaQty = Math.round(n(r.pot_nota_batal) / rate);
-  }
+  const notaQty = n(r.pot_nota_batal) ? n(r.nota_qty) : 0;   // jumlah nota dari server
   const inc = [['Gaji Pokok','base_salary'],['Uang Makan','uang_makan', n(r.days_present)],['Bensin','total_bensin'],
     ['Service','service'],['Pulsa','pulsa'],['Bonus Rit','bonus_rit']];
   const ded = [['Alpha','pot_alpha', n(r.days_absent),' x'],['Tidak Absen Pulang','pot_tdk_pulang', cnt.pulang,' x'],['Telat / Tdk Absen Pagi','pot_telat', n(r.days_late),' x'],['Bon / Cicilan Hutang','total_debt_deduction'],
@@ -1312,6 +1308,7 @@ async function renderSlip(empId){
     <div>
       <h2>SLIP GAJI</h2>
       <div class="muted" style="color:#444">Periode ${period}</div>
+      ${r.terkunci === false ? '<div style="color:#dc2626;font-weight:700">DRAF — gaji belum dikunci</div>' : ''}
       <table class="slip-info" style="margin-top:8px">
         <tr><td style="width:90px">Nama</td><td>: <b>${acEsc(r.name)}</b></td></tr>
         <tr><td>Jabatan</td><td>: ${acEsc(r.jabatan||'-')}</td></tr>
@@ -1743,10 +1740,12 @@ async function kySave(){
     }
   }
   // HRD.html: edit hanya kirim kolom yang boleh diubah
-  let ktpData = null;
+  let ktpData = null, cabangBaru = null;
   if (!KY_PAYROLL && kyEditId) {
     ktpData = {}; KY_HRD_KTP.forEach(k => ktpData[k] = emp[k]);
-    const allow = ['cabang','sub_divisi','jenis_kelamin','metode_bayar','no_rek','nama_rek','aktif','jht_yn','bpjs_yn','bpjs_kes_kali'];
+    // cabang disimpan lewat RPC sendiri (hrd_set_cabang)
+    if (emp.cabang && kyOld && emp.cabang !== String(kyOld.cabang||'').trim().toUpperCase()) cabangBaru = emp.cabang;
+    const allow = ['sub_divisi','jenis_kelamin','metode_bayar','no_rek','nama_rek','aktif','jht_yn','bpjs_yn','bpjs_kes_kali'];
     Object.keys(emp).forEach(k => { if (!allow.includes(k)) delete emp[k]; });
   }
   const file = document.getElementById('ky_ktp').files[0];
@@ -1759,6 +1758,10 @@ async function kySave(){
     }
     const { data: id, error } = await getSupabase().rpc('save_employee_hrd', { p_pin: PIN, p_id: kyEditId, p_data: emp });
     if (error) throw error;
+    if (cabangBaru) {
+      const r = await getSupabase().rpc('hrd_set_cabang', { p_pin: PIN, p_id: kyEditId, p_cabang: cabangBaru });
+      if (r.error) throw new Error('cabang belum berubah. ' + (r.error.code === 'PGRST202' ? 'Run sql/hrd_ubah_cabang.sql dulu' : r.error.message));
+    }
     let msg = kyEditId ? 'Karyawan diperbarui' : 'Karyawan ditambahkan';
     if (file) {
       try { await kyUpload(id, file); msg += ' + foto KTP'; }
@@ -2057,7 +2060,7 @@ function thrSub(t){
   thrTab = t;
   document.querySelectorAll('#tab-thr .subnav button').forEach(b => b.classList.toggle('active', b.dataset.thr === t));
   document.getElementById('thr_addbtn').style.display = t === 'HARIAN' ? '' : 'none';
-  document.getElementById('thr_ajubtn').style.display = (t === 'HARIAN' || t === 'AUDIT') ? 'none' : '';
+  ['thr_ajubtn','thr_csvbtn','thr_pdfbtn'].forEach(id => document.getElementById(id).style.display = (t === 'HARIAN' || t === 'AUDIT') ? 'none' : '');
   renderThr();
 }
 async function loadThr(){
@@ -2074,7 +2077,8 @@ async function loadThr(){
   ]);
   if (e.error) { toast('Gagal load karyawan: ' + e.error.message); return; }
   if (h.error) toast('Gagal load THR (sudah run sql/thr.sql?): ' + h.error.message);
-  THR.all = e.data || [];
+  try { if (!Object.keys(bankMap).length) await loadBank(); } catch(_) {}
+  THR.all = (e.data || []).map(withBank);
   THR.emps = THR.all.filter(x => x.aktif !== false);
   THR.harian = h.error ? [] : (h.data || []);
   THR.aju = a.error ? [] : (a.data || []);
@@ -2087,6 +2091,7 @@ function thrRows(kel){
   const rows = THR.emps.filter(e => thrKel(e.agama) === kel).map(e => {
     const m = thrMasa(e.tanggal_masuk, tgl);
     return { nama: e.nama, cabang: e.cabang || '', jabatan: e.jabatan || '', agama: String(e.agama||'').toUpperCase(),
+      metode: payMethod(e), no_rek: e.no_rek || '', nama_rek: e.nama_rek || '',
       tgl_masuk: e.tanggal_masuk ? String(e.tanggal_masuk).slice(0,10) : '', m, thr: thrHitung(m, umr), harian: false };
   }).sort((a,b) => String(a.cabang).localeCompare(b.cabang) || String(a.nama).localeCompare(b.nama));
   THR.harian.filter(h => h.agama === kel).forEach(h => rows.push({ hid: h.id, nama: h.nama,
@@ -2159,6 +2164,94 @@ function renderThr(){
     <td class="num"><b>${numID(r.thr)}</b></td></tr>`).join('')
     + (rows.length ? `<tr class="foot"><td></td><td>TOTAL</td><td colspan="6"></td><td class="num">${numID(tot)}</td></tr>`
       : '<tr><td colspan="9" class="muted">Tidak ada karyawan.</td></tr>');
+}
+// ---- export: CSV payroll (bulanan metode PAYROLL) & PDF tunai (bulanan / harian dipisah) ----
+// Format CSV sama dengan Payroll.html exportPayrollCSV (39 kolom, J = no rek, K = nama rek, V = nilai)
+const THR_SRC_REK = { KSI: '3554189591', DAF: '3679651020' };
+function thrDl(name, content, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function thrCekExport(){
+  if (!window._thrLoaded) { toast('Data belum dimuat'); return null; }
+  if (!thrUmr()) { toast('Isi UMR dulu'); return null; }
+  const merah = thrAudit().filter(x => x.lvl === 'red' && x.kel.split(' + ').includes(thrNmKel(thrTab)) && x.blokir);
+  if (merah.length) { toast(`Tidak bisa export: ${merah.length} anomali merah. Perbaiki dulu, lihat tab Audit.`); thrSub('AUDIT'); return null; }
+  return thrRows(thrTab).filter(r => r.thr > 0);
+}
+function thrExportCSV(){
+  const all = thrCekExport(); if (!all) return;
+  const rows = all.filter(r => !r.harian && r.metode === 'PAYROLL');
+  const bad = rows.filter(r => !String(r.no_rek).replace(/\D/g,'') || !String(r.nama_rek).trim());
+  const ok = rows.filter(r => !bad.includes(r));
+  if (!ok.length) { toast('Tidak ada karyawan Payroll dengan rekening lengkap'); return; }
+  const groups = {};
+  ok.forEach(r => { const c = String(r.cabang||'').toUpperCase(); (groups[c] = groups[c] || []).push(r); });
+  let fallback = '';
+  const noSrc = Object.keys(groups).filter(c => !THR_SRC_REK[c]);
+  if (noSrc.length) {
+    fallback = (prompt(`Rekening sumber (rekening perusahaan) untuk cabang ${noSrc.join(', ')}:`) || '').replace(/\D/g,'');
+    if (!fallback) { toast('Export dibatalkan — rekening sumber belum diisi'); return; }
+  }
+  const nm = thrNmKel(thrTab), y = val('thr_year');
+  const plan = Object.entries(groups).map(([c, list]) =>
+    `- ${c}: ${list.length} org · ${numID(list.reduce((s,r) => s + r.thr, 0))} · dari rek ${THR_SRC_REK[c] || fallback}`).join('\n');
+  if (!confirm(`Export CSV payroll THR ${nm} ${y} (1 file per cabang):\n${plan}` +
+      (bad.length ? `\n\n${bad.length} karyawan Payroll dilewati (rekening belum lengkap — isi di Data Karyawan):\n` + bad.slice(0,15).map(r => `- ${r.nama}`).join('\n') : '') +
+      '\n\nLanjut?')) return;
+  const COLS = 39, clean = v => String(v).replace(/[,"\r\n]/g,' ').trim();
+  const line = cells => { const a = Array(COLS).fill(''); Object.entries(cells).forEach(([i,v]) => a[i] = v); return a.join(','); };
+  Object.entries(groups).forEach(([c, list], i) => {
+    const src = THR_SRC_REK[c] || fallback;
+    const out = [ line({0:'H', 3:'S', 4:'Y'}) ];
+    list.forEach(r => out.push(line({ 0:'D', 1:'HYR', 3:src, 4:'GAJI',
+      9: String(r.no_rek).replace(/\D/g,''), 10: clean(r.nama_rek), 17:'THR', 21: String(Math.round(r.thr)), 30:'Y', 35:'2150' })));
+    setTimeout(() => thrDl(`THR_Payroll_${nm}_${y}_${c}.csv`, out.join('\r\n') + '\r\n', 'text/csv'), i * 400);
+  });
+  toast(`${ok.length} baris payroll THR diexport dalam ${Object.keys(groups).length} file`);
+}
+function thrLoadJs(src){ return new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = () => no(new Error('Gagal memuat ' + src)); document.head.appendChild(t); }); }
+async function thrExportPDF(){
+  const all = thrCekExport(); if (!all) return;
+  const bul = all.filter(r => !r.harian && r.metode !== 'PAYROLL'), har = all.filter(r => r.harian);
+  if (!bul.length && !har.length) { toast('Tidak ada THR tunai'); return; }
+  try {
+    if (!window.jspdf) await thrLoadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    if (!window.jspdf.jsPDF.API.autoTable) await thrLoadJs('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+  } catch (e) { toast(e.message); return; }
+  const nm = thrNmKel(thrTab), y = val('thr_year');
+  const masa = r => r.m ? (r.m.bulan >= 12 ? '12/12' : r.m.bulan + '/12') : '-';
+  const buat = (judul, list, bagianCol, file) => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const tot = list.reduce((s,r) => s + r.thr, 0);
+    doc.setFontSize(13); doc.setFont(undefined, 'bold'); doc.text(judul, 14, 15);
+    // urut per kelompok (cabang / bagian), subtotal tiap kelompok
+    const grp = {};
+    list.forEach(r => { const g = r.cabang || '-'; (grp[g] = grp[g] || []).push(r); });
+    const body = []; let no = 0, span = bagianCol ? 6 : 5;
+    Object.keys(grp).sort().forEach(g => {
+      grp[g].sort((p,q) => String(p.nama).localeCompare(q.nama)).forEach(r => body.push([++no, r.nama, g, ...(bagianCol ? [r.jabatan] : []), r.tgl_masuk ? bpDm(r.tgl_masuk) + ' ' + r.tgl_masuk.slice(0,4) : '-', masa(r), numID(r.thr), '']));
+      if (Object.keys(grp).length > 1) body.push([{ content: `Subtotal ${g} (${grp[g].length} org)`, colSpan: span, styles: { fontStyle: 'bold', halign: 'right', fillColor: [246,248,250] } },
+        { content: numID(grp[g].reduce((s,r) => s + r.thr, 0)), styles: { fontStyle: 'bold', halign: 'right', fillColor: [246,248,250] } }, { content: '', styles: { fillColor: [246,248,250] } }]);
+    });
+    body.push([{ content: 'TOTAL', colSpan: span, styles: { fontStyle: 'bold', halign: 'right' } }, { content: numID(tot), styles: { fontStyle: 'bold', halign: 'right' } }, '']);
+    doc.autoTable({ startY: 21, head: [['No', 'Nama', bagianCol ? 'Cabang' : 'Bagian', ...(bagianCol ? ['Jabatan'] : []), 'Tgl Masuk', 'Masa', 'THR (Rp)', 'Tanda Tangan']],
+      body, theme: 'grid', styles: { fontSize: 8.5, cellPadding: 1.8, minCellHeight: 8, valign: 'middle' },
+      headStyles: { fillColor: [40,40,40] },
+      columnStyles: { 0: { halign: 'right', cellWidth: 9 }, [span]: { halign: 'right', cellWidth: 26 }, [span + 1]: { cellWidth: 30 } },
+      didDrawPage: d => { doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.text(`Hal ${doc.internal.getNumberOfPages()}`, 196, 290, { align: 'right' }); } });
+    let yy = doc.lastAutoTable.finalY + 14;
+    if (yy > 255) { doc.addPage(); yy = 25; }
+    doc.setFontSize(9);
+    [['Dibuat (HRD)', 14], ['Diperiksa', 80], ['Disetujui', 146]].forEach(([t, x]) => { doc.text(t, x, yy); doc.text('(.............................)', x, yy + 22); });
+    doc.save(file);
+  };
+  let n = 0;
+  if (bul.length) { buat(`THR ${nm} ${y} — TUNAI Karyawan Bulanan`, bul, true, `THR_Tunai_Bulanan_${nm}_${y}.pdf`); n++; }
+  if (har.length) setTimeout(() => buat(`THR ${nm} ${y} — TUNAI Karyawan Harian`, har.map(r => ({ ...r, cabang: r.cabang === 'MOBIL' ? 'Karyawan Mobil' : 'Karyawan Gudang' })), false, `THR_Tunai_Harian_${nm}_${y}.pdf`), 400), n++;
+  toast(`${n} file PDF tunai dibuat` + (!bul.length ? ' (tidak ada tunai bulanan)' : '') + (!har.length ? ' (tidak ada karyawan harian)' : ''));
 }
 // ---- audit anomali THR ----
 function thrNmKel(k){ return k === 'ISLAM' ? 'Islam' : k === 'KRISTEN' ? 'Kristen' : k; }
