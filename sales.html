@@ -15,7 +15,7 @@
 <script>
 // Chrome HP mode "Situs desktop" mengabaikan ukuran layar HP (halaman jadi ±980px, tulisan kecil sekali)
 // → diperbesar sendiri supaya sama dengan tampilan HP. Kelas .sempit = layar HP (pengganti @media max-width:640px)
-const VERSI = '28-Des w';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
+const VERSI = '29-Des b';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
 function ukurLayar() {
   const h = document.documentElement, w = window.innerWidth, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
   const sentuh = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
@@ -115,9 +115,10 @@ ukurLayar(); addEventListener('resize', ukurLayar);
   .brg.tolak{background:#f5f5f4;opacity:.75}
   .brg .atas{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
   .brg .nm{font-weight:600;line-height:1.25;flex:1;min-width:0}
-  .brg .kn{display:grid;grid-template-columns:170px 130px 40px 100px 36px;align-items:baseline;column-gap:5px;flex-shrink:0;font-size:12px;color:var(--muted);white-space:nowrap}
+  .brg .kn{display:grid;grid-template-columns:170px 130px 40px 190px 36px;align-items:baseline;column-gap:5px;flex-shrink:0;font-size:12px;color:var(--muted);white-space:nowrap}
   .brg .kn b{font-size:18px;font-weight:800;color:var(--text)}
   .brg .kn b.habis{font-size:15px;color:var(--red)}
+  .brg .kn b.lkE{color:#0f766e}.brg .kn b.lkA{color:#b45309}.brg .kn b.lkS{color:#7c3aed}   /* lokasi stok */
   .brg .kn .dv{overflow:hidden;text-overflow:ellipsis}
   .brg .kn .ak{text-align:right;font-variant-numeric:tabular-nums}
   .brg .kn .hb{grid-column:span 2;text-align:right}
@@ -131,6 +132,7 @@ ukurLayar(); addEventListener('resize', ukurLayar);
   .sempit .brg .kn b{font-size:16px}
   .sempit .brg .kn span+.ak,.sempit .brg .kn .hb{margin-left:10px}
   .sempit .brg .kn .dv+.ak{margin-left:0}
+  .sempit .brg .kn:has(.lok){flex-wrap:wrap}.sempit .brg .kn .hb.lok{order:10;flex-basis:100%;margin-left:0;text-align:left}   /* 2 lokasi = baris sendiri */
   .sempit .brg .kn .dv{order:9;margin-left:auto;min-width:0}
   .brg .info{font-size:13px;color:var(--muted);margin:2px 0 8px}
   .qrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -717,19 +719,28 @@ async function bukaBarang(t) {
   gambarBarang(); hitung();
 }
 const stokBesar = b => b.stok == null || !(b.ib > 0) ? null : Math.floor(b.stok / b.ib);
+// stok DAF per lokasi: E = Entrop, A = Abe, S = Sentani (`sl` dari server). E selalu tampil, A / S hanya kalau ada isi
+function stokLokasi(b) {
+  if (!b.sl || !(b.ib > 0)) return null;
+  const jml = p => { p = Math.max(0, +p || 0); const n = Math.floor(p / b.ib), k = !n && b.sk && b.ik > 0 ? Math.floor(p / b.ik) : 0;
+    return n ? [n, b.sb] : k ? [k, b.sk] : null; };      // kurang dari 1 satuan besar → satuan kecil
+  const l = ['E', 'A', 'S'].map(k => [k, jml(b.sl[k])]);
+  if (!l.some(x => x[1])) return '<b class="habis">stok habis</b>';
+  return l.filter(x => x[0] === 'E' || x[1]).map(([k, v]) => `<b class="lk${k}">${k}</b> = ${v ? `<b>${v[0].toLocaleString('id-ID')}</b> ${esc(v[1] || '')}` : '<b style="color:var(--red)">0</b>'}`).join(' | ');
+}
 function gambarBarang() {
   const q = $('qBrg').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const ok = b => q.every(w => b.name.toLowerCase().includes(w));
   const fk = O.brg.filter(b => b.fokus && ok(b)), biasa = O.brg.filter(b => !b.fokus && b.n > 0 && ok(b)), lain0 = O.brg.filter(b => !b.fokus && !b.n && ok(b));
   const lain = lain0.filter((b, i) => i < 60 || O.q[kb(b)]);   // daftar panjang bikin HP berat → sisanya lewat Search
   const kartu = b => {
-    const q = O.q[kb(b)] || {}, s = stokBesar(b), tol = O.tolak[kb(b)];
+    const q = O.q[kb(b)] || {}, s = stokBesar(b), lok = stokLokasi(b), tol = O.tolak[kb(b)];
     const isi = (q.qb || 0) + (q.qk || 0) > 0;
     return `<div class="brg ${b.fokus ? 'fokus' : ''} ${isi ? 'isi' : ''} ${tol && !isi ? 'tolak' : ''}" data-k="${esc(kb(b))}">
       <div class="atas"><div class="nm"><div class="nb ${b.name.length > 40 ? 'pj2' : b.name.length > 34 ? 'pj' : ''}">${b.fokus ? '🎯 ' : ''}${esc(b.name)}</div>${b.n ? `<div class="info" style="margin:2px 0 0;font-weight:400">🔁 ${b.n}x, terakhir ${tgl(b.akhir)}</div>` : ''}</div>
         <div class="kn"><span class="dv"><span class="br br-${b.br}">${b.br}</span> ${esc(b.div || '')}</span>
           ${b.harga ? `<span class="ak"><b>${rp(b.harga)}</b></span><span>/${esc(b.sb || '?')}</span>` : '<span class="ak"><b style="color:var(--yellow)">harga ?</b></span><span></span>'}
-          ${s == null ? '<span class="hb">stok ?</span>' : s <= 0 ? '<span class="hb"><b class="habis">stok habis</b></span>' : `<span class="ak">stok <b>${s.toLocaleString('id-ID')}</b></span><span>${esc(b.sb || '')}</span>`}</div></div>
+          ${lok ? `<span class="hb${lok.includes(' | ') ? ' lok' : ''}">${lok}</span>` : s == null ? '<span class="hb">stok ?</span>' : s <= 0 ? '<span class="hb"><b class="habis">stok habis</b></span>' : `<span class="ak">stok <b>${s.toLocaleString('id-ID')}</b></span><span>${esc(b.sb || '')}</span>`}</div></div>
       <div class="qrow">${step(b.code, 'qb', q.qb, b.sb)}${b.sk && b.ik > 0 && (b.sk !== b.sb || b.ik !== b.ib || q.qk) ? step(b.code, 'qk', q.qk, b.sk) : ''}</div>
       ${b.fokus && !isi && b.sudah ? '<div class="info" style="margin:6px 0 0">✓ sudah ditawarkan minggu ini</div>' : b.fokus && !isi ? `<div class="alasan">${[['MAHAL','💰 Mahal'],['STOK MASIH','📦 Stok masih'],['TIDAK LAKU','🚫 Tidak laku']].map(([v, l]) =>
           `<button data-al="${v}" class="${tol === v ? 'on' : ''}">✗ ${l}</button>`).join('')}</div>` : ''}
