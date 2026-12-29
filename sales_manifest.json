@@ -5,8 +5,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f5f4",
-  "theme_color": "#ea580c",
+  "background_color": "#e9eefb",
+  "theme_color": "#e6eefb",
   "icons": [
     { "src": "img/sales_icon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "img/sales_icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
