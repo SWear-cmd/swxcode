@@ -27,6 +27,10 @@
   .tabbar{display:flex;gap:8px;margin-bottom:16px;}
   .tab-pill{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
   .tab-pill.active{background:var(--teal);color:#062421;border-color:var(--teal);}
+  .pj-wrap{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .pj-wrap[hidden]{display:none;}
+  .pj-wrap:not([hidden]) + .month-sel{margin-left:0;}
+  .pj-info{font-size:12px;color:var(--muted);max-width:360px;text-align:right;}
   .tab-panel{display:none;}
   .tab-panel.active{display:block;}
   /* tab ORDER = sales_admin.html di dalam iframe, tinggi = sisa layar */
@@ -272,6 +276,7 @@
     <button class="tab-pill" data-tab="packing">PACKING LIST</button>
     <button class="tab-pill" data-tab="tracking">TRACKING</button>
     <button class="tab-pill" data-tab="boscek" style="display:none;">BOS CEK PL</button>
+    <span class="pj-wrap" id="pjWrap" hidden><span class="pj-info" id="pjInfo"></span><button class="btn" id="pjBtn" title="Tarik ulang Buku Penjualan DAF, ABP, KSI dari NexDist. Menunggu dulu kalau bot lain sedang jalan">⬇ Tarik PJ</button></span>
     <select class="month-sel" id="monthSel" title="Bulan (TGL REKAP) untuk Packing List & Tracking" style="display:none"></select>
   </div>
 
@@ -785,6 +790,8 @@
     trackingTabBtn.style.display = isRestrictedLabel() ? 'none' : '';
     document.querySelector('.tab-pill[data-tab="boscek"]').style.display = isBosFull() ? '' : 'none';
     document.querySelector('.tab-pill[data-tab="order"]').style.display = bolehOrder() ? '' : 'none';
+    document.getElementById('pjWrap').hidden = !bolehOrder();
+    if (bolehOrder()) pjCek();
     // if the currently active tab just got hidden, switch to an allowed one
     const activeBtn = document.querySelector('.tab-pill.active');
     if (activeBtn && activeBtn.style.display === 'none'){
@@ -816,6 +823,47 @@
       const sl = document.getElementById('orderSalah');      // merah = lembar no faktur salah
       sl.textContent = '⛔ ' + (e.data.salah || 0); sl.style.display = e.data.salah ? '' : 'none';
     }
+  });
+
+  // ---- ⬇ Tarik PJ: antrian ke bot_listener.py (tabel pj_job), bot menunggu script NexDist lain selesai dulu ----
+  let pjAktif = null, pjTimer = null;
+  const pjJam = s => new Date(s).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jayapura' });
+  function pjTampil(d){
+    const j = d.job, btn = document.getElementById('pjBtn'), info = document.getElementById('pjInfo');
+    const jalan = !!j && (j.status === 'ANTRE' || j.status === 'JALAN');
+    btn.disabled = jalan;
+    btn.textContent = !jalan ? '⬇ Tarik PJ' : j.status === 'ANTRE' ? '⏳ Antre' : '⬇ Menarik…';
+    let teks = '', merah = false;
+    if (jalan && !d.bot_hidup && j.status === 'ANTRE'){ teks = '⚠ Bot di PC tidak merespon'; merah = true; }
+    else if (jalan) teks = j.status === 'ANTRE' ? (j.pesan || 'menunggu bot') : 'mulai ' + pjJam(j.mulai);
+    else if (j && j.status === 'OK') teks = '✓ PJ ditarik ' + pjJam(j.selesai);
+    else if (j){ teks = '✗ ' + (j.pesan || 'gagal'); merah = true; }
+    if (!jalan && j && Date.now() - new Date(j.selesai) > 12 * 3600e3){ teks = ''; merah = false; }   // kabar lama tidak perlu
+    info.textContent = teks; info.style.color = merah ? 'var(--red)' : '';
+    if (pjAktif && j && pjAktif === j.id && j.status === 'OK'){      // baru selesai → langsung cek no faktur
+      kirimOrder({ type: 'order:segar' });
+      if (document.getElementById('tab-order').classList.contains('active')) refreshAll();
+      else info.textContent += ' · klik Refresh';                    // jangan ganggu yang sedang dicentang
+    }
+    pjAktif = jalan ? j.id : null;
+  }
+  async function pjCek(){
+    clearTimeout(pjTimer);
+    if (currentPin && bolehOrder()){
+      const { data, error } = await sb.rpc('pj_job_status', { p_pin: currentPin });
+      if (!error && data) pjTampil(data);
+    }
+    clearTimeout(pjTimer); pjTimer = setTimeout(pjCek, pjAktif ? 10000 : 60000);
+  }
+  document.getElementById('pjBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('pjBtn'); btn.disabled = true;
+    const { data, error } = await sb.rpc('pj_job_aju', { p_pin: currentPin });
+    if (error){
+      btn.disabled = false;
+      alert(/pj_job_aju/.test(error.message) ? 'Run sql/pj_job.sql di Supabase dulu' : error.message);
+      return pjCek();
+    }
+    pjTampil(data); clearTimeout(pjTimer); pjTimer = setTimeout(pjCek, 10000);
   });
 
   async function getPublicIp(){
