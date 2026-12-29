@@ -267,7 +267,7 @@
   </div>
 
   <div class="tabbar">
-    <button class="tab-pill" data-tab="order" style="display: none;">ORDER <span id="orderCount"></span></button>
+    <button class="tab-pill" data-tab="order" style="display: none;">ORDER <span id="orderCount"></span><span id="orderSalah" title="No faktur salah" style="display:none;margin-left:7px;background:#e0344f;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;"></span></button>
     <button class="tab-pill active" data-tab="invoice">INVOICE</button>
     <button class="tab-pill" data-tab="packing">PACKING LIST</button>
     <button class="tab-pill" data-tab="tracking">TRACKING</button>
@@ -811,7 +811,11 @@
   window.addEventListener('message', e => {
     if (!orderFrame || e.source !== orderFrame.contentWindow || !e.data) return;
     if (e.data.type === 'order:siap') kirimOrder({ type: 'order:pin', pin: currentPin });
-    if (e.data.type === 'order:baru') document.getElementById('orderCount').textContent = e.data.n ? '(' + e.data.n + ')' : '';
+    if (e.data.type === 'order:baru'){
+      document.getElementById('orderCount').textContent = e.data.n ? '(' + e.data.n + ')' : '';
+      const sl = document.getElementById('orderSalah');      // merah = lembar no faktur salah
+      sl.textContent = '⛔ ' + (e.data.salah || 0); sl.style.display = e.data.salah ? '' : 'none';
+    }
   });
 
   async function getPublicIp(){

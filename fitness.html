@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3A281C">
+<title>Latihan Harian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --ink:#241B14; --mut:rgba(36,27,20,.52); --line:rgba(36,27,20,.09);
+  --glass:rgba(255,248,240,.42); --edge:rgba(255,255,255,.55);
+  --acc:#F0612E; --hard:#E8452A; --calm:#4F7FE8; --steady:#3E9D7A; --restc:#E9A23B;
+  --onbg:#FFF6EE; --onbg-mut:rgba(255,246,238,.68);
+  --f:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#2B1E16}
+html,body{margin:0;min-height:100%;color:var(--ink);font:15px/1.45 var(--f)}
+body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+.bg{position:fixed;inset:-12%;z-index:-1;filter:blur(34px);
+  background:
+   radial-gradient(38% 32% at 18% 10%,#D9A67A 0,transparent 70%),
+   radial-gradient(34% 30% at 88% 22%,#8E5B3A 0,transparent 70%),
+   radial-gradient(46% 40% at 72% 82%,#E6C5A1 0,transparent 70%),
+   radial-gradient(40% 40% at 8% 72%,#5C3C28 0,transparent 70%),
+   radial-gradient(30% 26% at 48% 46%,#B9845B 0,transparent 70%),
+   linear-gradient(160deg,#4C3424,#2A1D15)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:540px;margin:0 auto;padding:0 14px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  border:1px solid var(--edge);border-radius:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 12px 32px rgba(30,14,4,.2)}
+
+/* header */
+header{position:sticky;top:0;z-index:20;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.hbar{display:flex;align-items:center;gap:8px;padding:8px;border-radius:30px}
+.nav-btn{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.5);font-size:20px;line-height:1}
+.nav-btn:disabled{opacity:.3}
+.day{flex:1;min-width:0;padding-left:4px}
+.day b{display:block;font-size:19px;line-height:1.1;letter-spacing:-.01em}
+.day small{color:var(--mut);font-size:13px}
+#go-today{border:0;background:var(--acc);color:#fff;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:700}
+.rings{display:flex;gap:4px}
+.ring{position:relative;width:46px;height:46px;border:0;background:none;padding:0;border-radius:50%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4.5}
+.ring .trk{stroke:rgba(36,27,20,.12)}
+.ring .val{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:119.4;transition:stroke-dashoffset .5s}
+.ring.m .val{stroke:var(--steady)}
+.ring .ic{position:absolute;inset:0;display:grid;place-items:center}
+.ring .ic svg{width:18px;height:18px;transform:none;stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#mini{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:8px 16px;border-radius:22px;border:0;background:rgba(36,27,20,.8);color:#fff;text-align:left;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#mini .mt{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#mini .mp{flex:1;font-size:13px;opacity:.8}
+#mini[data-t=hard]{background:rgba(232,69,42,.88)}#mini[data-t=easy],#mini[data-t=steady]{background:rgba(62,95,180,.85)}#mini[data-t=rest]{background:rgba(200,130,30,.88)}
+#sync{margin:6px 6px 0;font-size:12px;color:var(--onbg-mut);display:flex;align-items:center;gap:6px}
+#sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sdot,var(--restc))}
+
+/* titles */
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 6px 12px}
+.ttl h2{margin:0;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--onbg)}
+.ttl .cnt{color:var(--onbg-mut);font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}
+.icon-btn{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0}
+.icon-btn svg{width:18px;height:18px;stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* workout */
+.list{overflow:hidden;margin-top:16px}
+#hist-list{margin-top:16px}
+.edit-fab{margin:12px auto 0}
+.ex{padding:14px 16px 16px;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0}
+.ex-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ex-name{font-weight:600;font-size:16px}
+.ex-rep{font-weight:700;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sets{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.set{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(36,27,20,.16);background:rgba(255,255,255,.4);font-weight:700;color:var(--mut);padding:0;transition:transform .12s,background .15s}
+.set:active{transform:scale(.9)}
+.set.done{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(240,97,46,.45)}
+.set.play{border:1.5px dashed var(--acc);color:var(--acc);background:none}
+.pbtn{height:46px;padding:0 20px;border-radius:23px;border:0;background:var(--ink);color:#fff;font-weight:700}
+.rest{text-align:center;padding:44px 20px}
+.rest h2{margin:0;font-size:30px;letter-spacing:-.02em}
+.rest p{color:var(--mut);margin:6px 0 0}
+
+/* meals */
+.meal{margin-top:12px;padding-bottom:6px;border-width:1px}
+
+/* timer */
+.clock{padding:20px 16px 12px;margin-top:16px;text-align:center;transition:background .3s}
+.clock[data-t=hard]{background:rgba(232,69,42,.42)}
+.clock[data-t=easy],.clock[data-t=steady]{background:rgba(79,127,232,.32)}
+.clock[data-t=rest]{background:rgba(233,162,59,.4)}
+.phase{font-weight:700;font-size:17px}
+.digits{font-size:min(24vw,118px);line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:8px 0}
+.sw .digits{font-size:min(17vw,80px)}
+.csub{color:var(--mut);font-size:14px;min-height:20px}
+.cbar{height:6px;background:rgba(36,27,20,.1);border-radius:3px;overflow:hidden;margin-top:12px}
+.cbar i{display:block;height:100%;background:var(--ink);width:0}
+.row3{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;margin-top:16px}
+.btn{min-height:50px;border-radius:25px;border:0;background:rgba(255,255,255,.5);font-weight:700;padding:0 14px}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.link{background:none;color:var(--mut);min-height:40px;width:100%;font-weight:600}
+.block{margin-top:12px;padding:16px}
+.block h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(255,255,255,.5);font-weight:700;font-variant-numeric:tabular-nums}
+.chip.on{background:var(--acc);color:#fff}
+.custom{display:flex;align-items:center;gap:8px;margin-top:12px}
+.num{width:72px;height:50px;border-radius:16px;border:1px solid rgba(36,27,20,.12);background:rgba(255,255,255,.6);color:var(--ink);font:700 20px var(--f);text-align:center}
+.custom .btn{flex:1}
+.block details{margin-top:10px}
+.block summary{cursor:pointer;color:var(--mut);font-weight:600;min-height:36px;display:flex;align-items:center}
+.ivgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:8px 0 12px}
+.ivgrid label{font-size:12px;color:var(--mut);font-weight:600}
+.ivgrid .num{width:100%;margin-top:3px}
+#sw-laps{text-align:left;margin:12px 0 0;padding-left:28px;color:var(--mut);font-variant-numeric:tabular-nums;max-height:180px;overflow:auto}
+
+/* history */
+#hist-list{padding:6px 16px}
+.hrow{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;width:100%;padding:12px 0;background:none;border:0;border-top:1px solid var(--line);text-align:left}
+.hrow:first-child{border-top:0}
+.hdate{font-weight:700;font-size:15px;line-height:1.1}
+.hdate small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.hbars{display:grid;gap:6px}
+.hb{display:grid;grid-template-columns:1fr 64px;gap:8px;align-items:center;font-size:12px;color:var(--mut);font-weight:600}
+.hb span{text-align:right;font-variant-numeric:tabular-nums}
+.pbar{height:6px;background:rgba(36,27,20,.1);border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.pbar.m i{background:var(--steady)}
+.muted{color:var(--mut);margin:12px 0}
+
+/* nutrisi */
+.nut{margin-top:16px;padding:6px 16px 16px}
+.nrow{padding:14px 0 0}
+.ntop{display:flex;align-items:baseline;gap:8px}
+.ntop b{font-size:16px;flex:1}
+.nval{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nmax{color:var(--mut);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.nbar{height:16px;border-radius:8px;background:rgba(36,27,20,.12);overflow:hidden;margin-top:8px}
+.nbar i{display:block;height:100%;border-radius:8px;background:var(--steady);transition:width .4s}
+.nrow.warn .nbar i{background:#E9A23B}
+.nrow.over .nbar i{background:var(--hard)}
+.nrow.over .nval{color:#A32412}
+.nuthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:-6px}
+.nuthead h3{margin:0;font-size:15px}
+.nuthead button{width:44px;height:44px;border:0;background:none;padding:12px;margin-right:-10px}
+.nuthead svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.quick{margin-top:12px}
+/* rel ikon kiri: lompat ke bagian; layar lebar = di celah kiri, layar sempit = isi digeser ke kanan */
+#tab-meals{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:8px;margin-left:-6px}
+.rail{position:sticky;top:calc(92px + env(safe-area-inset-top,0px));align-self:start;margin-top:16px;padding:4px 0;border-radius:22px;display:grid;justify-items:center;gap:4px;z-index:10}
+.rail button{position:relative;width:36px;height:44px;border:0;border-radius:18px;background:none;padding:0;display:grid;place-items:center;transition:background .2s}
+.rail svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail .on{background:var(--ink)}
+.rail .on svg{stroke:#fff}
+.rail i{position:absolute;top:1px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font:700 10px/17px var(--f);text-align:center}
+#sec-makan{min-height:calc(100vh - 190px)}
+@media(min-width:660px){#tab-meals{margin-left:-52px}}
+.quick .chip{font-size:14px;font-weight:600}
+.hnut{font-size:12px;color:var(--mut);font-weight:600}
+.hnut b{color:#A32412}
+.nrow.over .nlim{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.nlim label{font-size:13px;color:var(--mut);font-weight:700}
+.nlim .num{width:100%;margin-top:4px}
+
+.sugwhy{margin:0 0 6px;font-size:14px;font-weight:600}
+.sughead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sughead h3{margin:0}
+.sugrow{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.sugrow .fopt{flex:1;min-width:0;border-bottom:0}
+.sugic{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:19px;padding:0}
+.sugic.on{color:var(--acc)}
+.sugwhy small{display:block;color:var(--mut);font-size:13px;font-weight:500;margin-top:2px}
+
+/* tambah makanan */
+.addfood{display:block;width:100%;min-height:52px;margin-top:16px;border-radius:26px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:16px}
+.xfood{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-top:1px solid var(--line)}
+.mhead{padding:14px 16px 8px;font-size:15px;font-weight:700}
+.xfood span{flex:1;min-width:0;font-weight:500}
+.xfood small{display:block;color:var(--mut);font-size:13px;font-weight:500}
+.xfood button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:16px}
+#fsheet .sheet-card{max-height:88vh;overflow:auto}
+#fs-q{margin-top:12px;height:48px;font-size:16px}
+#fs-list{height:46vh;overflow:auto;margin-top:8px}
+.fopt{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.fopt span{flex:1;min-width:0;font-weight:600}
+.fopt small{display:block;color:var(--mut);font-weight:500;font-size:13px}
+.fopt em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.fcalc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;text-align:center}
+.fcalc div{padding:10px 2px;border-radius:16px;background:rgba(255,255,255,.55);font-size:12px;font-weight:600;color:var(--mut)}
+.fcalc b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* bottom nav */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;width:calc(100% - 28px);max-width:460px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:30px}
+.tab{height:56px;border:0;border-radius:24px;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;transition:background .2s,color .2s}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:var(--ink);color:#fff}
+
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
+#alarm{background:var(--acc);flex-direction:column;gap:18px;color:#fff}
+#alarm h2{font-size:44px;line-height:1.05;margin:0;text-align:center;letter-spacing:-.03em}
+#alarm button{width:100%;max-width:360px;min-height:80px;border-radius:40px;border:0;background:#fff;color:var(--acc);font-size:22px;font-weight:800}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(25,14,6,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.sheet-card{width:100%;max-width:540px;background:rgba(255,246,236,.82);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);border-radius:28px 28px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(20,10,2,.25)}
+.sheet-title{font-weight:700;font-size:17px}
+.stepper{display:flex;gap:12px;align-items:center;justify-content:center;margin:18px 0 6px}
+.stepper button{width:60px;height:60px;border-radius:50%;border:0;background:rgba(255,255,255,.7);font-size:28px}
+.stepper input{width:100px;height:60px;font-size:26px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#esheet .sheet-card{max-height:88vh;overflow:auto}
+.erow{display:grid;grid-template-columns:1fr 58px 58px 44px;gap:8px;margin-top:10px;padding:10px;border-radius:18px;background:rgba(255,255,255,.55)}
+.erow .full{grid-column:1/-1}
+.edays{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.edays .chip{padding:0;min-height:40px}
+.esub{font-size:13px;color:var(--mut);font-weight:600;margin-top:10px}
+.erow label{font-size:11px;color:var(--mut);font-weight:700;display:flex;flex-direction:column;gap:3px}
+.tin{width:100%;height:42px;border-radius:12px;border:1px solid rgba(36,27,20,.12);background:#fff;color:var(--ink);font:500 15px var(--f);padding:0 10px}
+.edel{align-self:end;height:42px;border-radius:12px;border:0;background:rgba(232,69,42,.12);color:var(--hard);font-size:16px}
+.eadd{width:100%;margin-top:10px;min-height:44px;border-radius:22px;border:1.5px dashed rgba(36,27,20,.2);background:none;color:var(--mut);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:rgba(36,27,20,.9);color:#fff;padding:10px 18px;border-radius:20px;font-weight:600;max-width:90vw}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(255,246,236,.88)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap">
+    <div class="hbar glass">
+      <button class="nav-btn" id="prev" aria-label="Hari sebelumnya">‹</button>
+      <div class="day"><b id="dayname">–</b><small id="daysub"></small> <button id="go-today" hidden>Hari ini</button></div>
+      <div class="rings">
+        <button class="ring" data-tab="workout" id="ring-w" aria-label="Workout"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="19"/><circle class="val" id="rv-w" cx="22" cy="22" r="19"/></svg><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span></button>
+        <button class="ring m" data-tab="meals" id="ring-m" aria-label="Makan"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="19"/><circle class="val" id="rv-m" cx="22" cy="22" r="19"/></svg><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 0 16 0zM12 4v4"/></svg></span></button>
+      </div>
+      <button class="nav-btn" id="next" aria-label="Hari berikutnya">›</button>
+    </div>
+    <button id="mini" hidden><span class="mt" id="mini-t">0:00</span><span class="mp" id="mini-p"></span></button>
+    <div id="sync" hidden></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="tab-workout" class="tabpane"></div>
+  <div id="tab-meals" class="tabpane" hidden></div>
+
+
+  <div id="tab-timer" class="tabpane" hidden>
+    <section class="glass clock" id="cd-card">
+      <div class="phase" id="cd-phase">Hitung mundur</div>
+      <div class="digits" id="cd-digits">1:00</div>
+      <div class="csub" id="cd-sub"></div>
+      <div class="cbar"><i id="cd-bar"></i></div>
+      <div class="row3">
+        <button class="btn" id="cd-minus">−15s</button>
+        <button class="btn primary" id="cd-toggle">Mulai</button>
+        <button class="btn" id="cd-plus">+15s</button>
+      </div>
+      <button class="btn link" id="cd-stop">Reset</button>
+    </section>
+
+    <section class="glass block">
+      <h3>Hitung mundur</h3>
+      <div class="chips">
+        <button class="chip" data-cd="30">0:30</button>
+        <button class="chip" data-cd="45">0:45</button>
+        <button class="chip" data-cd="60">1:00</button>
+        <button class="chip" data-cd="90">1:30</button>
+        <button class="chip" data-cd="120">2:00</button>
+        <button class="chip" data-cd="300">5:00</button>
+      </div>
+      <div class="custom">
+        <input class="num" id="cd-m" type="number" inputmode="numeric" min="0" placeholder="mnt" aria-label="Menit">
+        <b>:</b>
+        <input class="num" id="cd-s" type="number" inputmode="numeric" min="0" max="59" placeholder="dtk" aria-label="Detik">
+        <button class="btn primary" id="cd-custom">Mulai</button>
+      </div>
+    </section>
+
+    <section class="glass block">
+      <h3>Interval</h3>
+      <div class="chips">
+        <button class="chip" data-preset="hiit">HIIT 21 mnt</button>
+        <button class="chip" data-preset="zone2">Zone 2 40 mnt</button>
+      </div>
+      <details>
+        <summary>Atur sendiri</summary>
+        <div class="ivgrid">
+          <label>Pemanasan<input class="num" id="iv-warm" type="number" inputmode="numeric" value="180"></label>
+          <label>Kerja<input class="num" id="iv-work" type="number" inputmode="numeric" value="30"></label>
+          <label>Pelan<input class="num" id="iv-rest" type="number" inputmode="numeric" value="30"></label>
+          <label>Ronde<input class="num" id="iv-rounds" type="number" inputmode="numeric" value="15"></label>
+          <label>Pendinginan<input class="num" id="iv-cool" type="number" inputmode="numeric" value="180"></label>
+        </div>
+        <button class="btn primary" id="iv-start" style="width:100%">Mulai interval</button>
+      </details>
+    </section>
+
+    <section class="glass block">
+      <h3>Istirahat antar ronde</h3>
+      <div class="chips" id="autorest">
+        <button class="chip" data-rest="0">Mati</button>
+        <button class="chip" data-rest="60">60 dtk</button>
+        <button class="chip" data-rest="90">90 dtk</button>
+      </div>
+    </section>
+
+    <section class="glass clock sw">
+      <div class="phase">Stopwatch</div>
+      <div class="digits" id="sw-digits">0:00.0</div>
+      <div class="row3">
+        <button class="btn" id="sw-lap">Lap</button>
+        <button class="btn primary" id="sw-toggle">Mulai</button>
+        <button class="btn" id="sw-reset">Reset</button>
+      </div>
+      <ol id="sw-laps"></ol>
+    </section>
+  </div>
+
+  <div id="tab-history" class="tabpane" hidden>
+    <section class="glass" id="hist-list"><p class="muted">Memuat…</p></section>
+  </div>
+</main>
+
+<nav class="tabs glass">
+  <button class="tab" data-tab="workout"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</button>
+  <button class="tab" data-tab="meals"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 0 16 0zM12 4v4M9 5l1 3M15 5l-1 3"/></svg>Makan</button>
+  <button class="tab" data-tab="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>Timer</button>
+  <button class="tab" data-tab="history"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Riwayat</button>
+</nav>
+
+<div class="overlay" id="alarm" hidden>
+  <h2 id="alarm-title">Waktu habis</h2>
+  <button id="alarm-stop">Hentikan alarm</button>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-title" id="sheet-title"></div>
+    <div class="stepper">
+      <button data-step="-1" aria-label="Kurangi">−</button>
+      <input class="num" id="sheet-reps" type="number" inputmode="numeric" min="0" placeholder="reps" aria-label="Reps">
+      <button data-step="1" aria-label="Tambah">+</button>
+    </div>
+    <div class="row2">
+      <button class="btn" id="sheet-undo">Batalkan</button>
+      <button class="btn primary" id="sheet-save">Simpan</button>
+    </div>
+    <button class="btn link" id="sheet-close">Tutup</button>
+  </div>
+</div>
+
+<div class="sheet" id="esheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-title" id="esheet-title">Edit latihan mingguan</div>
+    <div class="chips edays" id="edays"></div>
+    <div class="esub" id="esub"></div>
+    <div id="eform"></div>
+    <div class="row2">
+      <button class="btn" id="e-reset">Default</button>
+      <button class="btn primary" id="e-save">Simpan</button>
+    </div>
+    <button class="btn link" id="e-close">Tutup</button>
+  </div>
+</div>
+
+<div class="sheet" id="nsheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-title">Batas maksimal per hari</div>
+    <div class="nlim" id="nform"></div>
+    <div class="row2">
+      <button class="btn" id="n-close">Tutup</button>
+      <button class="btn primary" id="n-save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="fsheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-title" id="fs-title">Tambah makanan</div>
+    <div id="fs-cari">
+      <input class="tin" id="fs-q" type="search" placeholder="Search..." aria-label="Cari makanan" autocomplete="off">
+      <div id="fs-list"></div>
+      <button class="eadd" data-fown="1">+ Tidak ada di daftar, isi sendiri</button>
+    </div>
+    <div id="fs-porsi" hidden>
+      <div class="esub" id="fs-p" style="margin-top:4px"></div>
+      <div class="stepper">
+        <button data-fq="-0.5" aria-label="Kurangi">−</button>
+        <input class="num" id="fs-n" type="number" inputmode="decimal" min="0" step="0.5" aria-label="Jumlah porsi">
+        <button data-fq="0.5" aria-label="Tambah">+</button>
+      </div>
+      <div class="fcalc" id="fs-calc"></div>
+      <div class="row2"><button class="btn" data-fback="1">Kembali</button><button class="btn primary" id="fs-save">Tambah</button></div>
+      <div class="chips" id="fs-pref" style="justify-content:center;margin-top:12px"></div>
+      <button class="btn link" id="fs-del">Hapus dari daftar</button>
+    </div>
+    <div id="fs-own" hidden>
+      <div class="nlim" id="fs-form"></div>
+      <p class="muted" style="font-size:13px">Isi untuk 1 porsi, lihat label kemasan. Disimpan ke daftar, lain kali tinggal pilih.</p>
+      <div class="row2"><button class="btn" data-fback="1">Kembali</button><button class="btn primary" id="fs-ownsave">Lanjut</button></div>
+    </div>
+    <button class="btn link" id="fs-close">Tutup</button>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script>
+/* ================= CONFIG ================= */
+const SB_URL = 'https://swxgkuaoctrcfbgncwaz.supabase.co';
+const SB_KEY = 'sb_publishable_0e8sOfljWkkin-hwhNweEw_CWqt1Az-'; // sama dengan key di RekeningView.html
+
+/* ================= PLAN ================= */
+const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const DAYS3 = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+const HIIT = [{n:'Pemanasan',s:180,t:'easy'}]
+  .concat(...Array.from({length:15},(_,i)=>[{n:'Sprint',s:30,t:'hard',r:i+1,of:15},{n:'Pelan',s:30,t:'easy',r:i+1,of:15}]))
+  .concat([{n:'Pendinginan',s:180,t:'easy'}]);
+const ZONE2 = [{n:'Zone 2',s:35*60,t:'steady'},{n:'Tambahan (opsional)',s:5*60,t:'steady'}];
+
+const WORKOUT_A = {
+  title:'Upper Body + HIIT',
+  ex:[
+    {k:'pullup',n:'Pull-Up / Negative',t:'6–10',sets:4},
+    {k:'inclpush',n:'Incline Push-Up',t:'12–15',sets:4},
+    {k:'dbrow',n:'DB Bent-Over Row',t:'10–12/sisi',sets:4},
+    {k:'dbohp',n:'DB Overhead Press',t:'10–12',sets:4},
+    {k:'curlext',n:'Bicep Curl + Tricep Ext',t:'12–15',sets:4}],
+  cardio:{k:'hiit',n:'HIIT Sepeda',t:'21 mnt',phases:HIIT}
+};
+const WORKOUT_B = {
+  title:'Zone 2 + Core',
+  ex:[
+    {k:'floorpress',n:'DB Floor Press',t:'12–15',sets:3},
+    {k:'legraise',n:'Leg Raise / Reverse Crunch',t:'15–20',sets:3},
+    {k:'plank',n:'Plank',t:'45–60 dtk',sets:3,timed:60}],
+  cardio:{k:'zone2',n:'Zone 2 Sepeda',t:'35–40 mnt',phases:ZONE2}
+};
+
+/* ================= NUTRISI (perkiraan per porsi) =================
+   [kalori kkal, protein g, lemak g, purin mg] */
+const NUTS = [
+  {k:'kal',n:'Kalori',u:'kkal',max:2000},
+  {k:'pro',n:'Protein',u:'g',max:150},
+  {k:'lem',n:'Lemak',u:'g',max:65},
+  {k:'pur',n:'Purin',u:'mg',max:400}
+];
+/* Daftar makanan (tombol + Tambah makanan). Perkiraan per porsi:
+   nama | porsi | kalori | protein g | lemak g | purin mg | kata cari lain (opsional) */
+const FOOD_DB = `Nasi putih|1 piring (200 g)|260|5|1|20
+Nasi putih|1 centong (100 g)|130|3|0|10
+Nasi merah|1 piring (200 g)|220|5|2|25
+Nasi goreng|1 piring|550|15|20|50
+Nasi goreng ayam|1 piring|620|24|23|90
+Nasi kuning + lauk|1 porsi|600|20|22|80
+Nasi uduk|1 piring|400|7|14|20
+Nasi padang rendang|1 bungkus|850|33|40|130
+Nasi padang ayam|1 bungkus|800|35|36|150
+Nasi campur|1 porsi|700|28|28|120
+Nasi pecel|1 porsi|500|16|18|80
+Nasi ayam geprek|1 porsi|700|33|32|150
+Lontong sayur|1 porsi|400|10|18|40
+Ketupat|1 buah|140|3|0|10
+Bubur ayam|1 mangkok|370|18|11|60
+Papeda|1 porsi (200 g)|180|0|0|2
+Papeda + ikan kuah kuning|1 porsi|330|26|6|190
+Sagu lempeng|1 keping (50 g)|175|0|0|2
+Ayam goreng|1 potong (100 g)|260|25|16|130
+Ayam goreng tepung / KFC|1 potong|320|23|21|130
+Ayam bakar|1 potong (100 g)|200|27|9|135
+Ayam geprek|1 potong|350|25|23|130
+Ayam rebus tanpa kulit|100 g|165|31|4|141
+Ayam kecap|1 potong|240|24|12|125
+Ayam rica-rica|1 potong|240|25|14|130
+Opor ayam|1 potong + kuah|300|24|21|125
+Sate ayam + bumbu kacang|10 tusuk|400|34|24|180
+Sate kambing|10 tusuk|350|36|21|150
+Hati ayam|1 buah (40 g)|65|10|3|125|ati
+Ampela ayam|1 buah (40 g)|60|12|1|60
+Bebek goreng|1 potong|340|22|27|140
+Daging sapi|100 g|250|26|16|110
+Rendang|1 potong (60 g)|190|14|14|70
+Empal|1 potong (60 g)|170|16|10|70
+Steak sapi|150 g|375|39|24|165
+Semur daging|1 porsi|250|22|13|100
+Hati sapi|100 g|175|27|5|220|ati
+Babat / usus|100 g|150|17|8|90|jeroan
+Babi|100 g|270|25|18|110
+Babi panggang|100 g|330|23|26|110
+Babi kecap|1 porsi|380|22|28|110
+Bakso sapi|1 mangkok|400|20|15|90
+Bakso (pentol saja)|5 butir|200|13|11|60|pentol
+Sosis|1 buah (50 g)|140|6|12|25
+Nugget ayam|5 buah|250|13|15|55
+Kornet|50 g|100|8|7|25
+Ikan bakar|1 potong (100 g)|150|25|5|150
+Ikan goreng|1 potong (100 g)|220|24|13|150
+Ikan cakalang|100 g|130|26|2|211
+Ikan cakalang fufu / asap|100 g|170|34|3|250|asar
+Ikan tuna|100 g|130|28|1|157
+Ikan kembung|100 g|170|21|9|140
+Ikan lele goreng|1 ekor|240|18|18|110|pecel lele
+Ikan mujair / nila|1 ekor (150 g)|190|39|4|180
+Ikan bandeng|100 g|150|20|7|130
+Ikan salmon|100 g|200|21|13|119
+Ikan teri|1 sdm (10 g)|33|6|1|75
+Ikan kuah kuning|1 mangkok|170|25|6|185
+Sarden kaleng|3 potong (100 g)|170|18|10|190
+Udang|100 g|100|21|1|200
+Cumi|100 g|110|18|2|187
+Kepiting|100 g|90|19|1|136
+Kerang|100 g|85|15|2|146
+Telur rebus|1 butir|75|6|5|0
+Putih telur|5 butir|85|18|0|0
+Telur ceplok / goreng|1 butir|95|6|7|0|mata sapi
+Telur dadar|1 butir|120|7|10|0|omelet
+Telur balado|1 butir|120|7|9|3
+Tahu|1 potong (100 g)|80|8|5|31
+Tahu goreng|1 potong (50 g)|85|6|6|17
+Tempe|2 potong (50 g)|95|10|5|50
+Tempe goreng|2 potong (50 g)|140|9|10|50
+Tempe orek|1 porsi|180|11|9|50
+Indomie goreng|1 bungkus|390|8|16|15|mie instan
+Indomie kuah|1 bungkus|320|7|13|15|mie instan rebus
+Mie ayam|1 mangkok|450|20|15|70
+Mie goreng|1 piring|500|15|20|45
+Mie titi / mie kering|1 porsi|600|22|26|90
+Bihun goreng|1 piring|400|9|13|25
+Kwetiau goreng|1 piring|550|18|21|60
+Spaghetti bolognese|1 piring|480|21|14|65|pasta
+Coto Makassar|1 mangkok|300|25|18|180|jeroan
+Konro|1 mangkok|400|28|29|120|sop saudara
+Pallubasa|1 mangkok|350|25|24|180
+Soto ayam|1 mangkok|250|18|11|90
+Soto daging|1 mangkok|300|20|18|90
+Rawon|1 mangkok|300|24|17|100
+Sop buntut|1 mangkok|400|27|29|110
+Sop ayam|1 mangkok|180|16|8|80
+Gado-gado|1 porsi|400|16|24|90
+Ketoprak|1 porsi|450|17|19|70
+Siomay|5 buah + bumbu|350|17|14|90|batagor
+Pempek|1 porsi|350|14|10|80
+Martabak telur|2 potong|270|11|18|40
+Martabak manis|1 potong|270|6|12|10|terang bulan
+Pizza|1 potong|280|12|11|25
+Burger|1 buah|450|22|22|70
+Kebab|1 buah|400|20|18|65
+Kentang goreng|1 porsi (100 g)|310|4|15|10
+Sayur bening bayam|1 mangkok|40|3|1|50
+Tumis kangkung|1 porsi (100 g)|90|3|7|40
+Cap cay|1 porsi|150|7|8|50
+Sayur asem|1 mangkok|90|3|3|30
+Sayur lodeh|1 mangkok|170|5|13|35
+Sayur sop|1 mangkok|80|3|3|25
+Tumis bunga pepaya|1 porsi|100|3|7|25
+Tumis buncis / kacang panjang|1 porsi|90|3|6|30
+Brokoli|100 g|35|2|0|70
+Salad sayur|1 porsi|120|2|9|15
+Lalapan|1 porsi|25|1|0|15
+Kentang rebus|1 buah (150 g)|130|3|0|10
+Ubi rebus|1 buah (150 g)|130|2|0|10|petatas
+Singkong rebus|100 g|160|1|0|5|kasbi
+Singkong goreng|2 potong (100 g)|270|1|12|5|kasbi
+Jagung rebus|1 buah|120|4|2|15
+Sambal|1 sdm|20|0|1|2
+Kerupuk|1 buah|65|1|4|1
+Roti tawar|1 lembar|75|3|1|2
+Roti + selai|1 lembar|130|3|3|2
+Roti bakar coklat keju|1 porsi|400|10|18|10
+Roti isi / manis|1 buah|250|6|9|5
+Donat|1 buah|260|4|14|4
+Kue / bolu|1 potong|250|4|12|4|cake brownies
+Biskuit|3 keping|140|2|6|3
+Gorengan|1 biji|130|2|8|10|bakwan
+Pisang goreng|1 buah|140|1|6|3
+Lumpia|1 buah|150|4|8|15
+Lemper|1 buah|150|4|4|15
+Risoles / pastel|1 buah|180|4|10|12
+Keripik|1 bungkus (50 g)|270|3|17|5|chitato snack
+Kacang tanah|1 genggam (30 g)|175|7|15|15
+Kacang hijau, bubur|1 mangkok|250|8|6|40
+Kacang almond|1 genggam (30 g)|175|6|15|10
+Coklat|1 batang (50 g)|270|4|15|8
+Es krim|1 cup|200|4|11|1
+Es campur / es teler|1 gelas|300|4|10|5
+Permen|1 butir|20|0|0|0
+Pisang|1 buah|105|1|0|3
+Apel|1 buah|95|0|0|3
+Jeruk|1 buah|60|1|0|3
+Mangga|1 buah (200 g)|120|2|1|4
+Pepaya|1 potong (150 g)|65|1|0|3
+Semangka|1 potong (200 g)|60|1|0|4
+Nanas|1 potong (100 g)|50|1|0|2
+Alpukat|1/2 buah (100 g)|160|2|15|10
+Anggur|1 genggam (100 g)|70|1|0|1
+Durian|3 biji (100 g)|150|2|5|10
+Salak|3 buah|80|1|0|3
+Kelapa muda|1 butir|140|2|5|3
+Susu full cream|1 gelas (250 ml)|155|8|8|0
+Susu low fat|1 gelas (250 ml)|110|8|3|0
+Susu coklat|1 gelas (250 ml)|200|8|6|1|milo
+Susu protein / whey|1 scoop|120|24|2|5
+Susu kental manis|2 sdm (40 g)|130|3|3|0
+Yogurt|1 cup (125 g)|110|5|3|1
+Greek yogurt tawar|1 cup (150 g)|100|14|1|0
+Keju|1 lembar (20 g)|65|4|5|1
+Oatmeal|40 g|152|5|3|16
+Sereal|1 mangkok (30 g)|115|2|1|5
+Teh tawar|1 gelas|2|0|0|0
+Teh manis|1 gelas|90|0|0|0
+Kopi hitam|1 gelas|5|0|0|0
+Kopi hitam + gula|1 gelas|50|0|0|0
+Kopi susu sachet|1 sachet|120|1|3|0
+Es kopi susu gula aren|1 gelas|220|4|8|0
+Minuman soda|1 kaleng (330 ml)|140|0|0|0|coca cola sprite fanta
+Minuman isotonik|1 botol (500 ml)|125|0|0|0|pocari
+Jus buah + gula|1 gelas|180|1|0|4
+Jus alpukat|1 gelas|300|4|17|10
+Boba / milk tea|1 gelas|400|4|12|1
+Bir|1 kaleng (330 ml)|140|1|0|20
+Minyak goreng|1 sdm|120|0|14|0
+Mentega / margarin|1 sdm|100|0|11|0
+Gula pasir|1 sdm|50|0|0|0
+Madu|1 sdm|60|0|0|0
+Mayones|1 sdm|95|0|10|0`.split('\n').map(l=>{ const f=l.trim().split('|'); return {n:f[0],p:f[1],v:f.slice(2,6).map(Number),a:f[6]||''}; });
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseYmd = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const todayStr = () => ymd(new Date());
+const ls = {get:(k,f)=>{try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch{return f}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+function fmt(ms, tenths){
+  const neg = ms<0; ms=Math.abs(ms);
+  const tot = tenths ? Math.floor(ms/100) : Math.ceil(ms/1000);
+  const secs = tenths ? Math.floor(tot/10) : tot;
+  const h=Math.floor(secs/3600), m=Math.floor(secs%3600/60), s=secs%60;
+  let out = h ? h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0') : m+':'+String(s).padStart(2,'0');
+  if(tenths) out += '.'+(tot%10);
+  return (neg?'-':'')+out;
+}
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2600); }
+
+/* ================= SUPABASE (lazy) ================= */
+let _sb=null;
+function sb(){
+  if(_sb) return _sb;
+  if(!window.supabase) throw new Error('Supabase JS gagal dimuat, cek koneksi');
+  _sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:false}});
+  return _sb;
+}
+async function rpc(fn,args){ const {data,error}=await sb().rpc(fn,args); if(error) throw error; return data; }
+
+/* ================= STATE ================= */
+const S = {
+  date: todayStr(),
+  rows: {},
+  tab: null,
+  autoRest: ls.get('fit_autorest', 90),
+  lastCd: ls.get('fit_lastcd', 60),
+  loadToken: 0
+};
+let Q = ls.get('fit_queue', {});
+const saveQ = () => ls.set('fit_queue', Q);
+const cacheDay = () => ls.set('fit_day_'+S.date, S.rows);
+
+/* ---- plan override (editable workout) ---- */
+const PLAN_CFG = {date:'2000-01-01', key:'plan_cfg'};
+let PLAN_OVR = ls.get('fit_plan', {});
+function planObj(id){
+  const def=id==='A'?WORKOUT_A:WORKOUT_B, o=PLAN_OVR[id];
+  let ex=def.ex;
+  if(o && Array.isArray(o.ex)) ex=o.ex;
+  else if(o && Array.isArray(o.groups)) ex=o.groups.flatMap(g=>g.ex.map(e=>({...e,t:String(e.t||'').replace(/\s*rep\b/i,''),sets:g.rounds}))); // format lama
+  return {...def, id, ex};
+}
+function planDay(d){ // d = 1..6 (Senin..Sabtu)
+  const base=planObj([1,3,5].includes(d)?'A':'B'), o=PLAN_OVR.days&&PLAN_OVR.days[d];
+  return {...base, id:d, ex:(o&&Array.isArray(o.ex))?o.ex:base.ex};
+}
+function planFor(ds){ const d=parseYmd(ds).getDay(); if(d===0) return {rest:true,title:'Istirahat'}; return planDay(d); }
+async function pushPlan(){
+  ls.set('fit_plan_dirty', true);
+  try{
+    await rpc('upsert_fitness_item',{p_date:PLAN_CFG.date,p_key:PLAN_CFG.key,p_category:'meta',p_label:JSON.stringify(PLAN_OVR),p_done:true,p_reps:null,p_note:null});
+    ls.set('fit_plan_dirty', false);
+  }catch(e){ toast('Tersimpan di HP, gagal kirim ke server'); }
+}
+async function pullPlan(){
+  if(ls.get('fit_plan_dirty', false)) return pushPlan();
+  try{
+    const data = await rpc('get_fitness_log',{p_from:PLAN_CFG.date,p_to:PLAN_CFG.date});
+    const r=(data||[]).find(x=>x.item_key===PLAN_CFG.key);
+    if(!r || !r.label) return;
+    const v=JSON.parse(r.label);
+    if(JSON.stringify(v)!==JSON.stringify(PLAN_OVR)){ PLAN_OVR=v; ls.set('fit_plan',v); render(); }
+  }catch{}
+}
+/* ---- batas nutrisi harian (disimpan seperti plan_cfg) ---- */
+let NUT_MAX = ls.get('fit_nutmax', {});
+const nutMax = n => NUT_MAX[n.k]>0 ? NUT_MAX[n.k] : n.max;
+async function pushNutMax(){
+  ls.set('fit_nutmax_dirty', true);
+  try{
+    await rpc('upsert_fitness_item',{p_date:PLAN_CFG.date,p_key:'nutri_cfg',p_category:'meta',p_label:JSON.stringify(NUT_MAX),p_done:true,p_reps:null,p_note:null});
+    ls.set('fit_nutmax_dirty', false);
+  }catch(e){ toast('Tersimpan di HP, gagal kirim ke server'); }
+}
+async function pullNutMax(){
+  if(ls.get('fit_nutmax_dirty', false)) return pushNutMax();
+  try{
+    const data = await rpc('get_fitness_log',{p_from:PLAN_CFG.date,p_to:PLAN_CFG.date});
+    const r=(data||[]).find(x=>x.item_key==='nutri_cfg');
+    if(r&&r.label){ NUT_MAX=JSON.parse(r.label); ls.set('fit_nutmax',NUT_MAX); renderMeals(); }
+  }catch{}
+}
+/* ---- makanan buatan sendiri (item food_cfg, sama seperti nutri_cfg) ---- */
+let MY_FOOD = ls.get('fit_myfood', []);
+async function pushMyFood(){
+  ls.set('fit_myfood', MY_FOOD); ls.set('fit_myfood_dirty', true);
+  try{
+    await rpc('upsert_fitness_item',{p_date:PLAN_CFG.date,p_key:'food_cfg',p_category:'meta',p_label:JSON.stringify(MY_FOOD),p_done:true,p_reps:null,p_note:null});
+    ls.set('fit_myfood_dirty', false);
+  }catch(e){ toast('Tersimpan di HP, gagal kirim ke server'); }
+}
+async function pullMyFood(){
+  if(ls.get('fit_myfood_dirty', false)) return pushMyFood();
+  try{
+    const data = await rpc('get_fitness_log',{p_from:PLAN_CFG.date,p_to:PLAN_CFG.date});
+    const r=(data||[]).find(x=>x.item_key==='food_cfg');
+    if(r&&r.label){ MY_FOOD=JSON.parse(r.label); ls.set('fit_myfood',MY_FOOD); renderMeals(); }
+  }catch{}
+}
+/* ---- tanda saran makan per nama makanan (item food_pref): 1 = ★ selalu ada, -1 = 🚫 jangan sarankan, 0 = biasa; kunci "nama|porsi" = -2: dihapus dari daftar ---- */
+const PREF_AWAL = {'Pisang':1,'Semangka':1,'Anggur':-1,'Greek yogurt tawar':-1};
+let FOOD_PREF = ls.get('fit_foodpref', {});
+const pref = n => FOOD_PREF[n] ?? PREF_AWAL[n] ?? 0;
+const kunciF = f => f.n+'|'+f.p, terhapus = f => FOOD_PREF[kunciF(f)]===-2;
+async function pushPref(){
+  ls.set('fit_foodpref', FOOD_PREF); ls.set('fit_foodpref_dirty', true);
+  try{
+    await rpc('upsert_fitness_item',{p_date:PLAN_CFG.date,p_key:'food_pref',p_category:'meta',p_label:JSON.stringify(FOOD_PREF),p_done:true,p_reps:null,p_note:null});
+    ls.set('fit_foodpref_dirty', false);
+  }catch(e){ toast('Tersimpan di HP, gagal kirim ke server'); }
+}
+async function pullPref(){
+  if(ls.get('fit_foodpref_dirty', false)) return pushPref();
+  try{
+    const data = await rpc('get_fitness_log',{p_from:PLAN_CFG.date,p_to:PLAN_CFG.date});
+    const r=(data||[]).find(x=>x.item_key==='food_pref');
+    if(r&&r.label){ FOOD_PREF=JSON.parse(r.label); ls.set('fit_foodpref',FOOD_PREF); renderMeals(); }
+  }catch{}
+}
+function setPref(n,v){
+  const baru = pref(n)===v ? 0 : v;
+  FOOD_PREF={...FOOD_PREF,[n]:baru}; renderMeals(); if(FP) fsPref();
+  toast(baru===1?`★ ${n} selalu ada`:baru===-1?`🚫 ${n} tidak disarankan lagi`:`${n} kembali biasa`);
+  pushPref();
+}
+/* makanan yang dicatat: item x_<waktu base36>, label = JSON {n,p,q,t,v (sudah dikali q)} */
+function foodsOf(rows){
+  return Object.values(rows).filter(r=>r.done&&/^x_/.test(r.item_key)).map(r=>{
+    try{ const o=JSON.parse(r.label); return {key:r.item_key,at:parseInt(r.item_key.slice(2),36)||0,time:o.t||'',n:String(o.n),p0:o.p,q:+o.q||1,p:(o.q===1?'':String(o.q).replace('.',',')+' × ')+o.p,v:[0,1,2,3].map(i=>+o.v[i]||0)}; }catch{ return null; }
+  }).filter(Boolean).sort((a,b)=>a.key<b.key?-1:1);
+}
+const totalNut = foods => NUTS.map((n,i)=>foods.reduce((a,f)=>a+f.v[i],0));
+/* catatan 14 hari terakhir: untuk tombol cepat & supaya saran tidak itu-itu saja */
+let RECENT = ls.get('fit_recent', []);
+async function pullRecent(){
+  try{
+    const data=await rpc('get_fitness_log',{p_from:ymd(addDays(new Date(),-14)),p_to:todayStr()});
+    RECENT=(data||[]).filter(r=>r.done&&/^x_/.test(r.item_key)).map(r=>({item_key:r.item_key,label:r.label,done:true,log_date:r.log_date}));
+    ls.set('fit_recent',RECENT); renderMeals();
+  }catch{}
+}
+const recentFoods = () => foodsOf(RECENT.filter(r=>r.log_date!==S.date)).concat(foodsOf(S.rows)).sort((a,b)=>a.at-b.at);
+function workoutItems(ds){
+  const p=planFor(ds); if(p.rest) return [];
+  const out=[];
+  p.ex.forEach(e=>{ for(let i=1;i<=e.sets;i++) out.push({key:`w_${e.k}_s${i}`}); });
+  out.push({key:'w_'+p.cardio.k});
+  return out;
+}
+/* ================= SYNC ================= */
+let flushing=false, lastErr=null;
+function setSync(){
+  const n=Object.keys(Q).length, el=$('#sync');
+  el.hidden = !n && !lastErr;
+  if(lastErr){ el.style.setProperty('--sdot','var(--hard)'); el.textContent = n ? `${n} belum terkirim` : 'Offline'; }
+  else if(n){ el.style.setProperty('--sdot','var(--restc)'); el.textContent=`Mengirim ${n}…`; }
+}
+async function flushQueue(){
+  if(flushing) return;
+  flushing=true;
+  try{
+    let keys;
+    while((keys=Object.keys(Q)).length){
+      const k=keys[0], {_v,...payload}=Q[k];
+      try{ await rpc('upsert_fitness_item', payload); if(Q[k]&&Q[k]._v===_v) delete Q[k]; saveQ(); lastErr=null; }
+      catch(e){ lastErr=e.message; break; }
+    }
+  } finally { flushing=false; setSync(); }
+}
+function setItem(date,key,cat,label,done,reps=null){
+  if(date===S.date){ S.rows[key]={item_key:key,category:cat,label,done,reps,log_date:date}; cacheDay(); render(); }
+  else { const c=ls.get('fit_day_'+date,{}); c[key]={item_key:key,category:cat,label,done,reps}; ls.set('fit_day_'+date,c); }
+  Q[date+'|'+key]={p_date:date,p_key:key,p_category:cat,p_label:label,p_done:done,p_reps:reps,p_note:null,_v:Date.now()};
+  saveQ(); setSync();
+  flushQueue();
+}
+
+async function loadDay(){
+  const tok=++S.loadToken, date=S.date;
+  S.rows = ls.get('fit_day_'+date, {});
+  render();
+  try{
+    const data = await rpc('get_fitness_log',{p_from:date,p_to:date});
+    if(tok!==S.loadToken) return;
+    const rows={};
+    (data||[]).forEach(r=>rows[r.item_key]=r);
+    Object.values(Q).filter(p=>p.p_date===date).forEach(p=>rows[p.p_key]={item_key:p.p_key,category:p.p_category,label:p.p_label,done:p.p_done,reps:p.p_reps});
+    S.rows=rows; lastErr=null; cacheDay(); render(); setSync();
+  }catch(e){
+    if(tok!==S.loadToken) return;
+    lastErr=e.message; setSync();
+  }
+}
+
+/* ================= RENDER ================= */
+const RC=119.4;
+function render(){ renderHeader(); renderWorkout(); renderMeals(); }
+
+function renderHeader(){
+  const d=parseYmd(S.date), isToday=S.date===todayStr();
+  $('#dayname').textContent = DAYS[d.getDay()];
+  $('#daysub').textContent = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  $('#go-today').hidden = isToday;
+  $('#next').disabled = isToday;
+  const w=workoutItems(S.date), wd=w.filter(i=>S.rows[i.key]?.done).length;
+  const kal=totalNut(foodsOf(S.rows))[0], kmx=nutMax(NUTS[0]);
+  const wf = w.length ? wd/w.length : 1;
+  $('#rv-w').style.strokeDashoffset = RC*(1-wf);
+  $('#rv-m').style.strokeDashoffset = RC*(1-Math.min(1,kal/kmx));
+  $('#ring-w').setAttribute('aria-label', w.length?`Workout ${wd} dari ${w.length}`:'Workout: istirahat');
+  $('#ring-m').setAttribute('aria-label', `Kalori ${rb(kal)} dari ${rb(kmx)}`);
+}
+
+const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>';
+
+function renderWorkout(){
+  const p=planFor(S.date), el=$('#tab-workout');
+  if(p.rest){
+    el.innerHTML=`<section class="glass rest" style="margin-top:22px"><h2>Istirahat</h2><p>Minggu libur latihan.</p></section>`;
+    return;
+  }
+  let h=`<section class="glass list">`;
+  p.ex.forEach(e=>{
+    h+=`<div class="ex"><div class="ex-top"><span class="ex-name">${esc(e.n)}</span><span class="ex-rep">${esc(e.t)}</span></div><div class="sets">`;
+    for(let i=1;i<=e.sets;i++){
+      const key=`w_${e.k}_s${i}`, r=S.rows[key], d=r&&r.done;
+      const val = d ? (r.reps!=null&&r.reps!=='' ? r.reps : '✓') : i;
+      h+=`<button class="set ${d?'done':''}" data-set="${key}" data-label="${esc(e.n)} set ${i}" aria-label="${esc(e.n)} set ${i}${d?' selesai':''}">${val}</button>`;
+    }
+    if(e.timed) h+=`<button class="set play" data-timed="${e.k}" aria-label="Timer ${e.timed} detik">▶</button>`;
+    h+=`</div></div>`;
+  });
+  const c=p.cardio, ck='w_'+c.k, cd=!!S.rows[ck]?.done;
+  h+=`<div class="ex"><div class="ex-top"><span class="ex-name">${esc(c.n)}</span><span class="ex-rep">${esc(c.t)}</span></div>
+      <div class="sets"><button class="pbtn" data-cardio="${c.k}">▶ Mulai</button>
+      <button class="set ${cd?'done':''}" data-toggle="${ck}" data-cat="workout" data-label="${esc(c.n)}" aria-label="${esc(c.n)}${cd?' selesai':''}">✓</button></div></div>
+    </section>
+    <button class="glass icon-btn edit-fab" data-editplan="${p.id}" aria-label="Edit latihan">${PEN}</button>`;
+  el.innerHTML=h;
+}
+
+const rb = x => Math.round(x).toLocaleString('id-ID');
+/* ---- saran makanan dari sisa jatah hari ini (porsi harus muat di sisa kalori, lemak, purin) ---- */
+const SUG_BUKAN = /gula|manis|permen|minuman|^teh|^kopi|^es |boba|^bir$|^jus|minyak|mentega|mayones|madu|sambal|kerupuk|keripik|coklat|donat|kue|biskuit|gorengan|goreng|risoles|lumpia|martabak|pizza|burger|kebab|indomie|sosis|kornet|nugget|hati |ampela|babat|selai|coto|pallubasa/i;
+const SUG_HINDARI = {kal:'nasi goreng, gorengan, minuman manis', lem:'gorengan, santan, kulit ayam', pur:'ayam, daging, ikan, seafood, jeroan'};
+let sugHits=[], sugPage=0;
+function sugJenis(f){
+  const n=f.n.toLowerCase(), karbo=/^(nasi|lontong|bubur|ketupat|kentang|ubi|singkong|jagung|roti tawar|oatmeal|papeda|sagu|sereal)/.test(n);
+  if(karbo) return f.v[1]>=12?'protein':'karbo';
+  if(/anggur|pisang|apel|jeruk|mangga|pepaya|semangka|nanas|alpukat|durian|salak|kelapa|sayur|salad|lalapan|tumis|brokoli|cap cay/.test(n)) return 'buah';
+  return f.v[1]>=6?'protein':'lain';
+}
+function sugFoods(foods){
+  const mx=NUTS.map(nutMax), sisa=mx.map((m,i)=>m-foods.reduce((a,f)=>a+f.v[i],0));
+  if(sisa[0]<50) return {stop:true};
+  const muat=[sisa[0],Infinity,Math.max(sisa[2],1),Math.max(sisa[3],5)], butuh=Math.max(0,sisa[1]);
+  const kali={}; foods.forEach(f=>kali[f.n]=(kali[f.n]||0)+1);
+  // makanan sendiri: purin 0 + protein tinggi = kemungkinan purin tidak diketahui, tidak disarankan
+  const mine=MY_FOOD.filter(f=>f.v[3]>0||f.v[1]<10).map(f=>({...f,own:true}));
+  // sudah sering dimakan 14 hari terakhir → turun, supaya tidak itu-itu saja
+  const sering={}; foodsOf(RECENT.filter(x=>x.log_date!==S.date)).forEach(f=>sering[f.n]=(sering[f.n]||0)+1);
+  let pool=mine.concat(FOOD_DB).filter(f=>pref(f.n)>=0&&!terhapus(f)&&!SUG_BUKAN.test(f.n)&&f.v[0]>=20&&f.v.every((x,i)=>x<=muat[i]))
+    .map(f=>({f,j:sugJenis(f),g:/whey/i.test(f.n)?'whey':f.n.toLowerCase().split(' ')[0],
+      s:4*Math.min(f.v[1],butuh)/mx[1]-.7*f.v[0]/muat[0]-.7*f.v[2]/muat[2]-f.v[3]/muat[3]-.15*(kali[f.n]||0)
+        +(pref(f.n)===1?.6:-.07*Math.min(3,sering[f.n]||0))}))
+    .sort((a,b)=>b.s-a.s);
+  // tiap halaman 6 makanan: 3 protein (1 kalau protein sudah cukup), 1 karbo, 2 buah/sayur, sisanya diisi yang terbaik
+  const pages=[];
+  while(pool.length&&pages.length<4){
+    const pg=[], ambil=(n,ok)=>{ for(const x of pool){ if(n<1||pg.length>=6) break; if(ok(x)&&!pg.includes(x)&&!pg.some(y=>y.g===x.g)){ pg.push(x); n--; } } };
+    ambil(butuh>0?3:1,x=>x.j==='protein'); ambil(1,x=>x.j==='karbo'); ambil(2,x=>x.j==='buah'); ambil(6,()=>true);
+    pool=pool.filter(x=>!pg.includes(x)); pages.push(pg.map(x=>x.f));
+  }
+  const list=pages.length?pages[sugPage%pages.length]:[];
+  const ketat=[0,2,3].map(i=>({n:NUTS[i],i,r:sisa[i]/mx[i]})).sort((a,b)=>a.r-b.r)[0];
+  return {list,n:pages.length,sisa,ketat:ketat.r<.35?ketat:null};
+}
+function sugHtml(foods){
+  const g=sugFoods(foods); sugHits=g.list||[];
+  let h=`<section class="glass block"><div class="sughead"><h3>💡 Saran makan</h3>${g.n>1?'<button class="chip" data-sugnext="1">🔄 Ganti</button>':''}</div>`;
+  if(g.stop) return h+'<p class="sugwhy">Kalori hari ini sudah cukup.</p></section>';
+  const k=g.ketat, pro=g.sisa[1]>0?`Protein kurang ${rb(g.sisa[1])} g`:'Protein sudah cukup';
+  h+=`<p class="sugwhy">${k?`⚠ ${k.n.n} ${g.sisa[k.i]>0?`tinggal ${rb(g.sisa[k.i])} ${k.n.u}`:'sudah habis'} · `:''}${pro}${k?`<small>Hindari dulu: ${SUG_HINDARI[k.n.k]}</small>`:''}</p>`;
+  return h+(sugHits.map((f,i)=>{ const on=pref(f.n)===1; return `<div class="sugrow"><button class="fopt" data-sug="${i}"><span>${esc(f.n)}<small>${esc(f.p)} · ${rb(f.v[0])} kkal<br>protein ${rb(f.v[1])} g · purin ${rb(f.v[3])} mg</small></span></button>`
+    +`<button class="sugic ${on?'on':''}" data-pref="1" data-n="${esc(f.n)}" title="Selalu ada" aria-label="${esc(f.n)} selalu ada" aria-pressed="${on}">${on?'★':'☆'}</button><button class="sugic" data-pref="-1" data-n="${esc(f.n)}" title="Jangan sarankan" aria-label="Jangan sarankan ${esc(f.n)}">🚫</button></div>`; }).join('')||'<p class="muted">Tidak ada yang muat di sisa hari ini.</p>')+'</section>';
+}
+/* tombol cepat: 6 makanan yang paling sering dicatat, porsi = porsi terakhir */
+let quickHits=[];
+function quickFoods(){
+  const m={}; recentFoods().forEach(f=>{ const o=m[f.n]; m[f.n]={f,c:(o?o.c:0)+1}; });
+  return Object.values(m).filter(x=>pref(x.f.n)>=0&&!terhapus({n:x.f.n,p:x.f.p0})).sort((a,b)=>b.c-a.c||b.f.at-a.f.at).slice(0,6).map(x=>x.f);
+}
+const RAIL = [
+  ['sisa','Sisa hari ini','<path d="M4 6h16M4 12h10M4 18h6"/>'],
+  ['tambah','Tambah makanan','<path d="M12 5v14M5 12h14"/>'],
+  ['saran','Saran makan','<path d="M9 18h6M10 21h4M9 15a6 6 0 1 1 6 0z"/>'],
+  ['makan','Sudah dimakan','<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/>']
+];
+const headBawah = () => $('header').getBoundingClientRect().bottom+10;
+let railKe=null, railT=0; // tujuan klik: ikon tidak berkedip selama halaman bergeser
+function railTandai(){
+  if(S.tab!=='meals') return;
+  let on=railKe;
+  if(!on) RAIL.forEach(([k])=>{ const e=$('#sec-'+k); if(e&&(!on||e.getBoundingClientRect().top<=headBawah()+40)) on=k; });
+  $$('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.rail===on));
+}
+function railGo(k){
+  const e=$('#sec-'+k); if(!e) return;
+  railKe=k; clearTimeout(railT); railT=setTimeout(()=>{ railKe=null; railTandai(); },900);
+  railTandai();
+  window.scrollTo({top:k==='sisa'?0:e.getBoundingClientRect().top+scrollY-headBawah(), behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+addEventListener('scroll',railTandai,{passive:true});
+function renderMeals(){
+  const foods=foodsOf(S.rows), tot=totalNut(foods);
+  const adaSaran=S.date===todayStr();
+  let h='<nav class="rail glass" aria-label="Lompat ke bagian">'+RAIL.filter(x=>x[0]!=='saran'||adaSaran).map(([k,n,d])=>`<button data-rail="${k}" title="${n}" aria-label="${n}"><svg viewBox="0 0 24 24">${d}</svg>${k==='makan'&&foods.length?`<i>${foods.length}</i>`:''}</button>`).join('')+'</nav><div>';
+  h+=`<div id="sec-sisa"><section class="glass nut"><div class="nuthead"><h3>Sisa hari ini</h3><button data-nutmax aria-label="Ubah batas harian" title="Ubah batas harian">${PEN}</button></div>`;
+  NUTS.forEach((n,i)=>{
+    const v=tot[i], mx=nutMax(n), pro=n.k==='pro', over=!pro&&v>mx, warn=!pro&&!over&&v>=mx*.8;
+    const teks = pro&&v>=mx ? '✓ cukup' : over ? rb(v) : rb(mx-v);
+    h+=`<div class="nrow ${over?'over':warn?'warn':''}"><div class="ntop"><b>${n.n}</b><span class="nval">${teks}</span><span class="nmax">/ ${rb(mx)} ${n.u}</span></div>
+      <div class="nbar" role="progressbar" aria-label="${n.n}" title="Sudah ${rb(v)} ${n.u}" aria-valuemin="0" aria-valuemax="${mx}" aria-valuenow="${v}"><i style="width:${Math.min(100,v/mx*100)}%"></i></div></div>`;
+  });
+  h+=`</section></div><div id="sec-tambah"><button class="addfood" data-addfood="1">+ Tambah makanan</button>`;
+  quickHits=quickFoods();
+  if(quickHits.length) h+=`<div class="chips quick">`+quickHits.map((f,i)=>`<button class="chip" data-quick="${i}" title="${esc(f.p)} · ${rb(f.v[0])} kkal">+ ${esc(f.n)}${f.q===1?'':' '+String(f.q).replace('.',',')+'×'}</button>`).join('')+`</div>`;
+  h+='</div>';
+  if(adaSaran) h+='<div id="sec-saran">'+sugHtml(foods)+'</div>';
+  h+='<div id="sec-makan"><section class="glass meal"><div class="mhead">Sudah dimakan</div>'+(foods.length?foods.map(f=>`<div class="xfood"><span>${esc(f.n)}<small>${[f.time,f.p].filter(Boolean).map(esc).join(' · ')}<br>${rb(f.v[0])} kkal · protein ${rb(f.v[1])} · lemak ${rb(f.v[2])} · purin&nbsp;${rb(f.v[3])}</small></span><button data-xdel="${esc(f.key)}" data-label="${esc(f.n)}" aria-label="Hapus ${esc(f.n)}">✕</button></div>`).join(''):'<p class="muted" style="padding:0 16px">Belum ada.</p>')+'</section></div></div>';
+  $('#tab-meals').innerHTML=h; railTandai();
+}
+/* catat makanan; sama dengan yang dicatat < 10 menit lalu → tanya dulu */
+function addFood(f,q,v){
+  const dobel=foodsOf(S.rows).filter(x=>x.n===f.n&&Date.now()-x.at<600000).pop();
+  if(dobel&&!confirm(`${f.n} sudah dicatat${dobel.time?' '+dobel.time:''}. Tambah lagi?`)) return false;
+  const d=new Date(), t=S.date===todayStr() ? String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0') : '';
+  setItem(S.date,'x_'+Date.now().toString(36),'meal',JSON.stringify({n:f.n,p:f.p,q,t,v}),true);
+  vib(30); toast(`✓ ${f.n} ditambahkan`); return true;
+}
+const closeNut = () => { $('#nsheet').hidden=true; };
+$('#n-close').onclick=closeNut;
+$('#nsheet').onclick=e=>{ if(e.target.id==='nsheet') closeNut(); };
+$('#n-save').onclick=()=>{
+  const v={};
+  for(const n of NUTS){ const x=+$('#nm-'+n.k).value; if(!(x>0)){ toast(`${n.n}: isi angka lebih dari 0`); return; } v[n.k]=x; }
+  NUT_MAX=v; ls.set('fit_nutmax',v); closeNut(); renderMeals(); toast('Batas harian disimpan'); pushNutMax();
+};
+
+/* ================= TAMBAH MAKANAN ================= */
+let FP=null; // makanan terpilih
+function fsView(v){ ['cari','porsi','own'].forEach(x=>$('#fs-'+x).hidden = x!==v); $('#fs-title').textContent = v==='porsi'&&FP ? FP.n : v==='own' ? 'Makanan baru' : 'Tambah makanan'; }
+let fsHits=[], fsSampah=false; // fsSampah = sedang melihat makanan yang dihapus
+function fsList(){
+  const w=$('#fs-q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const mine=MY_FOOD.map(f=>({...f,own:true}));
+  const hapus=FOOD_DB.filter(terhapus).length; if(!hapus) fsSampah=false;
+  fsHits=(fsSampah?[]:mine).concat(FOOD_DB.filter(f=>terhapus(f)===fsSampah)).filter(f=>{ const t=(f.n+' '+(f.a||'')).toLowerCase(); return w.every(x=>t.includes(x)); });
+  if(w.length) fsHits.sort((a,b)=>b.n.toLowerCase().startsWith(w[0])-a.n.toLowerCase().startsWith(w[0]));
+  $('#fs-list').innerHTML = fsHits.map((f,i)=>fsSampah?`<div class="sugrow"><div class="fopt"><span>${esc(f.n)}<small>${esc(f.p)}</small></span></div><button class="chip" data-fbalik="${esc(kunciF(f))}">↺ Kembalikan</button></div>`:`<div class="sugrow"><button class="fopt" data-fpick="${i}"><span>${esc(f.n)}<small>${esc(f.p)}${f.own?' · punya saya':''}${['🚫','','★'][pref(f.n)+1].replace(/^(.)/u,' · $1')}</small></span><em>${rb(f.v[0])} kkal</em></button><button class="sugic" data-fhapus="${i}" title="Hapus dari daftar" aria-label="Hapus ${esc(f.n)} dari daftar">✕</button></div>`).join('')
+    || '<p class="muted">Tidak ketemu. Pakai tombol di bawah untuk isi sendiri.</p>';
+  if(hapus) $('#fs-list').innerHTML+=`<button class="btn link" data-fsampah="1">${fsSampah?'‹ Kembali ke daftar':`Lihat yang dihapus (${hapus})`}</button>`;
+  $('#fs-list').scrollTop=0;
+}
+/* hapus dari daftar: makanan sendiri hilang permanen, makanan bawaan disembunyikan (bisa dikembalikan) */
+function fsHapus(f){
+  if(!confirm(`Hapus ${f.n} (${f.p}) dari daftar?`+(f.own?'':' Bisa dikembalikan lagi.'))) return;
+  if(f.own){ MY_FOOD=MY_FOOD.filter(x=>x.n!==f.n); pushMyFood(); }
+  FOOD_PREF={...FOOD_PREF,[kunciF(f)]:-2}; pushPref(); // juga hilang dari tombol cepat & saran
+  const y=$('#fs-list').scrollTop; FP=null; fsList(); fsView('cari'); $('#fs-list').scrollTop=y;
+  renderMeals(); toast(`${f.n} dihapus dari daftar`);
+}
+function fsBalik(k){
+  const {[k]:_,...sisa}=FOOD_PREF; FOOD_PREF=sisa; pushPref();
+  fsList(); renderMeals(); toast(`${k.split('|')[0]} kembali ke daftar`);
+}
+function fsOpen(){ FP=null; fsSampah=false; $('#fs-q').value=''; fsList(); fsView('cari'); $('#fsheet').hidden=false; $('#fs-q').focus(); }
+const fsClose = () => { $('#fsheet').hidden=true; };
+function fsPick(f){ FP=f; $('#fs-p').textContent='1 porsi = '+f.p; $('#fs-n').value=1; fsCalc(); fsPref(); fsView('porsi'); }
+function fsPref(){ const v=pref(FP.n), n=esc(FP.n); $('#fs-pref').innerHTML=`<button class="chip ${v===1?'on':''}" data-pref="1" data-n="${n}">★ Selalu ada</button><button class="chip ${v===-1?'on':''}" data-pref="-1" data-n="${n}">🚫 Jangan sarankan</button>`; }
+const fsQty = () => { const q=+$('#fs-n').value; return q>0&&q<=50 ? q : 0; };
+function fsCalc(){ const q=fsQty(); $('#fs-calc').innerHTML=NUTS.map((n,i)=>`<div><b>${rb(FP.v[i]*q)}</b>${n.n}<br>${n.u}</div>`).join(''); }
+function fsOwn(){
+  $('#fs-form').innerHTML=`<label>Nama<input class="tin" id="fo-n" maxlength="60" value="${esc($('#fs-q').value.trim())}"></label><label>Porsi<input class="tin" id="fo-p" maxlength="30" value="1 porsi"></label>`
+    +NUTS.map(n=>`<label>${n.n} (${n.u})<input class="num" id="fo-${n.k}" type="number" inputmode="decimal" min="0" placeholder="${n.k==='pur'?'0 kalau tidak tahu':''}" style="font-size:16px"></label>`).join('');
+  fsView('own');
+}
+$('#fs-q').oninput=fsList;
+$('#fs-n').oninput=fsCalc;
+$('#fs-close').onclick=fsClose;
+$('#fsheet').onclick=e=>{ if(e.target.id==='fsheet') fsClose(); };
+$('#fs-ownsave').onclick=()=>{
+  const n=$('#fo-n').value.trim(), p=$('#fo-p').value.trim()||'1 porsi', v=[];
+  if(!n){ toast('Nama belum diisi'); return; }
+  for(const x of NUTS){
+    const t=$('#fo-'+x.k).value;
+    if((t===''&&x.k!=='pur') || !(+t>=0)){ toast(`${x.n} belum diisi`); return; }
+    v.push(+t);
+  }
+  const f={n,p,v};
+  MY_FOOD=[f].concat(MY_FOOD.filter(x=>x.n.toLowerCase()!==n.toLowerCase())); pushMyFood();
+  if(terhapus(f)){ const {[kunciF(f)]:_,...sisa}=FOOD_PREF; FOOD_PREF=sisa; pushPref(); }
+  fsPick({...f,own:true});
+};
+$('#fs-del').onclick=()=>{
+  fsHapus(FP);
+};
+$('#fs-save').onclick=()=>{
+  const q=fsQty(); if(!q){ toast('Jumlah harus lebih dari 0, maksimal 50'); return; }
+  if(addFood(FP,q,FP.v.map(x=>Math.round(x*q*10)/10))) fsClose();
+};
+
+/* ================= TABS / NAV ================= */
+function showTab(t){
+  S.tab=t;
+  ['workout','meals','timer','history'].forEach(x=>$('#tab-'+x).hidden = x!==t);
+  $$('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  if(t==='history') loadHistory();
+  window.scrollTo(0,0); railTandai();
+}
+function defaultTab(){
+  const h=new Date().getHours();
+  if(planFor(S.date).rest) return 'meals';
+  return (h>=20 && h<23) ? 'workout' : 'meals';
+}
+function goDate(ds){ sugPage=0; S.date=ds; loadDay(); }
+
+/* ================= ROUND REST ================= */
+// Ronde ke-i selesai = semua latihan yang punya set ke-i sudah dicentang
+function checkRoundRest(key){
+  const m=key.match(/^w_(.+)_s(\d+)$/); if(!m) return false;
+  const [,k,iStr]=m, i=+iStr, p=planFor(S.date); if(p.rest) return false;
+  if(!p.ex.some(e=>e.k===k)) return false;
+  const roundDone=p.ex.filter(e=>e.sets>=i).every(e=>S.rows[`w_${e.k}_s${i}`]?.done);
+  const maxSets=Math.max(...p.ex.map(e=>e.sets));
+  if(roundDone && i<maxSets && S.autoRest>0 && !CD.running){
+    cdStart([{n:'Istirahat',s:S.autoRest,t:'rest'}], `Istirahat ronde ${i}`);
+    toast(`Ronde ${i} selesai, istirahat ${S.autoRest} dtk`);
+    return true;
+  }
+  return false;
+}
+
+/* ================= AUDIO / ALARM / WAKE ================= */
+let actx=null;
+function audio(){ if(!actx){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; actx=new A(); } if(actx.state==='suspended') actx.resume(); return actx; }
+function beep(freq=880,dur=.15,vol=.35){
+  const a=audio(); if(!a) return;
+  const o=a.createOscillator(), g=a.createGain(), t=a.currentTime;
+  o.type='square'; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+function beepPhase(t){ if(t==='hard'){ beep(1320,.12); setTimeout(()=>beep(1320,.12),160); setTimeout(()=>beep(1320,.25),320); } else { beep(740,.3); } vib([200]); }
+const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch{} };
+let alarmT=null, alarmEnd=0;
+function alarmStart(title){
+  alarmStop();
+  $('#alarm-title').textContent = title || 'Waktu habis';
+  alarmEnd=Date.now()+45000;
+  const ring=()=>{ if(Date.now()>alarmEnd) return alarmStop(); beep(988,.15,.5); setTimeout(()=>beep(988,.15,.5),220); setTimeout(()=>beep(1318,.3,.5),440); vib([300,150,300]); };
+  ring(); alarmT=setInterval(ring,1200);
+  $('#alarm').hidden=false;
+  try{ if(document.hidden && 'Notification' in window && Notification.permission==='granted') new Notification(title||'Waktu habis'); }catch{}
+}
+function alarmStop(){ clearInterval(alarmT); alarmT=null; $('#alarm').hidden=true; vib(0); }
+let wl=null;
+async function wake(on){
+  try{
+    if(on && !wl && 'wakeLock' in navigator){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>wl=null); }
+    if(!on && wl){ await wl.release(); wl=null; }
+  }catch{}
+}
+const anyRunning = () => CD.running || SW.running;
+
+/* ================= COUNTDOWN / INTERVAL ================= */
+const CD = ls.get('fit_cd', {phases:[],idx:0,end:0,left:0,running:false,label:'',mark:null,lastBeep:null});
+const saveCD = () => ls.set('fit_cd', CD);
+function cdTotalEnd(){ let e=CD.end; for(let i=CD.idx+1;i<CD.phases.length;i++) e+=CD.phases[i].s*1000; return e; }
+function cdStart(phases,label,mark){
+  alarmStop();
+  Object.assign(CD,{phases,idx:0,label:label||'',mark:mark||null,running:true,end:Date.now()+phases[0].s*1000,left:0,lastBeep:null});
+  saveCD(); wake(true); beepPhase(phases[0].t);
+  try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch{}
+  tick();
+}
+function cdPause(){ if(!CD.running) return; CD.left=CD.end-Date.now(); CD.running=false; saveCD(); if(!anyRunning()) wake(false); tick(); }
+function cdResume(){ if(CD.running||!CD.phases.length) return; CD.end=Date.now()+CD.left; CD.running=true; saveCD(); wake(true); tick(); }
+function cdReset(){ Object.assign(CD,{phases:[],idx:0,end:0,left:0,running:false,label:'',mark:null}); saveCD(); if(!anyRunning()) wake(false); tick(); }
+function cdAdjust(sec){
+  if(!CD.phases.length) return;
+  if(CD.running) CD.end=Math.max(Date.now()+1000, CD.end+sec*1000);
+  else CD.left=Math.max(1000, CD.left+sec*1000);
+  saveCD(); tick();
+}
+function cdFinish(quiet){
+  const m=CD.mark, label=CD.label;
+  CD.running=false; CD.phases=[]; CD.mark=null; saveCD();
+  let chained=false;
+  if(m){ setItem(m.date,m.key,m.cat,m.label,true); if(m.date===S.date && !quiet) chained=checkRoundRest(m.key); }
+  if(!anyRunning() && !chained) wake(false);
+  if(quiet) return;
+  if(chained){ beep(1320,.12); setTimeout(()=>beep(1320,.12),160); setTimeout(()=>beep(1760,.3),320); vib([300]); }
+  else alarmStart((label?label+' selesai':'Waktu habis'));
+}
+function cdStep(){
+  if(!CD.running) return;
+  const now=Date.now();
+  while(CD.running && now>=CD.end){
+    if(CD.idx<CD.phases.length-1){
+      CD.idx++; CD.end+=CD.phases[CD.idx].s*1000; CD.lastBeep=null;
+      if(now-CD.end+CD.phases[CD.idx].s*1000 < 2500) beepPhase(CD.phases[CD.idx].t);
+      saveCD();
+    } else { cdFinish(); return; }
+  }
+  const rem=Math.ceil((CD.end-now)/1000);
+  if(rem<=3 && rem>=1 && rem!==CD.lastBeep){ CD.lastBeep=rem; beep(660,.08,.3); }
+}
+
+/* ================= STOPWATCH ================= */
+const SW = ls.get('fit_sw', {start:0,acc:0,running:false,laps:[]});
+const saveSW = () => ls.set('fit_sw', SW);
+const swElapsed = () => SW.acc + (SW.running ? Date.now()-SW.start : 0);
+
+/* ================= TIMER UI ================= */
+function tick(){
+  cdStep();
+  const has=CD.phases.length>0;
+  const ph = has ? CD.phases[CD.idx] : null;
+  const rem = has ? (CD.running ? CD.end-Date.now() : CD.left) : S.lastCd*1000;
+  $('#cd-digits').textContent = fmt(Math.max(0,rem));
+  $('#cd-phase').textContent = has ? ph.n : 'Hitung mundur';
+  let sub='';
+  if(has){
+    const next=CD.phases[CD.idx+1];
+    sub = (ph.r ? `Ronde ${ph.r}/${ph.of}` : (CD.label||'')) + (next ? `  →  ${next.n}` : '') + (CD.running?'':'  (jeda)');
+  }
+  $('#cd-sub').textContent = sub;
+  $('#cd-bar').style.width = has ? Math.min(100,(1-Math.max(0,rem)/(ph.s*1000))*100)+'%' : '0%';
+  $('#cd-card').dataset.t = has ? ph.t : '';
+  $('#cd-toggle').textContent = !has ? `Mulai ${fmt(S.lastCd*1000)}` : (CD.running?'Jeda':'Lanjut');
+
+  const swMs=swElapsed();
+  $('#sw-digits').textContent = fmt(swMs,true);
+  $('#sw-toggle').textContent = SW.running ? 'Jeda' : (SW.acc ? 'Lanjut' : 'Mulai');
+
+  const mini=$('#mini');
+  if(has){
+    mini.hidden=false; mini.dataset.t=ph.t;
+    $('#mini-t').textContent=fmt(Math.max(0,rem));
+    $('#mini-p').textContent=(ph.r?`${ph.n} ${ph.r}/${ph.of}`:ph.n)+(CD.running?'':' (dijeda)');
+  } else if(SW.running){
+    mini.hidden=false; mini.dataset.t='';
+    $('#mini-t').textContent=fmt(swMs,true); $('#mini-p').textContent='Stopwatch';
+  } else mini.hidden=true;
+}
+setInterval(tick,100);
+
+/* ================= HISTORY ================= */
+async function loadHistory(){
+  const box=$('#hist-list');
+  box.innerHTML='<p class="muted">Memuat…</p>';
+  const to=todayStr(), from=ymd(addDays(parseYmd(to),-13));
+  try{
+    const data=await rpc('get_fitness_log',{p_from:from,p_to:to});
+    const by={}; (data||[]).forEach(r=>{ (by[r.log_date]=by[r.log_date]||{})[r.item_key]=r; });
+    let h='';
+    for(let i=0;i<14;i++){
+      const ds=ymd(addDays(parseYmd(to),-i)), rows=by[ds]||{}, d=parseYmd(ds);
+      const w=workoutItems(ds), wd=w.filter(x=>rows[x.key]?.done).length;
+      const fd=foodsOf(rows), tt=totalNut(fd), kmx=nutMax(NUTS[0]), pmx=nutMax(NUTS[3]);
+      const wp=w.length?wd/w.length*100:100;
+      h+=`<button class="hrow" data-date="${ds}" data-to="${wd||(w.length&&!fd.length)?'workout':'meals'}"><div class="hdate">${DAYS3[d.getDay()]} ${d.getDate()}<small>${MONTHS[d.getMonth()]}</small></div>
+          <div class="hbars">
+            <div class="hb"><div class="pbar"><i style="width:${wp}%;${w.length?'':'background:rgba(36,27,20,.15)'}"></i></div><span>${w.length?`${wd}/${w.length}`:'Rest'}</span></div>
+            <div class="hb"><div class="pbar m"><i style="width:${Math.min(100,tt[0]/kmx*100)}%${tt[0]>kmx?';background:var(--hard)':''}"></i></div><span>${fd.length?rb(tt[0])+' kkal':'–'}</span></div>
+            ${fd.length?`<div class="hnut">protein ${rb(tt[1])} g · ${tt[3]>pmx?`<b>purin ${rb(tt[3])} mg</b>`:`purin ${rb(tt[3])} mg`}</div>`:''}
+          </div></button>`;
+    }
+    box.innerHTML=h;
+  }catch(e){
+    box.innerHTML=`<p class="muted">Gagal memuat: ${esc(e.message)}</p>`;
+  }
+}
+
+/* ================= SHEET ================= */
+let sheetKey=null, sheetLabel='';
+function openSheet(key,label){
+  sheetKey=key; sheetLabel=label;
+  $('#sheet-title').textContent=label;
+  const r=S.rows[key]; $('#sheet-reps').value = r&&r.reps!=null ? r.reps : '';
+  $('#sheet').hidden=false;
+}
+const closeSheet = () => { $('#sheet').hidden=true; sheetKey=null; };
+
+
+/* ================= EDIT PLAN (1 minggu: Senin–Sabtu) ================= */
+let eDay=null, eWeek=null, eDraft=null;
+function openEdit(day){
+  eWeek={}; for(let d=1;d<=6;d++) eWeek[d]=JSON.parse(JSON.stringify(planDay(d).ex));
+  selDay(+day||1); $('#esheet').hidden=false;
+}
+function selDay(d){
+  eDay=d; eDraft=eWeek[d];
+  $('#edays').innerHTML=[1,2,3,4,5,6].map(i=>`<button class="chip ${i===d?'on':''}" data-eday="${i}">${DAYS3[i]}</button>`).join('');
+  $('#esub').textContent=`${DAYS[d]} · ${planDay(d).title}`;
+  renderEdit();
+}
+const closeEdit = () => { $('#esheet').hidden=true; eDay=null; eWeek=null; eDraft=null; };
+function renderEdit(){
+  $('#eform').innerHTML = eDraft.map((e,ei)=>`
+    <div class="erow">
+      <input class="tin full" value="${esc(e.n)}" placeholder="Nama latihan" aria-label="Nama latihan" data-ei="${ei}" data-ef="n">
+      <label>Reps<input class="tin" value="${esc(e.t)}" placeholder="10–12" data-ei="${ei}" data-ef="t"></label>
+      <label>Set<input class="tin" type="number" inputmode="numeric" min="1" value="${e.sets}" data-ei="${ei}" data-ef="sets"></label>
+      <label>Timer<input class="tin" type="number" inputmode="numeric" min="0" value="${e.timed||''}" placeholder="–" data-ei="${ei}" data-ef="timed"></label>
+      <button class="edel" data-edel="${ei}" aria-label="Hapus ${esc(e.n)}">✕</button>
+    </div>`).join('') + `<button class="eadd" data-eadd="1">+ Latihan</button>`;
+}
+$('#eform').addEventListener('input', e=>{
+  const t=e.target, d=t.dataset; if(!d.ef) return;
+  const ex=eDraft[+d.ei];
+  if(d.ef==='sets') ex.sets=Math.floor(+t.value);
+  else if(d.ef==='timed'){ const v=+t.value; if(v>0) ex.timed=v; else delete ex.timed; }
+  else ex[d.ef]=t.value;
+});
+$('#e-save').onclick=()=>{
+  for(let d=1;d<=6;d++){
+    const list=eWeek[d];
+    if(!list.length){ selDay(d); toast(`${DAYS[d]}: minimal 1 latihan`); return; }
+    for(const e of list){
+      e.n=String(e.n||'').trim(); e.t=String(e.t||'').trim();
+      if(!e.n){ selDay(d); toast(`${DAYS[d]}: nama latihan kosong`); return; }
+      if(!(e.sets>=1)){ selDay(d); toast(`${DAYS[d]} · ${e.n}: set minimal 1`); return; }
+    }
+  }
+  PLAN_OVR.days={}; for(let d=1;d<=6;d++) PLAN_OVR.days[d]={ex:eWeek[d]};
+  ls.set('fit_plan',PLAN_OVR);
+  closeEdit(); render(); toast('Latihan 1 minggu disimpan'); pushPlan();
+};
+$('#e-reset').onclick=()=>{
+  if(!confirm(`Kembalikan ${DAYS[eDay]} ke default?`)) return;
+  const def=[1,3,5].includes(eDay)?WORKOUT_A:WORKOUT_B;
+  eWeek[eDay]=JSON.parse(JSON.stringify(def.ex)); selDay(eDay);
+  toast('Tekan Simpan untuk menerapkan');
+};
+$('#e-close').onclick=closeEdit;
+$('#esheet').onclick=e=>{ if(e.target.id==='esheet') closeEdit(); };
+
+/* ================= EVENTS ================= */
+document.addEventListener('pointerdown', ()=>audio(), {once:true});
+
+document.addEventListener('click', e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  const d=t.dataset;
+
+  if(d.tab){ showTab(d.tab); return; }
+  if(d.editplan){ openEdit(d.editplan); return; }
+  if(d.eday){ selDay(+d.eday); return; }
+  if(d.eadd){ eDraft.push({k:'x'+Date.now().toString(36),n:'',t:'',sets:3}); renderEdit(); return; }
+  if(d.edel!=null){
+    const ei=+d.edel, ex=eDraft[ei];
+    if(ex.n && !confirm(`Hapus ${ex.n}?`)) return;
+    eDraft.splice(ei,1); renderEdit(); return;
+  }
+
+  if(d.set){
+    if(!S.rows[d.set]?.done){ setItem(S.date,d.set,'workout',d.label,true); vib(30); checkRoundRest(d.set); }
+    else openSheet(d.set,d.label);
+    return;
+  }
+  if(d.toggle){
+    const done=!S.rows[d.toggle]?.done;
+    setItem(S.date,d.toggle,d.cat,d.label,done); if(done) vib(30);
+    return;
+  }
+  if(d.rail){ railGo(d.rail); return; }
+  if(d.addfood){ fsOpen(); return; }
+  if(d.quick){ const f=quickHits[+d.quick]; addFood({n:f.n,p:f.p0},f.q,f.v); return; }
+  if(d.fpick){ fsPick(fsHits[+d.fpick]); return; }
+  if(d.fhapus){ fsHapus(fsHits[+d.fhapus]); return; }
+  if(d.fbalik){ fsBalik(d.fbalik); return; }
+  if(d.fsampah){ fsSampah=!fsSampah; fsList(); return; }
+  if(d.pref){ setPref(d.n,+d.pref); return; }
+  if(d.sugnext){ sugPage++; renderMeals(); return; }
+  if(d.sug){ $('#fs-q').value=''; fsPick(sugHits[+d.sug]); $('#fsheet').hidden=false; return; }
+  if(d.fown){ fsOwn(); return; }
+  if(d.fback){ fsList(); fsView('cari'); return; }
+  if(d.fq){ const i=$('#fs-n'); i.value=Math.max(0.5,(+i.value||0)+ +d.fq); fsCalc(); return; }
+  if(d.xdel){ if(confirm(`Hapus ${d.label}?`)) setItem(S.date,d.xdel,'meal',S.rows[d.xdel].label,false); return; }
+  if('nutmax' in d){
+    $('#nform').innerHTML=NUTS.map(n=>`<label>${n.n} (${n.u})<input class="num" id="nm-${n.k}" type="number" inputmode="numeric" min="1" value="${nutMax(n)}"></label>`).join('');
+    $('#nsheet').hidden=false; return;
+  }
+  if(d.timed){
+    const p=planFor(S.date), ex=p.ex.find(x=>x.k===d.timed); if(!ex) return;
+    let i=1; while(i<=ex.sets && S.rows[`w_${ex.k}_s${i}`]?.done) i++;
+    if(i>ex.sets){ toast(`Semua set ${ex.n} selesai`); return; }
+    const key=`w_${ex.k}_s${i}`;
+    cdStart([{n:'Siap-siap',s:5,t:'easy'},{n:ex.n,s:ex.timed,t:'hard'}], `${ex.n} set ${i}`, {date:S.date,key,cat:'workout',label:`${ex.n} set ${i}`});
+    return;
+  }
+  if(d.cardio){
+    const p=planFor(S.date), c=p.cardio;
+    cdStart(c.phases, c.n, {date:S.date,key:'w_'+c.k,cat:'workout',label:c.n});
+    showTab('timer'); return;
+  }
+  if(d.cd){ S.lastCd=+d.cd; ls.set('fit_lastcd',S.lastCd); cdStart([{n:'Hitung mundur',s:+d.cd,t:'rest'}], ''); return; }
+  if(d.preset){ cdStart(d.preset==='hiit'?HIIT:ZONE2, d.preset==='hiit'?'HIIT sepeda':'Zone 2'); return; }
+  if(d.rest!=null && t.closest('#autorest')){ S.autoRest=+d.rest; ls.set('fit_autorest',S.autoRest); markAutoRest(); return; }
+  if(d.date){ S.date=d.date; loadDay(); showTab(d.to); return; }
+  if(d.step){ const inp=$('#sheet-reps'); inp.value=Math.max(0,(+inp.value||0)+ +d.step); return; }
+});
+
+$('#prev').onclick=()=>goDate(ymd(addDays(parseYmd(S.date),-1)));
+$('#next').onclick=()=>{ if(S.date<todayStr()) goDate(ymd(addDays(parseYmd(S.date),1))); };
+$('#go-today').onclick=()=>goDate(todayStr());
+$('#mini').onclick=()=>showTab('timer');
+
+$('#cd-toggle').onclick=()=>{ if(!CD.phases.length) cdStart([{n:'Hitung mundur',s:S.lastCd,t:'rest'}],''); else if(CD.running) cdPause(); else cdResume(); };
+$('#cd-stop').onclick=cdReset;
+$('#cd-plus').onclick=()=>cdAdjust(15);
+$('#cd-minus').onclick=()=>cdAdjust(-15);
+$('#cd-custom').onclick=()=>{
+  const s=(+$('#cd-m').value||0)*60+(+$('#cd-s').value||0);
+  if(s<=0){ toast('Isi menit atau detik dulu'); return; }
+  S.lastCd=s; ls.set('fit_lastcd',s); cdStart([{n:'Hitung mundur',s,t:'rest'}],'');
+};
+$('#iv-start').onclick=()=>{
+  const v=id=>Math.max(0,+$(id).value||0);
+  const warm=v('#iv-warm'), work=v('#iv-work'), rest=v('#iv-rest'), rounds=Math.max(1,v('#iv-rounds')), cool=v('#iv-cool');
+  if(!work){ toast('Durasi kerja harus lebih dari 0'); return; }
+  const ph=[]; if(warm) ph.push({n:'Pemanasan',s:warm,t:'easy'});
+  for(let i=1;i<=rounds;i++){ ph.push({n:'Kerja',s:work,t:'hard',r:i,of:rounds}); if(rest) ph.push({n:'Pelan',s:rest,t:'easy',r:i,of:rounds}); }
+  if(cool) ph.push({n:'Pendinginan',s:cool,t:'easy'});
+  cdStart(ph,'Interval');
+};
+function markAutoRest(){ $$('#autorest .chip').forEach(b=>b.classList.toggle('on', +b.dataset.rest===S.autoRest)); }
+
+$('#sw-toggle').onclick=()=>{
+  if(SW.running){ SW.acc+=Date.now()-SW.start; SW.running=false; if(!anyRunning()) wake(false); }
+  else { SW.start=Date.now(); SW.running=true; wake(true); }
+  saveSW(); tick();
+};
+$('#sw-lap').onclick=()=>{ if(!SW.running&&!SW.acc) return; SW.laps.unshift(swElapsed()); saveSW(); renderLaps(); };
+$('#sw-reset').onclick=()=>{ Object.assign(SW,{start:0,acc:0,running:false,laps:[]}); saveSW(); renderLaps(); if(!anyRunning()) wake(false); tick(); };
+function renderLaps(){
+  const L=SW.laps;
+  $('#sw-laps').innerHTML=L.map((t,i)=>{ const prev=L[i+1]||0; return `<li value="${L.length-i}">${fmt(t,true)}  (+${fmt(t-prev,true)})</li>`; }).join('');
+}
+
+$('#alarm-stop').onclick=alarmStop;
+$('#sheet-close').onclick=closeSheet;
+$('#sheet').onclick=e=>{ if(e.target.id==='sheet') closeSheet(); };
+$('#sheet-save').onclick=()=>{ const v=$('#sheet-reps').value; setItem(S.date,sheetKey,'workout',sheetLabel,true, v===''?null:+v); closeSheet(); };
+$('#sheet-undo').onclick=()=>{ setItem(S.date,sheetKey,'workout',sheetLabel,false,null); closeSheet(); };
+
+
+window.addEventListener('online', flushQueue);
+setInterval(flushQueue, 20000);
+// Pindah ke hari baru hanya kalau tanggal benar-benar berganti dan yang dibuka memang "hari ini" yang lama.
+// Tanggal lain yang dipilih sendiri tidak pernah dipindah.
+function cekGantiHari(){
+  const t=todayStr(), lama=S.today;
+  if(t===lama) return;
+  S.today=t;
+  if(S.date===lama){ S.date=t; loadDay(); } else renderHeader();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    if(anyRunning()) wake(true);
+    tick(); flushQueue();
+    cekGantiHari();
+  }
+});
+// ganti hari otomatis tengah malam
+setInterval(()=>{
+  cekGantiHari();
+}, 60000);
+
+/* ================= INIT ================= */
+(function init(){
+  S.today=S.date;
+  // pulihkan timer: kalau sudah lewat lama, selesaikan tanpa alarm
+  if(CD.running && CD.phases.length && Date.now()>cdTotalEnd()+60000) cdFinish(true);
+  if(CD.running || SW.running) wake(true);
+  markAutoRest(); renderLaps();
+  showTab(defaultTab());
+  loadDay(); flushQueue(); tick(); pullPlan(); pullNutMax(); pullMyFood(); pullPref(); pullRecent();
+})();
+</script>
+</body>
+</html>
