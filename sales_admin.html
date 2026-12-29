@@ -15,6 +15,8 @@
   body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding:14px;overflow:hidden;font-size:13px}
   .hidden{display:none!important}
+  body.dalam{padding:0}
+  body.dalam .top,body.dalam #pin{display:none}
   .muted{color:var(--muted)}
   .top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
   .top h1{font-size:19px;margin:0}
@@ -198,7 +200,9 @@ const ALASAN = { 'STOK HABIS': '📦 Semua habis', 'JATUH TEMPO': '🧾 Jatuh te
 const ALASAN2 = { ...ALASAN, 'DIBATALKAN SALESMAN': '🗑 Dibatalkan salesman' };   // yang ini tidak bisa dipilih admin
 
 let PIN = '', PERAN = '', FOKUS_MAKS = 5, ORDERS = [], PILIH = null;
-try { PIN = sessionStorage.getItem('soadm_pin') || ''; } catch (e) {}
+// dibuka di dalam tab ORDER packinglist.html (#dalam): hanya tab Order, PIN dikirim dari sana & tidak disimpan
+const DALAM = location.hash === '#dalam' && window.parent !== window;
+if (!DALAM) try { PIN = sessionStorage.getItem('soadm_pin') || ''; } catch (e) {}
 
 function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', err ? 6000 : 2500); }
 async function salin(t) {
@@ -221,7 +225,7 @@ async function masuk(p) {
   const r = await rpc('so_peran');
   PERAN = r.peran; FOKUS_MAKS = r.fokus_maks || 5;
   $('tJadwal').classList.toggle('hidden', !r.jadwal);
-  try { sessionStorage.setItem('soadm_pin', p); } catch (e) {}
+  if (!DALAM) try { sessionStorage.setItem('soadm_pin', p); } catch (e) {}
   $('gate').classList.add('hidden');
   $('siapa').textContent = r.label;
   $('tFokus').classList.toggle('hidden', PERAN === 'ADMIN');   // ADMIN = label ENTROP: hanya tab Order
@@ -233,6 +237,18 @@ $('btnPin').onclick = async () => { $('pinErr').textContent = ''; try { await ma
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('btnPin').click(); };
 $('btnKeluar').onclick = () => { try { sessionStorage.removeItem('soadm_pin'); } catch (e) {} location.reload(); };
 if (PIN) masuk(PIN).catch(() => { PIN = ''; });
+const keInduk = isi => { if (DALAM) window.parent.postMessage(isi, location.protocol === 'file:' ? '*' : location.origin); };
+if (DALAM) {
+  document.body.classList.add('dalam'); $('btnPin').textContent = 'Coba lagi';
+  const coba = async () => { $('pinErr').textContent = ''; try { await masuk(PIN); } catch (e) { $('pinErr').textContent = e.message; } };
+  $('btnPin').onclick = coba;
+  window.addEventListener('message', e => {
+    if (e.source !== window.parent || !e.data) return;
+    if (e.data.type === 'order:pin') { PIN = e.data.pin; coba(); }
+    if (e.data.type === 'order:tampil') { tOrder.redraw(true); if (PERAN) muatOrder(true); }
+  });
+  window.addEventListener('load', () => keInduk({ type: 'order:siap' }));
+}
 
 /* ---------- tab ---------- */
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => bukaTab(b.dataset.t));
@@ -288,7 +304,7 @@ tOrder.on('dataFiltered', () => setTimeout(() => { const r = tOrder.getData('act
 seg('fStatus', () => { $('qOrder').value = ''; saring(); }); seg('fCab', saring);
 $('qOrder').oninput = saring; $('fHari').onchange = muatOrder; $('btnMuat').onclick = muatOrder;
 
-const hitungBaru = () => { $('nBaru').textContent = '(' + ORDERS.filter(o => stOrder(o) === 'BARU').length + ')';
+const hitungBaru = () => { keInduk({ type: 'order:baru', n: ORDERS.filter(o => stOrder(o) === 'BARU').length }); $('nBaru').textContent = '(' + ORDERS.filter(o => stOrder(o) === 'BARU').length + ')';
   const n = ORDERS.filter(adaCek).length; $('nCek').textContent = '(' + n + ')'; $('bCek').classList.toggle('hidden', !n);   // tombol ⚠ hanya muncul kalau ada yang salah
   if (!n && segVal('fStatus') === 'CEK') $('fStatus').querySelector('[data-v=BARU]').click(); };
 let _muatO = false;
