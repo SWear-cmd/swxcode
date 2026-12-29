@@ -15,7 +15,7 @@
 <script>
 // Chrome HP mode "Situs desktop" mengabaikan ukuran layar HP (halaman jadi ±980px, tulisan kecil sekali)
 // → diperbesar sendiri supaya sama dengan tampilan HP. Kelas .sempit = layar HP (pengganti @media max-width:640px)
-const VERSI = '29-Des c';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
+const VERSI = '29-Des d';                         // tampil kecil di layar PIN & Beranda, ganti tiap upload
 function ukurLayar() {
   const h = document.documentElement, w = window.innerWidth, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
   const sentuh = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches;
@@ -520,7 +520,7 @@ function home() {
     ${draf.map(([k, d]) => `<div class="draf" data-k="${esc(k)}"><div class="nm">✎ <b>${esc(d.customer)}</b><br><small>${Object.keys(d.q).length} barang, belum dikirim</small></div><button data-buang title="Buang">🗑</button><button data-lanjut>Lanjut ▶</button></div>`).join('')}
     <div class="tiles">
       <div class="tile ${!TOKO ? '' : telat ? 'telat' : 'ok'}" id="tJt"><b>${!TOKO ? '…' : telat ? rpPendek(telat) : '✓'}</b><span>🧾 ${telat || !TOKO ? 'telat, tagih ▶' : 'tagihan aman'}</span></div>
-      <div class="tile ${pct >= 100 ? 'ok' : ''}" id="tPcp"><b>${pct == null ? '—' : pct + '%'}</b>${pct == null ? '' : `<div class="bar100"><i style="width:${Math.min(100, pct)}%"></i></div>`}<span>🎯 target ${BLN[+h.slice(5, 7) - 1]}</span></div>
+      ${cp && cp.tutup ? '<div class="tile" id="tPcp"><b>🚧</b><span>🎯 target</span></div>' : `<div class="tile ${pct >= 100 ? 'ok' : ''}" id="tPcp"><b>${pct == null ? '—' : pct + '%'}</b>${pct == null ? '' : `<div class="bar100"><i style="width:${Math.min(100, pct)}%"></i></div>`}<span>🎯 target ${BLN[+h.slice(5, 7) - 1]}</span></div>`}
       ${ins ? `<div class="tile ${ins.tahan ? 'red' : 'ok'}" id="tIns"><b>${ins.tahan ? '🔒 ' : ''}${ringkas(ins.total)}</b><div class="bar100"><i style="width:${ins.lebar}%"></i></div><span>💵 insentif</span></div>`
             : `<div class="tile"><b>${order}</b><span>📝 order hari ini</span></div>`}
     </div>
@@ -575,6 +575,7 @@ const BUKA = new Set();                           // kartu yang rinciannya sedan
 function capai() {
   const m = $('h_capai'), d = capaiIni();
   if (!d) return m.innerHTML = '<div class="pad"><div class="kosong">⏳ Belum termuat</div></div>';
+  if (d.tutup) return m.innerHTML = `<div class="pad"><div class="kosong" style="font-size:22px;font-weight:800;padding-top:30vh">${esc(d.tutup)}</div></div>`;
   const W = { green: 'var(--green)', yellow: 'var(--yellow)', red: 'var(--red)', muted: 'var(--muted)' };
   const nt = n => `<div><span><span class="br br-${n.br}">${n.br}</span> ${esc(n.inv)}<br><small class="muted">${esc(n.c)}</small></span><span style="text-align:right"><b>${rp(n.sisa)}</b><br><span class="jt">${n.lewat} hr</span></span></div>`;
   const baris = r => r.judul ? `<div><b>${esc(r.judul)}</b></div>` : `<div><span>${esc(r.a)}</span>${r.b ? `<b style="white-space:nowrap;color:${W[r.w] || 'inherit'}">${esc(r.b)}${r.c ? ` <span class="muted">${esc(r.c)}</span>` : ''}</b>` : ''}</div>`;
