@@ -82,6 +82,24 @@
   table.kd{width:100%;border-collapse:collapse;margin-top:6px}
   table.kd td{padding:3px 3px 3px 0}
   table.kd select,table.kd input{width:100%}
+  /* 📄 upload PO */
+  #po{position:fixed;inset:0;background:rgba(5,8,12,.75);display:flex;align-items:center;justify-content:center;z-index:40}
+  #po .kotak{background:var(--bg);border:1px solid var(--border);border-radius:14px;width:min(1180px,96vw);height:92vh;display:flex;flex-direction:column;padding:14px}
+  #po .isi{flex:1;min-height:0;overflow-y:auto}
+  .pocard{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+  .pocard.ok{border-color:var(--green)}.pocard.gagal{border-color:var(--red)}
+  .pohead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pobar{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .pobar>span:first-child{width:130px;flex:none;color:var(--muted)}
+  table.pot{width:100%;border-collapse:collapse;margin-top:10px}
+  table.pot th{text-align:left;font-size:10.5px;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--border)}
+  table.pot td{padding:7px 6px;border-bottom:1px solid #1d2530;vertical-align:top}
+  .pil{position:relative;flex:1;min-width:0}
+  .pil input{width:100%}
+  .pil input.kosong{border-color:var(--yellow)}
+  .pil .dd{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--panel2);border:1px solid var(--teal);border-radius:8px;max-height:270px;overflow-y:auto}
+  .pil .dd div{padding:7px 10px;cursor:pointer}
+  .pil .dd div:hover,.pil .dd div.on{background:rgba(79,184,176,.25)}
 </style>
 </head>
 <body>
@@ -97,6 +115,8 @@
   <h1>🛒 Order Salesman</h1>
   <div class="tabs" id="tabs">
     <button data-t="order" class="on">📝 Order</button>
+    <button data-t="titik" id="tabTitik" class="hidden">📍 Kunjungan</button>
+    <button data-t="kosong" id="tabKosong" class="hidden">📦 Barang kosong</button>
     <button data-t="jadwal" id="tJadwal" class="hidden">🗓 Jadwal toko</button>
     <button data-t="fokus" id="tabFokus">🎯 Barang fokus</button>
     <button data-t="insentif" id="tIns" class="hidden">💵 Insentif</button>
@@ -116,11 +136,48 @@
       <input class="search" id="qOrder" placeholder="Search..." style="width:220px">
       <select class="search" id="fHari"><option value="7">7 hari</option><option value="30">30 hari</option><option value="60">60 hari</option></select>
       <button class="btn" id="btnMuat" title="Ambil order baru + cek semua no faktur dengan data PJ">🔄</button>
+      <button class="btn teal" id="btnPo" title="Upload PO Indomaret (.TXT) / Alfamidi / Saga (.PDF), boleh banyak file sekaligus">📄 Upload PO</button>
+      <input type="file" id="poFile" accept=".txt,.pdf" multiple class="hidden">
       <span class="muted" id="jamMuat"></span>
     </div>
     <div class="tbl" id="tOrder"></div>
   </div>
   <div class="panel kanan" id="detail"><div class="muted">Klik order untuk lihat isi & tandai.</div></div>
+</div>
+
+<!-- ============ KUNJUNGAN + TITIK TOKO ============ -->
+<div class="hal hidden" id="h-titik">
+  <div class="kiri">
+    <div class="filterbar">
+      <div class="seg" id="fTk"><button data-v="KUNJUNG" class="on">🛵 Kunjungan</button><button data-v="TOKO">📍 Titik toko</button></div>
+      <div class="seg" id="fTkHasil"><button data-v="" class="on">Semua</button><button data-v="JAUH">⚠ Jauh</button><button data-v="TANPA">✗ Tanpa lokasi</button><button data-v="DI TOKO">✓ Di toko</button></div>
+      <select class="search" id="tkSales"><option value="">Semua salesman</option></select>
+      <select class="search" id="tkHari"><option value="1">Hari ini</option><option value="7" selected>7 hari</option><option value="31">31 hari</option><option value="92">92 hari</option></select>
+      <input class="search" id="qTk" placeholder="Search..." style="width:200px">
+      <button class="btn" id="tkMuat" title="Muat ulang">🔄</button>
+      <button class="btn" id="tkXls" title="Download yang sedang tampil">⬇ Excel</button>
+      <span class="muted" id="tkInfo"></span>
+    </div>
+    <div class="tbl" id="tTkA"></div>
+    <div class="tbl hidden" id="tTkB"></div>
+  </div>
+  <div class="panel kanan" id="tkDet" style="width:420px"><div class="muted">Klik baris untuk lihat titik toko &amp; semua lokasinya.</div></div>
+</div>
+
+<!-- ============ BARANG KOSONG ============ -->
+<div class="hal hidden" id="h-kosong">
+  <div class="kiri">
+    <div class="filterbar">
+      <div class="seg" id="fKsCab"><button data-v="" class="on">Semua</button><button data-v="KSI">KSI</button><button data-v="ABP">ABP</button><button data-v="DAF">DAF</button></div>
+      <div class="seg" id="fKsAda"><button data-v="" class="on">Semua barang</button><button data-v="ADA" title="Ditandai kosong padahal stok sistem saat itu cukup">⚠ Stok ada <span id="nKsAda"></span></button></div>
+      <input class="search" id="qKs" placeholder="Search..." style="width:220px">
+      <select class="search" id="ksHari"><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="90">90 hari</option></select>
+      <button class="btn" id="ksMuat" title="Muat ulang">🔄</button>
+      <span class="muted" id="ksInfo"></span>
+    </div>
+    <div class="tbl" id="tKsTbl"></div>
+  </div>
+  <div class="panel kanan" id="ksDet"></div>
 </div>
 
 <!-- ============ JADWAL TOKO ============ -->
@@ -186,6 +243,18 @@
   <div class="panel kanan" id="akForm"><div class="muted">Klik akun untuk ubah, atau ➕ Akun baru.</div></div>
 </div>
 
+<!-- ============ UPLOAD PO ============ -->
+<div id="po" class="hidden"><div class="kotak">
+  <div class="filterbar">
+    <h3 style="margin:0">📄 Upload PO</h3>
+    <button class="btn" id="poTambah">➕ File</button>
+    <button class="btn" id="poPasangan" title="Pasangan barang / toko / salesman yang sudah tersimpan">🔗 Pasangan</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="poTutup">✕</button>
+  </div>
+  <div class="isi" id="poIsi"></div>
+</div></div>
+
 <div id="toast"></div>
 
 <script>
@@ -229,6 +298,7 @@ async function masuk(p) {
   if (!DALAM) try { sessionStorage.setItem('soadm_pin', p); } catch (e) {}
   $('gate').classList.add('hidden');
   $('siapa').textContent = r.label;
+  $('tabKosong').classList.toggle('hidden', PERAN === 'ADMIN'); $('tabTitik').classList.toggle('hidden', PERAN === 'ADMIN');
   $('tabFokus').classList.toggle('hidden', PERAN === 'ADMIN');   // ADMIN = label ENTROP: hanya tab Order
   $('tAkun').classList.toggle('hidden', PERAN !== 'FULL'); $('tIns').classList.toggle('hidden', PERAN !== 'FULL');
   $('tabs').classList.toggle('hidden', $('tabs').querySelectorAll('button:not(.hidden)').length < 2);   // cuma 1 tab = tidak perlu ditampilkan
@@ -246,6 +316,7 @@ if (DALAM) {
   window.addEventListener('message', e => {
     if (e.source !== window.parent || !e.data) return;
     if (e.data.type === 'order:pin') { PIN = e.data.pin; coba(); }
+    if (e.data.type === 'order:segar' && PERAN) segarkan();      // PJ baru selesai ditarik
     if (e.data.type === 'order:tampil') { tOrder.redraw(true); if (PERAN) muatOrder(true); }
   });
   window.addEventListener('load', () => keInduk({ type: 'order:siap' }));
@@ -255,8 +326,10 @@ if (DALAM) {
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => bukaTab(b.dataset.t));
 function bukaTab(t) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ['order', 'jadwal', 'fokus', 'insentif', 'akun'].forEach(x => $('h-' + x).classList.toggle('hidden', x !== t));
+  ['order', 'titik', 'kosong', 'jadwal', 'fokus', 'insentif', 'akun'].forEach(x => $('h-' + x).classList.toggle('hidden', x !== t));
   if (t === 'order') muatOrder();
+  if (t === 'titik') muatTk();
+  if (t === 'kosong') muatKs();
   if (t === 'jadwal') muatJadwal();
   if (t === 'fokus') mulaiFokus();
   if (t === 'insentif') muatIns();
@@ -283,6 +356,12 @@ const belumPj = (o, g) => g.status === 'OK' && !g.inv_ada && !cekSalah(g) && BEL
 const saranG = (o, g) => cekSalah(g) ? g.cek.saran || [] : belumPj(o, g) ? BELUM_PJ.get(kBelum(o.id, g)) : [];
 const saranIsi = s => `${s.tukar ? '⇄ Tukar: ' : '✓ Pakai: '}<b>${esc(s.inv)}</b> · ${tgl(s.tgl)} · Rp ${rp(s.nilai)}${s.tukar ? ` (dengan order #${s.tukar})` : ''}`
   + (s.cocok && !s.cocok.includes('toko') && s.toko ? `<br><small>⚠ toko: ${esc(s.toko)}</small>` : '') + (s.cocok && !s.cocok.includes('sales') && s.salesman ? `<br><small>⚠ salesman: ${esc(s.salesman)}</small>` : '');
+const noPo = d => { const m = /^PO [A-Z]+$/.test(d.nama || '') && /^PO [A-Z]+ (\S+)/.exec(d.ket || ''); return m ? `<span title="Dari upload PO">📄 <b>${esc(m[1])}</b></span> ` : ''; };
+// catatan order dari upload PO: no PO + tgl expired (Saga & Alfamidi = Tgl Kirim di PO) + tombol copy untuk catatan faktur NexDist
+const catatanPo = o => { const k = o.ket, no = /^PO [A-Z]+ (\S+)/.exec(k)[1], ex = (/ · batas (\d{2}-\d{2}-\d{4})/.exec(k) || [])[1], lewat = (/⚠ TIDAK MASUK ORDER: .*$/.exec(k) || [])[0];
+  const tujuan = k.replace(/^PO [A-Z]+ \S+ · /, '').replace(/ · (batas \d{2}-\d{2}-\d{4}|⚠ TIDAK MASUK ORDER: ).*$/, ''), t = 'NO PO ' + no + (ex ? ' EXP ' + ex : '');
+  return `<div class="lbl">✎ Catatan</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>No PO: <b>${esc(no)}</b></span>${ex ? `<span>Expired PO: <b>${tgl(ex.split('-').reverse().join('-'))}-${ex.slice(6)}</b></span>` : ''}<button class="cp" style="margin-top:0" data-copy="${esc(t)}" title="Copy: ${esc(t)}">📋 Catatan</button></div>
+    <div class="muted">${esc(tujuan)}</div>${lewat ? `<div class="st st-BARU" style="white-space:normal">${esc(lewat)}</div>` : ''}`; };
 const adaCek = o => (o.bagian || []).some(cekSalah);
 const tOrder = new Tabulator('#tOrder', {
   height: '100%', layout: 'fitColumns', index: 'id', responsiveLayout: 'hide', placeholder: 'Tidak ada order',
@@ -293,8 +372,8 @@ const tOrder = new Tabulator('#tOrder', {
     { title: 'Salesman', field: 'nama', minWidth: 100, widthGrow: .9, responsive: 2,
       formatter: c => { const d = c.getRow().getData(); return esc(d.nama) + (d.dibuat_oleh ? ` <span title="Dibuat oleh ${esc(d.dibuat_oleh)}">👁</span>` : ''); } },
     { title: 'Toko', field: 'customer', minWidth: 160, widthGrow: 2, responsive: 0,
-      formatter: c => { const d = c.getRow().getData(); return esc(d.customer) + (d.luar ? ' <span title="Order di luar jadwal hari itu">➕</span>' : '') + ((d.items || []).some(i => i.cek === 'KOSONG' || i.cek === 'KURANG') ? ' <span title="Ada barang kosong / kurang di faktur">📦</span>' : '') + ((d.bagian || []).some(g => g.beda && !g.cek?.benar && !cekSalah(g)) ? ' <span title="Isi faktur beda dengan order, cek no faktur">⚠</span>' : ''); } },
-    { title: 'Bagian', field: 'bagian', minWidth: 150, widthGrow: 1.4, responsive: 3, headerSort: false, tooltip: () => 'Cabang · divisi (1 bagian = 1 faktur NexDist)',
+      formatter: c => { const d = c.getRow().getData(); return noPo(d) + esc(d.customer) + (TITIK_ORDER.get(d.id)?.hasil === 'JAUH' ? ` <span title="Order dikirim ${jarakTeks(TITIK_ORDER.get(d.id).jarak)} dari toko">📍⚠</span>` : '') + (d.luar ? ' <span title="Order di luar jadwal hari itu">➕</span>' : '') + ((d.items || []).some(i => i.cek === 'KOSONG' || i.cek === 'KURANG') ? ' <span title="Ada barang kosong / kurang di faktur">📦</span>' : '') + ((d.bagian || []).some(g => g.beda && !g.cek?.benar && !cekSalah(g)) ? ' <span title="Isi faktur beda dengan order, cek no faktur">⚠</span>' : ''); } },
+    { title: 'Bagian', field: 'bagian', minWidth: 150, widthGrow: 1.4, responsive: 3, headerSort: false, tooltip: () => 'Cabang · divisi (1 baris = 1 faktur NexDist)',
       formatter: c => (c.getValue() || []).map(g => `<span class="acc-badge acc-${g.br}">${g.br}</span> ${esc(g.div)}`).join('<br>') },
     { title: 'Total', field: 'total', minWidth: 95, widthGrow: .8, responsive: 0, hozAlign: 'right', formatter: c => rp(c.getValue()) },
     { title: '🎯', field: 'fokus', minWidth: 60, widthGrow: .4, responsive: 4, hozAlign: 'center', headerSort: false, tooltip: () => 'Barang fokus: ✓ dipesan / ✗ ditolak',
@@ -325,6 +404,7 @@ async function muatOrder(auto) {
     tOrder.replaceData(ORDERS); saring(); hitungBaru();
     $('jamMuat').textContent = 'dimuat ' + jam(new Date().toISOString());
     if (PILIH) pilihOrder(PILIH, true);
+    muatTitikOrder();
   } catch (e) { toast(e.message, true); }
   _muatO = false;
 }
@@ -346,8 +426,23 @@ function saring() {
   const st = segVal('fStatus'), cb = segVal('fCab'), q = $('qOrder').value.trim().toLowerCase();
   $('fStatus').style.opacity = q ? .4 : '';       // Search mencari di semua status
   tOrder.setFilter(d => (q || (st === 'CEK' ? adaCek(d) : stOrder(d) === st)) && (!cb || (d.bagian || []).some(g => g.br === cb))
-    && (!q || [d.customer, d.nama, ...(d.bagian || []).flatMap(g => [g.salesman, g.inv, g.no_pl, g.div])].join(' ').toLowerCase().includes(q)));
+    && (!q || [d.customer, d.nama, ...(d.bagian || []).flatMap(g => [g.salesman, g.inv, g.no_pl, g.div])].concat(d.ket || '').join(' ').toLowerCase().includes(q)));
 }
+// 📍 lokasi HP saat order (aturan & penilaian di server: sales_titik.sql). Label ENTROP tidak melihat ini
+let TITIK_ORDER = new Map();
+async function muatTitikOrder() {
+  if (PERAN === 'ADMIN' || !ORDERS.length) return;
+  try { TITIK_ORDER = new Map((await rpc('so_titik_kunjungan', { p_hari: 1, p_ids: ORDERS.map(o => o.id) })).map(x => [x.id, x])); } catch (e) { return; }   // SQL belum di-run → tanpa tanda
+  tOrder.getRows().forEach(r => TITIK_ORDER.get(r.getData().id)?.hasil === 'JAUH' && r.reformat());
+  const e = $('dTitik'), x = PILIH && TITIK_ORDER.get(PILIH); if (e && x) e.innerHTML = titikTeks(x) + petaTeks(x);
+}
+const jarakTeks = m => m == null ? '' : m < 1000 ? rp(m) + ' m' : (m / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' km';
+const GALAT_TK = { IZIN: 'lokasi tidak diizinkan', MATI: 'GPS mati', LAMA: 'GPS tidak ketemu' };
+const HASIL_TK = { 'DI TOKO': ['✓ di toko', 'OK'], 'JAUH': ['⚠ jauh', 'TOLAK'], 'TITIK BARU': ['📍 titik toko belum pasti', 'BARU'], 'KASAR': ['📍 GPS kurang tepat', 'BARU'], 'TANPA LOKASI': ['✗ tanpa lokasi', 'TOLAK'] };
+const titikTeks = x => { const h = HASIL_TK[x.hasil]; if (!h) return '<span class="muted">belum tercatat</span>';
+  return `<span class="st st-${h[1]}">${h[0]}${x.hasil === 'JAUH' ? ' ' + jarakTeks(x.jarak) : ''}</span>${x.hasil === 'TANPA LOKASI' ? ` <span class="muted">${GALAT_TK[x.galat] || ''}</span>` : ''}`; };
+const petaUrl = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${+lat},${+lng}`;
+const petaTeks = x => x.lat == null ? '' : ` <a href="${petaUrl(x.lat, x.lng)}" target="_blank" rel="noopener" style="color:var(--blue)" title="Buka Google Maps">🗺 peta</a>`;
 function pilihOrder(id, diam) {
   const o = ORDERS.find(x => x.id === id);
   PILIH = o ? id : null; tOrder.getRows().forEach(r => r.reformat());
@@ -380,45 +475,57 @@ function pilihOrder(id, diam) {
       + (g.cek && g.inv_ada ? `<div class="muted" style="margin-top:4px">🔍 ${g.cek.benar ? 'dinyatakan benar oleh ' + esc(g.cek.benar.replace(/^ADMIN ORDER /, '')) : 'cocok dengan faktur'} · dicek ${tgl(g.cek.at)} ${jam(g.cek.at)}</div>` : '');
   };
   const bagianHtml = (g, n) => {
-    const items = (o.items || []).filter(i => i.br === g.br && i.salesman === g.salesman);
+    const items = (o.items || []).filter(i => i.br === g.br && i.salesman === g.salesman && (i.ke || 1) === (g.ke || 1));   // ke = faktur ke berapa (dari server)
     if (cekSalah(g) && bisa) return salahHtml(g, n, items);
     const aksi = g.status === 'BARU'
-      ? (bisa ? `<div style="display:flex;gap:8px;margin-top:8px"><input class="f" data-inv="${n}" data-k="${esc(g.br + '|' + g.salesman)}" placeholder="No faktur NexDist" style="flex:1"><button class="btn teal" data-ok="${n}">✓ OK</button></div>
+      ? (bisa ? `<div style="display:flex;gap:8px;margin-top:8px"><input class="f" data-inv="${n}" data-k="${esc(g.br + '|' + g.salesman)}" placeholder="No faktur NexDist" style="flex:1;min-width:0"><button class="btn" style="background:#3b82f6;border-color:#3b82f6;color:#fff;font-size:18px;font-weight:700;line-height:1" data-tambah="${n}" title="Order ini jadi lebih dari 1 faktur: tambah no faktur">+</button><button class="btn teal" data-ok="${n}">✓ OK</button></div><div data-lain="${n}"></div>
           <div class="aksi">${Object.entries(ALASAN).map(([v, l]) => `<button class="btn red" data-no="${n}" data-al="${v}">✗ ${l}</button>`).join('')}</div>`
              : '<div class="muted" style="margin-top:6px">Hanya Admin Order / Full Access yang bisa menandai.</div>')
       : `<div class="st st-${g.status}" style="margin-top:6px">${g.status === 'OK' ? '✓ OK · ' + esc(g.inv) : '✗ ' + esc(ALASAN2[g.alasan] || g.alasan)}
            <span class="muted" style="font-weight:400">· ${esc((g.oleh || '').replace(/^ADMIN ORDER /, ''))} ${g.putus_at ? tgl(g.putus_at) + ' ' + jam(g.putus_at) : ''}</span></div>
          ${g.status === 'OK' ? `<div>${g.inv_ada || cekSalah(g) ? '' : '<span class="muted">⏳ faktur belum masuk data (dicek otomatis sore & malam)</span> '}${g.no_pl ? '📦 ' + esc(g.no_pl) : ''} ${g.tgl_antar ? '· 🚚 ' + tgl(g.tgl_antar) + ' ' + esc(g.pl_status || '') + ' ' + esc(g.sopir || '') : ''}</div>` : ''}
-         ${PERAN === 'FULL' ? `<div class="aksi"><button class="btn" data-buka="${n}">↺ Batal tandai</button></div>` : ''}`;
+         ${PERAN === 'FULL' && (g.ke || 1) === 1 ? `<div class="aksi"><button class="btn" data-buka="${n}">↺ Batal tandai</button></div>` : ''}`;
     return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:12px">
-      <div style="display:flex;gap:8px;align-items:baseline"><span class="acc-badge acc-${g.br}">${g.br}</span><b style="flex:1">${esc(g.div)} <span class="muted" style="font-weight:400">· ${esc(g.salesman)}</span></b><b>Rp ${rp(g.total)}</b></div>
+      <div style="display:flex;gap:8px;align-items:baseline"><span class="acc-badge acc-${g.br}">${g.br}</span><b style="flex:1">${esc(g.div)} <span class="muted" style="font-weight:400">· ${esc(g.salesman)}${g.ke > 1 ? ' · faktur ke-' + g.ke : ''}</span></b>${g.ke > 1 && !items.length ? '' : `<b>Rp ${rp(g.total)}</b>`}</div>
       ${items.map(i => itemHtml(i, g)).join('')}${aksi}
       ${cekHtml(g, n)}
       ${g.beda && !g.cek?.benar && !cekSalah(g) ? '<div class="st st-BARU" style="margin-top:6px;white-space:normal">⚠ Isi faktur tidak ada yang sama dengan order — cek no faktur</div>' : ''}
       ${(g.tolak || []).length ? '<div class="lbl">🚚 Ditolak saat antar</div>' + g.tolak.map(t => `<div class="item"><span>${esc(t.name)}</span><span style="color:var(--red)">✗ ${esc((t.alasan || '').toLowerCase())}</span></div>`).join('') : ''}</div>`;
   };
   const tolak = (o.fokus || []).filter(f => f.jawab === 'TOLAK');
+  const lainInv = n => [...$('detail').querySelectorAll(`[data-lain="${n}"] input`)];      // no faktur ke-2 dst (tombol +)
   // digambar ulang untuk order yang sama → no faktur yang sedang diketik jangan hilang
-  const ketik = $('detail').dataset.id === String(o.id) ? [...$('detail').querySelectorAll('[data-inv]')].map(x => [x.dataset.k, x.value]) : [];
+  const ketik = $('detail').dataset.id === String(o.id) ? [...$('detail').querySelectorAll('[data-inv]')].map(x => [x.dataset.k, x.value, lainInv(x.dataset.inv).map(y => y.value)]) : [];
   $('detail').dataset.id = o.id;
   $('detail').innerHTML = `
     <h3>${esc(o.customer)}</h3>
     <div class="muted">${esc(o.nama)} · ${tgl(o.at)} ${jam(o.at)} · #${o.id}${o.dibuat_oleh ? ' · 👁 dibuat ' + esc(o.dibuat_oleh) : ''}</div>
+    ${noPo(o) ? catatanPo(o) : ''}
+    ${PERAN === 'ADMIN' || o.dibuat_oleh ? '' : `<div id="dTitik" style="margin-top:4px">${TITIK_ORDER.has(o.id) ? titikTeks(TITIK_ORDER.get(o.id)) + petaTeks(TITIK_ORDER.get(o.id)) : ''}</div>`}
     ${(o.bagian || []).every(cekSalah) ? '' : `<div class="item" style="margin-top:6px"><b>Total order</b><b>Rp ${rp(o.total)}</b></div>`}
     ${(o.bagian || []).map(bagianHtml).join('')}
     ${tolak.length ? '<div class="lbl">🎯 Ditolak toko</div>' + tolak.map(f => `<div class="item"><span><span class="acc-badge acc-${f.br}">${f.br}</span> ${esc(f.name || f.code)}</span><span style="color:var(--red)">✗ ${esc((f.alasan || '').toLowerCase())}</span></div>`).join('') : ''}
-    ${o.ket ? `<div class="lbl">✎ Catatan</div><div>${esc(o.ket)}</div>` : ''}`;
-  ketik.forEach(([k, v]) => { const x = [...$('detail').querySelectorAll('[data-inv]')].find(x => x.dataset.k === k); if (x) x.value = v; });
+    ${o.ket && !noPo(o) ? `<div class="lbl">✎ Catatan</div><div>${esc(o.ket)}</div>` : ''}
+    ${PERAN === 'FULL' ? '<div class="aksi" style="margin-top:20px"><button class="btn red" id="btnHapusOrder">🗑 Hapus order</button></div>' : ''}`;
+  const tambahInv = (n, v = '') => {
+    const d = document.createElement('div'); d.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+    d.innerHTML = '<input class="f" placeholder="No faktur NexDist" style="flex:1;min-width:0"><button class="btn" title="Hapus kotak ini">✕</button>';
+    const i = d.firstChild; i.value = v; d.lastChild.onclick = () => d.remove();
+    i.onkeydown = e => { if (e.key === 'Enter') $('detail').querySelector(`[data-ok="${n}"]`).click(); };
+    $('detail').querySelector(`[data-lain="${n}"]`).append(d); return i;
+  };
+  $('detail').querySelectorAll('[data-tambah]').forEach(b => b.onclick = () => tambahInv(b.dataset.tambah).focus());
+  ketik.forEach(([k, v, lain]) => { const x = [...$('detail').querySelectorAll('[data-inv]')].find(x => x.dataset.k === k); if (x) { x.value = v; lain.forEach(y => tambahInv(x.dataset.inv, y)); } });
   const g = n => o.bagian[+n];
   const segar = r => { r.forEach(x => { const y = ORDERS.find(z => z.id === x.id); if (y) { Object.assign(y, x); tOrder.updateData([y]); } }); saring(); hitungBaru(); pilihOrder(o.id, true); };
-  const putus = async (n, ok, inv, al) => {
-    try { segar(await rpc('so_order_putus', { p_id: o.id, p_branch: g(n).br, p_salesman: g(n).salesman, p_ok: ok, p_invoice_no: inv || null, p_alasan: al || null }));
+  const putus = async (n, ok, inv, al, lain) => {
+    try { segar(await rpc('so_order_putus', { p_id: o.id, p_branch: g(n).br, p_salesman: g(n).salesman, p_ok: ok, p_invoice_no: inv || null, p_alasan: al || null, ...(lain?.length ? { p_lain: lain } : {}) }));
           toast(ok ? '✓ OK' : '✗ Batal'); }
-    catch (e) { toast(e.message, true); }
+    catch (e) { toast(lain?.length && /find the function/i.test(e.message) ? 'Run sql/sales_faktur_ganda.sql di Supabase dulu' : e.message, true); }
   };
   $('detail').querySelectorAll('[data-ok]').forEach(b => {
     const inp = $('detail').querySelector(`[data-inv="${b.dataset.ok}"]`);
-    b.onclick = () => { const v = inp.value.trim(); if (!v) return toast('Isi no faktur dulu', true); putus(b.dataset.ok, true, v); };
+    b.onclick = () => { const v = inp.value.trim(); if (!v) return toast('Isi no faktur dulu', true); putus(b.dataset.ok, true, v, null, lainInv(b.dataset.ok).map(x => x.value.trim()).filter(Boolean)); };
     inp.onkeydown = e => { if (e.key === 'Enter') b.click(); };
   });
   $('detail').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => salin(b.dataset.copy));
@@ -428,7 +535,7 @@ function pilihOrder(id, diam) {
     catch (e) { b.disabled = false; toast(/so_item_habis/.test(e.message) ? 'Run sql/sales_habis.sql di Supabase dulu' : e.message, true); }
   });
   const betul = async (n, inv, tukar) => {
-    try { segar(await rpc('so_faktur_betul', { p_id: o.id, p_branch: g(n).br, p_salesman: g(n).salesman, p_invoice_no: inv, p_tukar: !!tukar })); toast(tukar ? '⇄ Ditukar' : '✓ No faktur dibetulkan'); }
+    try { segar(await rpc('so_faktur_betul', { p_id: o.id, p_branch: g(n).br, p_salesman: g(n).salesman, p_invoice_no: inv, p_tukar: !!tukar, ...(g(n).ke > 1 ? { p_lama: g(n).inv } : {}) })); toast(tukar ? '⇄ Ditukar' : '✓ No faktur dibetulkan'); }
     catch (e) { toast(e.message, true); }
   };
   $('detail').querySelectorAll('[data-saran]').forEach(b => b.onclick = () => { const s = saranG(o, g(b.dataset.saran))[+b.dataset.i]; if (!s) return;
@@ -449,7 +556,303 @@ function pilihOrder(id, diam) {
     if (!confirm('Kembalikan bagian ini ke ⏳ Baru?')) return;
     try { segar(await rpc('so_order_buka', { p_id: o.id, p_branch: g(b.dataset.buka).br, p_salesman: g(b.dataset.buka).salesman })); } catch (e) { toast(e.message, true); }
   });
+  const bh = $('btnHapusOrder');                  // hapus 1 order: Full Access saja (dicek lagi di server)
+  if (bh) bh.onclick = async () => {
+    const inv = (o.bagian || []).filter(x => x.inv).map(x => x.inv);
+    if (!confirm(`HAPUS order #${o.id}?\n\n${o.customer}\n${o.nama} · ${tgl(o.at)} ${jam(o.at)} · Rp ${rp(o.total)}${inv.length ? '\nNo faktur: ' + inv.join(', ') : ''}\n\nOrder hilang juga di HP salesman dan tidak bisa dikembalikan dari sini. Faktur di NexDist tidak ikut terhapus.`)) return;
+    bh.disabled = true;
+    try {
+      await rpc('so_order_hapus', { p_id: o.id });
+      ORDERS = ORDERS.filter(x => x.id !== o.id); tOrder.replaceData(ORDERS); saring(); hitungBaru();
+      if (PILIH === o.id) pilihOrder(null);
+      toast('🗑 Order #' + o.id + ' dihapus');
+    } catch (e) { bh.disabled = false; toast(/find the function/i.test(e.message) ? 'Run sql/sales_hapus_order.sql di Supabase dulu' : e.message, true); }
+  };
 }
+
+/* ================= 📄 UPLOAD PO ================= */
+// HTML hanya MEMBACA file (no PO, PLU, nama, qty, isi karton). Pasangan, hitungan qty & pembuatan order di server: sql/sales_po.sql
+// Sesudah dibaca, qty dicocokkan dengan nilai rupiah di PO itu sendiri; tidak cocok = file ditolak, supaya tidak ada qty salah / barang terlewat.
+let PO = [], PO_PIL = {}, poNo = 0;
+const angka = t => +String(t).replace(/,/g, '');
+const BLN_EN = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12, MEI: 5, AGU: 8, AUGUST: 8, OKT: 10, DES: 12 };
+const tglPo = t => { const a = /(\d{2})-(\d{2})-(\d{4})/.exec(t || ''); if (a) return `${a[3]}-${a[2]}-${a[1]}`; const m = /(\d{1,2})[\s-]+([A-Za-z]+)[\s-]+(\d{2,4})/.exec(t || ''), b = m && BLN_EN[m[2].slice(0, 3).toUpperCase()]; return b ? `${m[3].length === 2 ? '20' + m[3] : m[3]}-${String(b).padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
+const dekat = (a, b, tol) => Math.abs(a - b) <= tol;
+
+function bacaIndomaret(teks) {                    // 1 file boleh berisi beberapa PO
+  const hasil = [], baris = teks.replace(/\r/g, '').split('\n'); let po = null, brg = null, sup = '';
+  for (const b of baris) {
+    let m;
+    if ((m = /^\s*MERCHANDISING INDOMARCO GROUP\s+(.+?)\s*$/.exec(b))) { sup = m[1]; continue; }
+    if ((m = /NO\.PO\s*:\s*(\S+)/.exec(b))) {
+      if (!po || po.no_po !== m[1]) hasil.push(po = { jar: 'INDOMARET', no_po: m[1], supplier: sup, tujuan: '', batas: '', items: [], jumlah: 0, total: null });
+      brg = null; continue;
+    }
+    if (!po) continue;
+    if ((m = /^(\d{5,})\s+(\S.*?)\s+([A-Z]+)\/\s*(\d+)\s*$/.exec(b))) { if (brg) throw new Error(`PO ${po.no_po}: qty ${brg.nama} tidak terbaca`); brg = { plu: m[1], nama: m[2], sat: m[3], isi: +m[4] }; continue; }
+    if (brg && (m = /^(\d{5,})\s+([\d,.]+)\s+([\d,.]+)\s+([\d,.]+)\s+([\d,.]+)\s+([\d,.]+)\s+([\d,.]+)\s*$/.exec(b)) && m[1] === brg.plu) {
+      const [qty, fr, hrg, disc, ppn, jml] = m.slice(2).map(angka);
+      if (!dekat(jml - ppn + disc, hrg * (qty + fr / brg.isi), Math.max(5, hrg * .0005 * qty))) throw new Error(`PO ${po.no_po}: qty ${brg.nama} tidak cocok dengan nilainya`);
+      po.items.push({ ...brg, qty, fr }); po.jumlah += jml; brg = null; continue;
+    }
+    if (/^\d{5,}\s/.test(b)) throw new Error(`PO ${po.no_po}: ada baris barang yang tidak terbaca: ${b.trim().slice(0, 60)}`);
+    if ((m = /TOTAL SELURUHNYA\s+([\d,.]+)/.exec(b))) po.total = angka(m[1]);
+    if ((m = /^KRM KE\s*:\s*(.+?)(?:\s{2,}|$)/.exec(b))) po.tujuan = m[1];
+    if ((m = /TIDAK BERLAKU LAGI SETELAH TGL\s+(\S+?)\.?(?:\s|$)/.exec(b))) po.batas = tglPo(m[1]);
+  }
+  if (brg) throw new Error(`PO ${po.no_po}: qty ${brg.nama} tidak terbaca`);
+  hasil.forEach(p => { if (p.total == null || !dekat(p.total, p.jumlah, 1 + p.items.length)) throw new Error(`PO ${p.no_po}: jumlah barang tidak cocok dengan total PO`); });
+  return hasil;
+}
+
+let pdfSiap = null;
+const muatPdf = () => pdfSiap || (pdfSiap = new Promise((ok, no) => { const s = document.createElement('script'), u = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+  s.src = u + 'pdf.min.js'; s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = u + 'pdf.worker.min.js'; ok(); }; s.onerror = () => { pdfSiap = null; no(new Error('Gagal memuat pembaca PDF, cek internet')); }; document.head.appendChild(s); }));
+// tulisan 1 halaman PDF + posisinya; cari = tulisan pertama yang cocok, kanan = isi di sebelah kanan sebuah label
+async function tulisanPdf(doc, n) {
+  const t = (await (await doc.getPage(n)).getTextContent()).items.map(i => ({ s: i.str.trim(), x: i.transform[4], r: i.transform[4] + i.width, y: i.transform[5] })).filter(i => i.s);
+  const cari = re => t.find(i => re.test(i.s));
+  const kanan = (re, pola) => { const k = cari(re); if (!k) return ''; const c = t.filter(i => i !== k && i.x > k.x && i.x < k.x + 220 && Math.abs(i.y - k.y) < 8 && pola.test(i.s)).sort((a, b) => Math.abs(a.y - k.y) - Math.abs(b.y - k.y) || a.x - b.x)[0]; return c ? c.s : ''; };
+  return { t, cari, kanan };
+}
+async function bacaPdf(buf) {
+  await muatPdf();
+  const doc = await pdfjsLib.getDocument({ data: buf }).promise, hal1 = await tulisanPdf(doc, 1), { cari } = hal1;
+  if (cari(/FORMULIR PESANAN PEMBELIAN/)) return bacaAlfamidi(doc);
+  if (kepalaSaga(hal1).some(x => /\bSAGA\b/i.test(x))) return bacaSaga(doc);
+  throw new Error('Bukan PO Alfamidi / Saga');
+}
+async function bacaAlfamidi(doc) {                // tabel dibaca dari posisi tulisan: tiap barang = 2 baris, patokan kolom = judul tabel
+  const hasil = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const { t, cari, kanan } = await tulisanPdf(doc, n);
+    const no = kanan(/^Nomor F P P/, /^[A-Z0-9]{8,}$/);
+    if (!cari(/FORMULIR PESANAN PEMBELIAN/) || !no) throw new Error('Bukan PO Alfamidi');
+    let po = hasil.find(p => p.no_po === no);
+    if (!po) hasil.push(po = { jar: 'ALFAMIDI', no_po: no, supplier: kanan(/^Nama Supplier/, /^[A-Z].{4,}/), tujuan: kanan(/^Harap dikirim ke/, /^[A-Z].{4,}/),
+      batas: tglPo(kanan(/^Tanggal Kirim/, /^\d{1,2} \w+ \d{4}/)), items: [], jumlah: 0, total: null });
+    const kol = re => { const k = cari(re); if (!k) throw new Error(`PO ${no}: judul tabel tidak dikenal`); return k; };
+    const kPlu = kol(/^PLU$/), kIsi = kol(/^ISI\(C\)$/), kCrt = kol(/^Q_Crt$/), kPcs = kol(/^Q_Pcs$/), kNet = kol(/^NETTO/), kTot = kol(/^TOTAL$/), kPotB = t.filter(i => /^(POT B|TOTAL HARGA POT B)$/.test(i.s)).sort((a, b) => a.y - b.y)[0] || kTot;
+    const tot = cari(/^TOTAL HARGA PEMBELIAN/), atas = Math.min(kPlu.y, kCrt.y) - 2, bawah = tot ? tot.y + 3 : 0;
+    const isi = t.filter(i => i.y < atas && i.y > bawah), num = /^[\d,]+(\.\d+)?$/;
+    const pas = (i, k, l = 14) => i.r > k.x - l && i.x < k.r + l;
+    const plu = isi.filter(i => /^\d{3,9}$/.test(i.s) && pas(i, kPlu)).sort((a, b) => b.y - a.y);
+    plu.forEach((p, j) => {
+      const batasB = plu[j + 1] ? plu[j + 1].y + 5 : p.y - 26;
+      const b1 = isi.filter(i => Math.abs(i.y - p.y) <= 5), b2 = isi.filter(i => i.y < p.y - 5 && i.y > batasB);
+      const ambil = (arr, k, re = num) => { const c = arr.filter(i => re.test(i.s) && pas(i, k)).sort((a, b) => Math.abs((a.x + a.r) / 2 - (k.x + k.r) / 2) - Math.abs((b.x + b.r) / 2 - (k.x + k.r) / 2))[0]; return c ? c.s : null; };
+      const nama = b1.filter(i => i.x < kCrt.x && /[A-Z]{2}/i.test(i.s)).map(i => i.s).join(' ').replace(/^#?\s*\d*\s+(?=\S)/, '').trim();
+      const qty = angka(ambil(b2, kCrt, /^([\d,]+|-)$/)?.replace('-', '0') ?? NaN), fr = angka(ambil(b2, kPcs, /^([\d,]+|-)$/)?.replace('-', '0') ?? NaN);
+      const isiK = angka(ambil(b1, kIsi) ?? NaN), net = angka(ambil(b2, kNet) ?? NaN), jml = angka(ambil(b2, kTot) ?? NaN), pcs = qty * isiK + fr;
+      if (!nama || !(pcs > 0) || !dekat(jml, net * pcs, pcs * .006 + 1)) throw new Error(`PO ${no}: qty ${nama || p.s} tidak cocok dengan nilainya`);
+      if (b2.some(i => num.test(i.s) && i.x > kTot.r + 4 && i.r < kPotB.x - 4)) throw new Error(`PO ${no}: ${nama} ada barang bonus, input manual`);
+      po.items.push({ plu: p.s, nama, sat: 'CTN', isi: isiK, qty, fr }); po.jumlah += jml;
+    });
+    if (tot) { const v = kanan(/^TOTAL HARGA PEMBELIAN/, num); if (v) po.total = angka(v); }
+  }
+  hasil.forEach(p => { if (p.total == null || !p.items.length || !dekat(p.total, p.jumlah, 1 + p.items.length)) throw new Error(`PO ${p.no_po}: jumlah barang tidak cocok dengan total PO`); });
+  return hasil;
+}
+// ±20 toko Saga memakai format yang sama: toko dikenali dari kepala PO kiri atas, baris 1 (nama) + baris 2 (alamat),
+// supaya 2 toko dengan nama sama tapi alamat beda tidak tertukar
+const kepalaSaga = ({ t, cari }) => { const n = cari(/^No\.Nota:/), po = cari(/^Purchase Order/); return n && po ? t.filter(i => i.y > n.y + 5 && i.r < po.x).sort((a, b) => b.y - a.y).map(i => i.s) : []; };
+const tokoSaga = h => h.slice(0, 2).join(' · ').replace(/\s+/g, ' ');
+async function bacaSaga(doc) {                     // 2 bentuk: Qty "1.00 CRT" (tanpa isi karton) atau "5.00 CRT @72"; patokan baris = nomor urut
+  const hasil = [], num = /^[\d,]+(\.\d+)?%?$/;
+  for (let n = 1; n <= doc.numPages; n++) {
+    const hal = await tulisanPdf(doc, n), { t, cari, kanan } = hal;
+    const no = (/No\.Nota:\s*(\S+)/.exec(cari(/^No\.Nota:/)?.s || '') || [])[1]; if (!no) throw new Error('No nota Saga tidak terbaca');
+    const judul = cari(/^Purchase Order/), bawahnya = judul && t.filter(i => Math.abs(i.x - judul.x) < 5 && i.y < judul.y - 2).sort((a, b) => b.y - a.y)[0];
+    let po = hasil.find(p => p.no_po === no);
+    if (!po) hasil.push(po = { jar: 'SAGA', no_po: no, supplier: bawahnya?.s || '', tujuan: tokoSaga(kepalaSaga(hal)), batas: tglPo(cari(/^Tgl\.Kirim/)?.s), items: [], jumlah: 0, total: null });
+    const kol = re => { const k = cari(re); if (!k) throw new Error(`PO ${no}: judul tabel tidak dikenal`); return k; };
+    const kNo = kol(/^No\.$/), kHrg = kol(/^Harga$/), kJml = t.filter(i => i.s === 'Jumlah' && Math.abs(i.y - kNo.y) < 4)[0] || kol(/^Jumlah$/);
+    const akhir = cari(/^Terbilang/) || cari(/^Subtotal$/), isi = t.filter(i => i.y < kNo.y - 4 && i.y > (akhir ? akhir.y + 5 : 0));
+    const urut = isi.filter(i => /^\d{1,3}$/.test(i.s) && i.r <= kNo.r + 3).sort((a, b) => b.y - a.y);
+    urut.forEach((u, j) => {
+      // isi baris dibaca berurutan (qty satuan [@isi] kode nama), bukan dari posisi kolom: tiap toko Saga letak kolomnya bisa bergeser
+      const b1 = isi.filter(i => Math.abs(i.y - u.y) <= 4 && i !== u).sort((a, b) => a.x - b.x), batasB = urut[j + 1] ? urut[j + 1].y + 4 : u.y - 26;
+      const jml = b1.filter(i => num.test(i.s) && Math.abs(i.r - kJml.r) < 15)[0], hrg = b1.filter(i => num.test(i.s) && Math.abs(i.r - kHrg.r) < 15)[0];
+      const kiri = hrg ? b1.filter(i => i.x < hrg.x) : [], kode = kiri.find(i => /\d{6,}/.test(i.s));
+      const q = /^([\d,.]+)\s*([A-Z]+)(?:\s*@\s*(\d+))?\s+(\d{6,})[A-Z]*\s+(.+)$/.exec(kiri.map(i => i.s).join(' '));
+      if (!q || !jml) throw new Error(`PO ${no}: barang no ${u.s} tidak terbaca`);
+      // kunci barang = barcode + satuan (di PO satuannya kadang terpotong: "...099L" / turun ke baris bawah); nama bisa lanjut di baris bawah
+      const plu = q[4] + q[2], nama = [q[5], ...isi.filter(i => i.y < u.y - 4 && i.y > batasB && i.x > kode.x + 30 && i.x < hrg.x).sort((a, b) => b.y - a.y || a.x - b.x).map(i => i.s)].join(' ').replace(/\s+/g, ' ');
+      let nilai = angka(hrg.s) * angka(q[1]), potong = 0;
+      b1.filter(i => num.test(i.s) && i.x > hrg.r && i.r < jml.x).forEach(i => { const v = angka(i.s.replace('%', '')); if (/%/.test(i.s) || t.some(k => k.s === 'Disc%' && Math.abs(k.y - kNo.y) < 4 && Math.abs(k.r - i.r) < 12)) nilai *= 1 - v / 100; else potong += v; });
+      const pas = v => dekat(angka(jml.s), v, Math.max(5, v * .0005)), qty = angka(q[1]);
+      if (!(qty > 0) || !(pas(nilai - potong) || pas(nilai - potong * qty))) throw new Error(`PO ${no}: qty ${nama} tidak cocok dengan nilainya`);
+      po.items.push({ plu, nama, sat: q[2], isi: q[3] ? +q[3] : null, qty, fr: 0 }); po.jumlah += angka(jml.s);
+    });
+    const v = kanan(/^Subtotal$/, num); if (v) po.total = angka(v);
+  }
+  hasil.forEach(p => { if (p.total == null || !p.items.length || !dekat(p.total, p.jumlah, 1 + p.items.length)) throw new Error(`PO ${p.no_po}: jumlah barang tidak cocok dengan total PO`); });
+  return hasil;
+}
+async function bacaPo(file) {
+  const buf = await file.arrayBuffer(), awal = new TextDecoder('latin1').decode(buf.slice(0, 5));
+  if (awal === '%PDF-') return bacaPdf(buf);
+  const p = bacaIndomaret(new TextDecoder('utf-8').decode(buf));
+  if (!p.length) throw new Error('Bukan PO Indomaret / Alfamidi / Saga');
+  return p;
+}
+
+$('btnPo').onclick = () => { $('po').classList.remove('hidden'); gambarPo(); if (!PO.length) $('poFile').click(); };
+$('poTambah').onclick = () => $('poFile').click();
+$('poTutup').onclick = () => {
+  const n = PO.filter(p => p.st === 'ISI').length;
+  if (n && !confirm(`${n} PO belum jadi order. Tutup?`)) return;
+  PO = []; PO_PIL = {}; $('po').classList.add('hidden'); muatOrder();
+};
+$('poFile').onchange = async () => {
+  const files = [...$('poFile').files]; $('poFile').value = '';
+  $('btnPo').disabled = $('poTambah').disabled = true;
+  for (const f of files) {
+    let daftar;
+    try { daftar = await bacaPo(f); } catch (e) { PO.push({ k: ++poNo, st: 'GAGAL', file: f.name, galat: e.message }); gambarPo(); continue; }
+    for (const d of daftar) {
+      if (PO.some(p => p.d && p.d.jar === d.jar && p.d.no_po === d.no_po && p.d.tujuan === d.tujuan)) continue;     // file yang sama dipilih 2x
+      const p = { k: ++poNo, st: 'CEK', file: f.name, d }; PO.push(p); gambarPo();
+      await cekPo(p); if (p.st === 'ISI' && p.h.otomatis) await simpanPo(p);              // semua sudah pernah dicocokkan → langsung jadi order
+    }
+  }
+  $('btnPo').disabled = $('poTambah').disabled = false;
+};
+const galatPo = e => /so_po_/.test(e.message) && /schema cache|find the function/i.test(e.message) ? 'Run sql/sales_po.sql di Supabase dulu' : e.message;
+async function cekPo(p) {
+  const no = p.no = (p.no || 0) + 1;
+  try {
+    const h = await rpc('so_po_cek', { p_po: p.d }); if (p.no !== no) return;             // sudah ada pilihan yang lebih baru
+    p.h = h; p.galat = ''; p.st = h.order_id ? 'DOBEL' : 'ISI';
+    if (p.st === 'ISI' && !h.otomatis && h.br && !PO_PIL[h.br]) PO_PIL[h.br] = await rpc('so_po_pilihan', { p_branch: h.br });
+  } catch (e) { if (p.no !== no) return; p.galat = galatPo(e); if (!p.h) p.st = 'GAGAL'; }
+  gambarPo();
+}
+async function simpanPo(p) {
+  if (p.sibuk) return; p.sibuk = true; gambarPo();
+  // dikirim persis seperti yang tampil di layar
+  const isi = { ...p.d, br: p.h.br, customer: p.h.customer, sales: p.h.sales.map(s => ({ div: s.div, salesman: s.salesman })), items: p.d.items.map((x, i) => ({ ...x, code: p.h.items[i].code, nd: p.h.items[i].nd })) };
+  try { const r = await rpc('so_po_simpan', { p_po: isi }); p.st = 'JADI'; p.id = r.id; p.total = r.total; p.galat = '';
+    PO.filter(x => x.st === 'ISI' && x !== p).forEach(cekPo); }                           // pasangan baru langsung dipakai PO lain yang terbuka
+  catch (e) { p.galat = galatPo(e); }
+  p.sibuk = false; gambarPo();
+}
+
+// saran barang: NAMA dulu (kata yang jarang dipakai di daftar = paling menentukan, mis. NUTRIJEL, MELON), ukuran hanya pembeda di antara yang namanya cocok.
+// Tidak ada kata nama yang sama = tidak disarankan sama sekali. Hanya mengurutkan pilihan, tidak pernah memilih sendiri
+const SAMA_PO = { COKLAT: 'CHOCO', CHOCOLATE: 'CHOCO', COCOLATE: 'CHOCO', CKLT: 'CHOCO', COKELAT: 'CHOCO', STROBERI: 'STRAWBERRY', STRAWBERY: 'STRAWBERRY', VANILLA: 'VANILA' };
+const bagiPo = t => { const k = String(t || '').toUpperCase().replace(/(\d)\s*(?:GRAM|GR|G)\b/g, '$1G').replace(/(\d)\s*(ML|KG|LTR|L)\b/g, '$1$2').split(/[^A-Z0-9]+/).filter(Boolean);
+  return { kata: [...new Set(k.filter(x => !/\d/.test(x)).map(x => SAMA_PO[x] || x))], ukur: k.filter(x => /^\d+(G|ML|KG|LTR|L)$/.test(x)) }; };
+const rapat = x => x.replace(/(.)\1+/g, '$1');                                              // NUTRIJELL = NUTRIJEL, PUDDING = PUDING
+function beda1(a, b) { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); }
+function miripPo(x, y) {
+  if (x === y) return 1;
+  const a = rapat(x), b = rapat(y), n = Math.min(a.length, b.length);
+  if (n >= 3 && a === b || n >= 5 && beda1(a, b)) return .9;                                // salah ketik 1 huruf
+  return a.startsWith(b) || b.startsWith(a) ? (n >= 3 ? .7 : .1) : 0;                       // singkatan
+}
+const _katalog = new WeakMap();
+function katalogPo(list) {
+  let c = _katalog.get(list); if (c) return c;
+  const n = new Map(), isi = list.map(o => { const b = bagiPo(o.n); b.kata.forEach(k => n.set(k, (n.get(k) || 0) + 1)); return { o, ...b, gabung: b.kata.slice(1).map((k, i) => [b.kata[i] + k, i]) }; });
+  c = { isi, bobot: k => Math.log(1 + list.length / (n.get(k) || 1)) }; _katalog.set(list, c); return c;
+}
+function urutPo(list, teks) {                      // hasil: hanya yang ada kemiripan nama, paling mirip di atas
+  const { isi, bobot } = katalogPo(list), po = bagiPo(teks);
+  const nilai = isi.map(c => {
+    const kena = new Set(); let n = 0, kuat = false;
+    po.kata.forEach(x => {
+      let m = 0, ke = -1; c.kata.forEach((y, i) => { const v = miripPo(x, y) * bobot(y); if (v > m) { m = v; ke = i; if (miripPo(x, y) >= .7) kuat = true; } });
+      const g = x.length >= 6 && c.gabung.find(([y]) => rapat(y) === rapat(x));              // KOOLFEVER = KOOL FEVER
+      if (g) { n += bobot(c.kata[g[1]]) + bobot(c.kata[g[1] + 1]); kena.add(g[1]).add(g[1] + 1); kuat = true; } else if (ke >= 0) { n += m; kena.add(ke); }
+    });
+    if (!kuat) return null;
+    c.kata.forEach((y, i) => { if (!kena.has(i)) n -= y === 'RETUR' ? 5 : .3; });           // kata lebih di nama NexDist; barang RETUR ke bawah
+    if (po.ukur.length && c.ukur.length) n += po.ukur.some(x => c.ukur.includes(x)) ? 1.5 : -1.5;
+    return [n, c.o];
+  }).filter(Boolean).sort((a, b) => b[0] - a[0]);
+  return nilai.filter(x => x[0] >= Math.min(nilai[0][0], nilai[0][0] * .35)).map(x => x[1]);                       // yang jauh dari teratas tidak perlu tampil
+}
+
+// kotak pilih dengan pencarian: klik = saran teratas, ketik = cari, Enter = pilih yang ditandai
+function pasangPil(el, { nilai, list, teks, pilih }) {
+  el.className = 'pil'; el.innerHTML = `<input class="f ${nilai ? '' : 'kosong'}" placeholder="Search..." title="${esc(nilai || '')}" value="${esc(nilai || '')}"><div class="dd hidden"></div>`;
+  const inp = el.firstChild, dd = el.lastChild; let tampil = [], ke = 0, urut = null;
+  const gambar = () => {
+    const q = inp._ketik ? inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean) : [];
+    urut = urut || urutPo(list, teks);
+    tampil = (q.length ? [...new Set([...urut, ...list])] : urut).filter(o => q.every(w => (o.n + ' ' + o.v + ' ' + (o.d || '')).toLowerCase().includes(w))).slice(0, 40); ke = Math.min(ke, Math.max(tampil.length - 1, 0));
+    dd.innerHTML = tampil.map((o, i) => `<div data-i="${i}" class="${i === ke ? 'on' : ''}">${esc(o.n)}${o.d ? ` <span class="muted">${esc(o.v)} · ${esc(o.d)}</span>` : ''}</div>`).join('') || `<div class="muted">${q.length ? 'Tidak ada' : 'Tidak ada yang mirip, ketik untuk cari'}</div>`;
+    dd.classList.remove('hidden');
+  };
+  inp.onfocus = () => { inp.select(); ke = 0; gambar(); };
+  inp.oninput = () => { inp._ketik = true; ke = 0; gambar(); };
+  inp.onblur = () => { dd.classList.add('hidden'); inp.value = nilai || ''; inp._ketik = false; };
+  dd.onmousedown = e => { e.preventDefault(); const d = e.target.closest('[data-i]'); if (d) { const o = tampil[+d.dataset.i]; nilai = o.n; inp.blur(); pilih(o.v); } };
+  inp.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ke = Math.max(0, Math.min(tampil.length - 1, ke + (e.key === 'ArrowDown' ? 1 : -1))); gambar(); dd.querySelector('.on')?.scrollIntoView({ block: 'nearest' }); }
+    if (e.key === 'Enter' && tampil[ke]) { const o = tampil[ke]; nilai = o.n; inp.blur(); pilih(o.v); }
+    if (e.key === 'Escape') inp.blur();
+  };
+}
+const qtyPo = i => [+i.qb ? rp(i.qb) + ' ' + esc(i.sb || '') : '', +i.qk ? (+i.qk).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' ' + esc(i.sk || '') : ''].filter(Boolean).join(' ');
+// baris salesman (1 per divisi) sudah ada sejak PO dibuka: divisi barang yang belum dicocokkan ditebak dari saran teratasnya,
+// supaya baris tidak muncul tiba-tiba. Tebakan hanya untuk tampilan; yang disimpan tetap divisi barang yang benar-benar dipilih
+function barisSales(p, pil) {
+  const { d, h } = p, ada = new Map(h.sales.map(s => [s.div, s])); p.tebak = p.tebak || {};
+  h.items.forEach((x, i) => { if (x.code || !pil.barang.length) return;
+    const v = p.tebak[i] ??= ((urutPo(pil.barang, x.nama)[0] || {}).d || '').trim(); if (v && !ada.has(v)) ada.set(v, { div: v, salesman: (d.sales || []).find(s => s.div === v)?.salesman || null }); });
+  return ada.size ? [...ada.values()].sort((a, b) => a.div < b.div ? -1 : 1) : [{ div: '', salesman: null }];
+}
+function gambarPo() {
+  const wadah = $('poIsi'), gulir = wadah.scrollTop; $('poPasangan').classList.remove('teal');
+  wadah.innerHTML = PO.length ? '' : '<div class="muted" style="padding:40px;text-align:center;font-size:15px">Pilih file PO: Indomaret (.TXT), Alfamidi atau Saga (.PDF)<br>Boleh banyak sekaligus</div>';
+  PO.forEach(p => {
+    const c = document.createElement('div'), d = p.d, h = p.h; c.className = 'pocard' + (p.st === 'JADI' ? ' ok' : p.st === 'GAGAL' ? ' gagal' : ''); wadah.appendChild(c);
+    if (!d) { c.innerHTML = `<span class="st st-TOLAK">✗ ${esc(p.galat)}</span> <span class="muted">${esc(p.file)}</span>`; return; }
+    const kepala = `<b style="font-size:15px">${esc(d.jar)} · ${esc(d.no_po)}</b>${h?.br ? ` <span class="acc-badge acc-${h.br}">${h.br}</span>` : ''} <span class="muted">${esc(d.tujuan)} · ${d.items.length} barang</span>
+      ${d.batas ? `<span class="${h?.lewat ? 'st st-TOLAK' : 'muted'}">${h?.lewat ? '⚠ lewat tanggal' : 's/d'} ${tgl(d.batas)}</span>` : ''}<span style="flex:1"></span>`;
+    const galat = p.galat ? `<div class="st st-TOLAK" style="margin-top:8px;white-space:normal">✗ ${esc(p.galat)}</div>` : '';
+    if (p.st !== 'ISI') {
+      c.innerHTML = `<div class="pohead">${kepala}${p.st === 'JADI' ? `<span class="st st-OK">✓ Order #${p.id} · Rp ${rp(p.total)}</span>` : p.st === 'DOBEL' ? `<span class="st st-BARU">Sudah pernah · order #${h.order_id}</span>` : p.st === 'CEK' ? '⏳' : ''}</div>${galat}`; return;
+    }
+    const pil = PO_PIL[h.br] || { barang: [], toko: [], sales: [] }, sales = h.br ? barisSales(p, pil) : [];
+    c.innerHTML = `<div class="pohead">${kepala}<b>Rp ${rp(h.total)}</b><button class="btn teal" data-buat ${h.siap && !p.sibuk ? '' : 'disabled'}>${p.sibuk ? '⏳' : '✓ Buat order'}</button></div>${galat}
+      ${h.br ? `<div class="pobar"><span>🏪 Toko NexDist</span><div data-toko></div></div>
+        ${sales.map((s, i) => `<div class="pobar"><span>👤 ${esc(s.div || 'Salesman')}</span><div data-sales="${i}"></div>${s.lama ? '' : `<span class="muted" title="Diambil dari faktur terakhir toko ini">${s.saran && s.saran === s.salesman ? '💡 cek dulu' : ''}</span>`}</div>`).join('')}
+        <table class="pot"><tr><th style="width:29%">Barang di PO</th><th style="width:90px">Qty PO</th><th>Barang NexDist</th><th style="width:150px" title="Isi 1 karton PO dalam satuan terkecil NexDist">Isi karton</th><th style="width:120px">Jadi order</th></tr>
+        ${h.items.map((x, i) => `<tr><td>${esc(x.nama)}<br><span class="muted">${esc(x.plu)}</span></td>
+          <td><b>${rp(x.qty)} ${esc(x.sat)}</b>${+x.fr ? '<br>+ ' + rp(x.fr) + ' pcs' : ''}${x.isi ? `<br><span class="muted">isi ${rp(x.isi)}</span>` : ''}</td>
+          <td><div data-brg="${i}"></div>${x.hilang ? '<span class="st st-BARU">⚠ barang lama tidak ada lagi, pilih ulang</span>' : ''}</td>
+          <td>${x.code && x.ada_satuan ? `<input class="f" data-nd="${i}" inputmode="decimal" value="${x.nd ? +x.nd : ''}" style="width:64px;text-align:right"> ${esc(x.dasar || '')}<br><span class="muted">1 ${esc(x.sb)} = ${rp(x.ib)}</span>` : x.code ? '<span class="st st-BARU" style="white-space:normal" title="Satuan barang ini tidak ada di data stok, qty dipakai apa adanya">⚠ satuan ?</span>' : ''}</td>
+          <td>${x.code ? (x.pas ? `<b style="font-size:15px;color:var(--${x.lama ? 'text' : 'yellow'})">${qtyPo(x)}</b>` : '<span class="st st-TOLAK" style="white-space:normal">' + (x.nd || !x.ada_satuan ? '✗ tidak pas, cek isi karton' : '✎ isi karton ?') + '</span>') : '—'}</td></tr>`).join('')}</table>`
+      : `<div class="pobar"><span>Cabang</span>${esc(d.supplier)} → ${['KSI', 'ABP', 'DAF'].map(b => `<button class="btn" data-cab="${b}">${b}</button>`).join('')}</div>`}`;
+    c.querySelectorAll('[data-cab]').forEach(b => b.onclick = () => { d.br = b.dataset.cab; cekPo(p); });
+    c.querySelector('[data-buat]').onclick = () => { if (!h.lewat || confirm(`PO ${d.no_po} sudah lewat tanggal ${tgl(d.batas)}. Tetap buat order?`)) simpanPo(p); };
+    if (!h.br) return;
+    pasangPil(c.querySelector('[data-toko]'), { nilai: h.customer, list: pil.toko.map(v => ({ v, n: v })), teks: { INDOMARET: 'INDOMARET INDOMARCO PRISMATAMA', ALFAMIDI: 'ALFAMIDI ALFA MIDI UTAMA' }[d.jar] || d.tujuan.split(' · ')[0] + ' ' + d.tujuan, pilih: v => { d.customer = v; cekPo(p); } });
+    c.querySelectorAll('[data-sales]').forEach(el => { const s = sales[+el.dataset.sales];
+      if (!s.div) { el.className = 'pil'; el.innerHTML = '<input class="f" disabled placeholder="Pilih barang dulu">'; return; }
+      pasangPil(el, { nilai: s.salesman, list: pil.sales.map(v => ({ v, n: v })), teks: s.div, pilih: v => { d.sales = [...(d.sales || []).filter(x => x.div !== s.div), { div: s.div, salesman: v }]; cekPo(p); } }); });
+    c.querySelectorAll('[data-brg]').forEach(el => { const i = +el.dataset.brg; pasangPil(el, { nilai: h.items[i].name, list: pil.barang, teks: h.items[i].nama, pilih: v => { d.items[i].code = v; delete d.items[i].nd; cekPo(p); } }); });
+    c.querySelectorAll('[data-nd]').forEach(el => el.onchange = () => { const v = Number(el.value.trim().replace(',', '.')); if (!(v > 0)) { el.value = h.items[+el.dataset.nd].nd || ''; return toast('Isi karton harus angka', true); } d.items[+el.dataset.nd].code = h.items[+el.dataset.nd].code; d.items[+el.dataset.nd].nd = v; cekPo(p); });
+  });
+  wadah.scrollTop = gulir;
+}
+$('poPasangan').onclick = async () => {           // klik lagi = kembali ke daftar PO
+  if ($('poPasangan').classList.toggle('teal') === false) { gambarPo(); return PO.filter(p => p.st === 'ISI').forEach(cekPo); }
+  const batal = () => { $('poPasangan').classList.remove('teal'); gambarPo(); };
+  let l; try { l = await rpc('so_po_pasangan'); } catch (e) { batal(); return toast(galatPo(e), true); }
+  const IK = { BARANG: '📦', TOKO: '🏪', SALES: '👤', CABANG: '🏢' };
+  $('poIsi').innerHTML = '<input class="search" id="poQ" placeholder="Search..." style="width:260px"><table class="pot"><tbody id="poBaris"></tbody></table>';
+  const gambar = () => { const q = $('poQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    $('poBaris').innerHTML = l.map((x, i) => q.every(w => [x.jar, x.br, x.nama, x.kunci, x.nilai, x.name].join(' ').toLowerCase().includes(w)) ? `<tr><td style="width:150px">${IK[x.jenis]} ${esc(x.jar)}</td><td style="width:56px"><span class="acc-badge acc-${x.br}">${x.br}</span></td>
+      <td>${esc(x.nama)}${x.jenis === 'BARANG' ? ` <span class="muted">${esc(x.kunci)}</span>` : ''}</td><td>→ <b>${esc(x.name || x.nilai)}</b>${x.jenis === 'BARANG' ? ` <span class="muted">${esc(x.nilai)} · ${x.isi_nd ? `isi ${x.isi_po && +x.isi_nd !== +x.isi_po ? +x.isi_po + ' → ' : ''}${+x.isi_nd}` : ''}</span>` : ''}</td>
+      <td class="muted" style="width:150px">${esc(x.oleh)} ${tgl(x.at)}</td><td style="width:44px"><button class="btn" data-h="${i}" title="Hapus, PO berikutnya ditanya lagi" style="padding:6px 9px">🗑</button></td></tr>` : '').join('') || '<tr><td class="muted">Belum ada pasangan</td></tr>';
+    $('poBaris').querySelectorAll('[data-h]').forEach(b => b.onclick = async () => { const x = l[+b.dataset.h]; if (!confirm(`Hapus pasangan ${x.nama} → ${x.name || x.nilai}?\nPO berikutnya akan ditanya lagi.`)) return;
+      try { await rpc('so_po_pasangan_hapus', { p_jar: x.jar, p_branch: x.br, p_jenis: x.jenis, p_kunci: x.kunci }); l = l.filter(y => y !== x); gambar(); } catch (e) { toast(e.message, true); } }); };
+  $('poQ').oninput = gambar; gambar();
+};
 
 /* ================= JADWAL TOKO (Full Access + SPVADMIN) ================= */
 let JD_AKUN = [], JD = null, JD_DATA = [];
@@ -461,7 +864,6 @@ const tJd = new Tabulator('#tJd', {
   initialSort: [{ column: 'c', dir: 'asc' }],
   columns: [
     { title: 'Toko', field: 'c', minWidth: 180, widthGrow: 3, responsive: 0 },
-    { title: 'Order terakhir', field: 'akhir', minWidth: 90, widthGrow: .8, responsive: 2, formatter: c => c.getValue() ? tgl(c.getValue()) : '<span class="muted">—</span>' },
     ...[1, 2, 3, 4, 5, 6].map(h => ({ title: NAMA_HARI[h], field: 'hr', colId: h, minWidth: 48, widthGrow: .4, responsive: 0, hozAlign: 'center', headerHozAlign: 'center', headerSort: false,
       tooltip: () => 'Klik = pasang / lepas',
       formatter: c => { const on = c.getValue().includes(h); c.getElement().style.cssText += ';cursor:pointer;background:' + (on ? 'var(--teal)' : h === hariNo() ? 'rgba(79,184,176,.10)' : ''); return on ? '<b style="color:#062421">✓</b>' : '<span style="opacity:.25">·</span>'; },
@@ -571,6 +973,156 @@ async function simpanFokus() {
   try { const n = await rpc('so_fokus_simpan', { p_bulan: $('fkBulan').value, p_branch: cb, p_divisi: dv, p_codes: [...fkPilih] });
         toast(`✓ ${n} barang fokus tersimpan`); await muatFokus(); }
   catch (e) { toast(e.message, true); }
+}
+
+/* ================= 📍 KUNJUNGAN + TITIK TOKO (Full Access + SPVADMIN) ================= */
+// Lokasi HP salesman tiap order / tidak order. Penilaian (di toko / jauh / titik pasti) dihitung server: sql/sales_titik.sql
+const kolomJam = { title: 'Waktu', field: 'at', minWidth: 100, widthGrow: .7, responsive: 0, formatter: c => tgl(c.getValue()) + ' ' + jam(c.getValue()) };
+const barisTk = row => row.getElement().classList.toggle('pilih', TK_PILIH === row.getData().c);
+let TK_PILIH = null;
+const tTkA = new Tabulator('#tTkA', {
+  height: '100%', layout: 'fitColumns', responsiveLayout: 'hide', placeholder: 'Tidak ada kunjungan', rowFormatter: barisTk,
+  columns: [ kolomJam,
+    { title: 'Salesman', field: 'nama', minWidth: 90, widthGrow: .8, responsive: 0 },
+    { title: 'Toko', field: 'c', minWidth: 170, widthGrow: 2, responsive: 0 },
+    { title: 'Hasil', field: 'j', minWidth: 120, widthGrow: .9, responsive: 2, formatter: c => c.getValue() === 'ORDER' ? '📝 order' : '✗ ' + esc(ALASAN_KJ[c.getData().alasan] || c.getData().alasan) },
+    { title: 'Lokasi', field: 'hasil', minWidth: 190, widthGrow: 1.4, responsive: 0, tooltip: (e, c) => c.getData().akr != null ? 'GPS tepat ± ' + c.getData().akr + ' m' : '', formatter: c => titikTeks(c.getData()) },
+    { title: 'Jarak', field: 'jarak', minWidth: 75, widthGrow: .5, responsive: 3, hozAlign: 'right', sorter: 'number', formatter: c => jarakTeks(c.getValue()) || '—' },
+    { title: 'Peta', field: 'lat', minWidth: 75, widthGrow: .5, responsive: 1, headerSort: false, formatter: c => petaTeks(c.getData()) || '—' },
+  ],
+});
+const tTkB = new Tabulator('#tTkB', {
+  height: '100%', layout: 'fitColumns', responsiveLayout: 'hide', placeholder: 'Belum ada titik toko', rowFormatter: barisTk,
+  columns: [
+    { title: 'Toko', field: 'c', minWidth: 190, widthGrow: 2, responsive: 0 },
+    { title: 'Titik', field: 'hari', minWidth: 130, widthGrow: 1, responsive: 0, tooltip: () => 'Pasti = beberapa hari berbeda di tempat yang sama, atau ditetapkan Full Access',
+      formatter: c => { const d = c.getData(); return d.manual ? '<span class="st st-OK">🔒 ditetapkan</span>' : d.pasti ? `<span class="st st-OK">✓ pasti</span> <span class="muted">${d.hari} hari</span>` : `<span class="st st-BARU">⏳ ${d.hari} / ${d.min} hari</span>`; } },
+    { title: 'Koordinat', field: 'lat', minWidth: 160, widthGrow: 1.1, responsive: 2, headerSort: false, formatter: c => c.getData().lat + ', ' + c.getData().lng },
+    { title: 'Toko lain di sini', field: 'sama', minWidth: 110, widthGrow: .7, responsive: 1, hozAlign: 'right', sorter: 'number', tooltip: () => 'Jumlah toko lain yang titiknya ≤ 50 m. Banyak = mungkin order dikirim dari 1 tempat (bukan dari toko). Di pasar / ruko wajar.', formatter: c => c.getValue() || '' },
+    { title: 'Terakhir', field: 'akhir', minWidth: 80, widthGrow: .5, responsive: 3, formatter: c => tgl(c.getValue()) },
+    { title: 'Peta', field: 'lng', minWidth: 75, widthGrow: .5, responsive: 0, headerSort: false, formatter: c => petaTeks(c.getData()) },
+  ],
+});
+const tkToko = () => segVal('fTk') === 'TOKO';
+[tTkA, tTkB].forEach(t => { t.on('rowClick', (e, row) => { if (!e.target.closest('a')) rinciTk(row.getData().c); }); t.on('dataFiltered', () => setTimeout(infoTk)); });
+seg('fTk', () => { ['tkHari', 'tkSales', 'fTkHasil', 'tTkA'].forEach(i => $(i).classList.toggle('hidden', tkToko())); $('tTkB').classList.toggle('hidden', !tkToko()); muatTk(); });
+seg('fTkHasil', saringTk); $('tkSales').onchange = saringTk; $('qTk').oninput = saringTk; $('tkHari').onchange = muatTk; $('tkMuat').onclick = muatTk;
+async function muatTk() {
+  const toko = tkToko(), t = toko ? tTkB : tTkA;
+  $('tkInfo').textContent = '⏳';
+  try {
+    const d = toko ? await rpc('so_titik_toko') : await rpc('so_titik_kunjungan', { p_hari: +$('tkHari').value });
+    if (toko !== tkToko()) return;
+    if (!toko) { const s = $('tkSales'), v = s.value, nm = [...new Set(d.map(x => x.nama))].sort(); s.innerHTML = '<option value="">Semua salesman</option>' + nm.map(n => `<option>${esc(n)}</option>`).join(''); if (nm.includes(v)) s.value = v; }
+    await t.replaceData(d); t.redraw(true); saringTk();
+  } catch (e) { $('tkInfo').textContent = ''; toast(/schema cache/.test(e.message) ? 'Run dulu sql/sales_titik.sql di Supabase' : e.message, true); }
+}
+function saringTk() {
+  const h = segVal('fTkHasil'), sl = $('tkSales').value, q = $('qTk').value.trim().toLowerCase().split(/\s+/).filter(Boolean), cari = d => q.every(w => (d.c + ' ' + (d.nama || '')).toLowerCase().includes(w));
+  if (tkToko()) tTkB.setFilter(cari);
+  else tTkA.setFilter(d => cari(d) && (!sl || d.nama === sl) && (!h || (h === 'TANPA' ? !d.hasil || d.hasil === 'TANPA LOKASI' : d.hasil === h)));
+}
+function infoTk() {
+  if (tkToko()) { const d = tTkB.getData('active'); $('tkInfo').textContent = `${d.length} toko · ${d.filter(x => x.pasti).length} titik pasti`; return; }
+  const d = tTkA.getData('active'), n = h => d.filter(x => x.hasil === h).length;
+  $('tkInfo').textContent = `${d.length} kunjungan · ✓ ${n('DI TOKO')} · ⚠ ${n('JAUH')} · ✗ ${d.filter(x => !x.hasil || x.hasil === 'TANPA LOKASI').length} · 📍 ${n('TITIK BARU') + n('KASAR')} belum bisa dinilai`;
+}
+const muatXlsx = async () => { if (!window.XLSX) await new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; x.onload = ok; x.onerror = () => no(new Error('Gagal memuat pembuat Excel')); document.head.appendChild(x); }); };
+$('tkXls').onclick = async () => {
+  const toko = tkToko(), d = (toko ? tTkB : tTkA).getData('active'); if (!d.length) return toast('Tidak ada data', true);
+  try {
+    await muatXlsx();
+    const aoa = toko ? [['Toko', 'Latitude', 'Longitude', 'Status', 'Hari cocok', 'Toko lain ≤ 50 m', 'Terakhir', 'Google Maps'], ...d.map(x => [x.c, +x.lat, +x.lng, x.manual ? 'Ditetapkan' : x.pasti ? 'Pasti' : 'Belum pasti', x.hari, x.sama, tgl(x.akhir), petaUrl(x.lat, x.lng)])]
+      : [['Tanggal', 'Jam', 'Salesman', 'Toko', 'Hasil', 'Lokasi', 'Jarak (m)', 'Akurasi GPS (m)', 'Latitude', 'Longitude', 'Google Maps'], ...d.map(x => [tgl(x.at), jam(x.at), x.nama, x.c, x.j === 'ORDER' ? 'Order' : 'Tidak: ' + String(x.alasan || '').toLowerCase(),
+          x.hasil ? x.hasil + (x.galat ? ' - ' + (GALAT_TK[x.galat] || '') : '') : 'belum tercatat', x.jarak ?? '', x.akr ?? '', x.lat ?? '', x.lng ?? '', x.lat == null ? '' : petaUrl(x.lat, x.lng)])];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), toko ? 'Titik Toko' : 'Kunjungan');
+    XLSX.writeFile(wb, toko ? 'Titik_Toko.xlsx' : 'Kunjungan_Salesman.xlsx');
+  } catch (e) { toast(e.message, true); }
+};
+async function rinciTk(c) {
+  TK_PILIH = c; [tTkA, tTkB].forEach(t => t.getRows('visible').forEach(barisTk));
+  $('tkDet').innerHTML = '<div class="muted">⏳</div>';
+  let d; try { d = await rpc('so_titik_rinci', { p_customer: c }); } catch (e) { $('tkDet').innerHTML = ''; return toast(e.message, true); }
+  if (TK_PILIH !== c) return;
+  const full = PERAN === 'FULL';
+  $('tkDet').innerHTML = `<h3>📍 ${esc(c)}</h3>
+    ${full ? `<div class="lbl">Tetapkan titik toko</div><div style="display:flex;gap:8px"><input class="f" id="tkTitik" placeholder="-2.591600, 140.669000" title="Copy dari Google Maps: tekan lama di peta" style="flex:1;min-width:0"><button class="btn teal" id="tkSimpan">Simpan</button></div>
+      <div class="aksi"><button class="btn" id="tkOto" title="Hapus titik yang ditetapkan, pakai hitungan dari lokasi yang terkumpul">↺ Otomatis</button></div>` : ''}
+    <div class="lbl">Lokasi tercatat (${d.length})</div>
+    ${d.map((x, i) => `<div class="item"><span>${tgl(x.at)} ${jam(x.at)} · ${esc(x.nama)} ${x.j === 'TIDAK' ? '<span class="muted">tidak order</span>' : ''}<br>${titikTeks(x)}${x.akr != null ? ` <span class="muted">± ${x.akr} m</span>` : ''}${petaTeks(x)}</span>${full && x.lat != null ? `<button class="cp" data-jadi="${i}" title="Jadikan titik toko">📍 Pakai</button>` : ''}</div>`).join('') || '<div class="muted">Belum ada</div>'}`;
+  const simpan = async (lat, lng) => { try { await rpc('so_titik_toko_simpan', { p_customer: c, p_lat: lat, p_lng: lng }); toast(lat == null ? '↺ Titik kembali otomatis' : '✓ Titik toko ditetapkan'); await muatTk(); rinciTk(c); } catch (e) { toast(e.message, true); } };
+  if (!full) return;
+  $('tkSimpan').onclick = () => { const m = $('tkTitik').value.trim().match(/^\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*[,;]\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?$/); if (!m) return toast('Isi seperti: -2.591600, 140.669000', true); simpan(+m[1], +m[2]); };
+  $('tkOto').onclick = () => simpan(null, null);
+  $('tkDet').querySelectorAll('[data-jadi]').forEach(b => b.onclick = () => { const x = d[+b.dataset.jadi]; simpan(x.lat, x.lng); });
+}
+
+/* ================= 📦 BARANG KOSONG (Full Access + SPVADMIN) ================= */
+// order sales yang batal karena ditandai kosong, digabung per barang + stok sistem. Data & aturan di server: so_barang_kosong
+let KOSONG = [], KS_PILIH = null;
+const ksKey = d => d.br + '|' + d.code;
+// pcs → "2 KRT 3 PCS" sesuai satuan barang
+function qtyTeks(d, pcs) {
+  if (pcs == null) return '';
+  const ib = +d.ib || 1, ik = +d.ik || 1, a = Math.abs(+pcs), b = Math.floor(a / ib + 1e-6), k = d.sk && ib > ik ? Math.floor((a - b * ib) / ik + 1e-6) : 0;
+  return (+pcs < 0 ? '-' : '') + ([b || !k ? rp(b) + ' ' + (d.sb || '') : '', k ? rp(k) + ' ' + d.sk : ''].filter(Boolean).join(' ')).trim();
+}
+const qtyOrder = (d, x) => x.pcs != null ? qtyTeks(d, x.pcs) : [+x.qb ? rp(x.qb) + ' ' + (d.sb || '') : '', +x.qk ? rp(x.qk) + ' ' + (d.sk || '') : ''].filter(Boolean).join(' ');
+// stok saat ditandai dibanding qty order itu: ADA = cukup, SEBAGIAN = ada tapi kurang, KOSONG, null = tidak tercatat
+const ksNilai = x => !x.catat ? null : !(+x.stok > 0) ? 'KOSONG' : x.pcs != null && +x.stok < +x.pcs ? 'SEBAGIAN' : 'ADA';
+const ksAda = d => d.detail.filter(x => ksNilai(x) === 'ADA').length;
+// stok DAF dipisah per lokasi: E = Entrop (gudang A + B + D), A = Abe, S = Sentani. E selalu tampil, A / S hanya kalau ada isi. ABP & KSI cuma 1 angka
+const stokLok = d => { const l = {}; (d.gd || []).forEach(g => { const n = String(g.g).toUpperCase(), k = /SENTANI/.test(n) ? 'S' : /ABE/.test(n) ? 'A' : 'E'; l[k] = (l[k] || 0) + (+g.pcs || 0); }); return l; };
+const stokTeks = d => { if (d.stok == null) return '<span class="muted">tidak ada di data</span>';
+  const w = (v, t) => `<b style="white-space:nowrap;color:var(--${v > 0 ? 'green' : 'muted'})">${t}${esc(qtyTeks(d, v))}</b>`;
+  if (d.br !== 'DAF') return w(+d.stok, '');
+  const l = stokLok(d); return ['E', 'A', 'S'].filter(k => k === 'E' || l[k]).map(k => w(l[k] || 0, k + ' = ')).join(' <span class="muted">|</span> '); };
+const tKs = new Tabulator('#tKsTbl', {
+  height: '100%', layout: 'fitColumns', index: 'key', responsiveLayout: 'hide', placeholder: 'Tidak ada barang kosong',
+  rowFormatter: row => row.getElement().classList.toggle('pilih', KS_PILIH === row.getData().key),
+  footerElement: '<span id="ksTotal"></span>',
+  columns: [
+    { title: 'Barang', field: 'name', minWidth: 190, widthGrow: 2.2, responsive: 0, formatter: c => `${esc(c.getValue())}<br><span class="muted">${esc(c.getRow().getData().code)}</span>` },
+    { title: 'Bagian', field: 'div', minWidth: 130, widthGrow: 1, responsive: 2, formatter: c => { const d = c.getRow().getData(); return `<span class="acc-badge acc-${d.br}">${d.br}</span> ${esc(d.div)}`; } },
+    { title: 'Qty batal', field: 'pcs', minWidth: 105, widthGrow: .9, responsive: 0, hozAlign: 'right', formatter: c => `<b>${esc(qtyOrder(c.getRow().getData(), c.getRow().getData()))}</b>` },
+    { title: 'Diminta', field: 'n', minWidth: 95, widthGrow: .7, responsive: 3, hozAlign: 'right', tooltip: () => 'Berapa kali dipesan salesman tapi batal karena kosong, dari berapa toko', formatter: c => `${c.getValue()} order<br><span class="muted">${c.getRow().getData().toko} toko</span>` },
+    { title: 'Stok sistem', field: 'stok', minWidth: 190, widthGrow: 1.6, responsive: 0, hozAlign: 'right', sorter: 'number', tooltip: () => 'E = Entrop (gudang A + B + D) · A = Abe · S = Sentani',
+      formatter: c => { c.getElement().style.whiteSpace = 'normal'; return stokTeks(c.getRow().getData()); } },
+    { title: 'Admin benar?', field: 'ada', minWidth: 135, widthGrow: 1, responsive: 0, tooltip: () => 'Stok sistem saat admin menandai kosong (DAF = gudang Entrop saja), dibanding qty order',
+      formatter: c => { const n = {}; c.getRow().getData().detail.forEach(x => { const k = ksNilai(x); n[k] = (n[k] || 0) + 1; });
+        return [n.ADA && `<span class="st st-TOLAK">⚠ stok ada ${n.ADA}×</span>`, n.SEBAGIAN && `<span class="st st-BARU">stok kurang ${n.SEBAGIAN}×</span>`, n.KOSONG && `<span class="muted">✓ memang kosong ${n.KOSONG}×</span>`, n.null && `<span class="muted">tidak tercatat ${n.null}×</span>`].filter(Boolean).join('<br>'); } },
+  ],
+});
+tKs.on('rowClick', (e, row) => rinciKs(row.getData().key));
+tKs.on('dataFiltered', () => setTimeout(() => { const r = tKs.getData('active'); $('ksTotal').textContent = `${r.length} barang`; }));
+function saringKs() {
+  const cab = segVal('fKsCab'), ada = segVal('fKsAda') === 'ADA', q = $('qKs').value.trim().toLowerCase();
+  tKs.setFilter(d => (!cab || d.br === cab) && (!ada || d.ada) && (!q || [d.name, d.code, d.div, ...d.detail.flatMap(x => [x.toko, x.nama])].join(' ').toLowerCase().includes(q)));
+}
+seg('fKsCab', saringKs); seg('fKsAda', saringKs); $('qKs').oninput = saringKs; $('ksHari').onchange = muatKs; $('ksMuat').onclick = muatKs;
+async function muatKs() {
+  $('ksMuat').disabled = true;
+  try {
+    KOSONG = (await rpc('so_barang_kosong', { p_hari: +$('ksHari').value })).map(d => ({ ...d, key: ksKey(d), ada: ksAda(d) })).sort((a, b) => b.ada - a.ada || b.n - a.n || a.name.localeCompare(b.name));
+    await tKs.replaceData(KOSONG); saringKs();
+    $('nKsAda').textContent = '(' + KOSONG.filter(d => d.ada).length + ')';
+    const t = KOSONG.map(d => d.stok_tgl || '').sort().pop();
+    $('ksInfo').textContent = t ? 'stok sistem per ' + tgl(t) + (t.length > 10 ? ' ' + jam(t) : '') : '';
+    rinciKs(KS_PILIH);
+  } catch (e) { toast(/so_barang_kosong/.test(e.message) ? 'Run sql/sales_barang_kosong.sql di Supabase dulu' : e.message, true); }
+  $('ksMuat').disabled = false;
+}
+function rinciKs(key) {
+  const d = KOSONG.find(x => x.key === key), lama = KS_PILIH; KS_PILIH = d ? key : null;
+  [lama, KS_PILIH].forEach(k => { const r = k && tKs.getRow(k); if (r) r.reformat(); });
+  if (!d) { $('ksDet').innerHTML = '<div class="muted">Klik barang untuk lihat order & stok per gudang.</div>'; return; }
+  const SAAT = { ADA: x => `<span class="st st-TOLAK">⚠ stok ada: ${esc(qtyTeks(d, x.stok))}</span>`, SEBAGIAN: x => `<span class="st st-BARU">stok kurang: ${esc(qtyTeks(d, x.stok))}</span>`, KOSONG: () => '<span class="muted">✓ memang kosong</span>' };
+  $('ksDet').innerHTML = `<h3>${esc(d.name)}</h3><div class="muted">${esc(d.code)} · ${d.br} ${esc(d.div)}</div>
+    <div class="lbl">Stok sistem</div><div style="font-size:15px">${stokTeks(d)}</div>
+    <div class="muted">${(d.gd || []).filter(g => +g.pcs).map(g => `Gudang ${esc(g.g)}: ${esc(qtyTeks(d, g.pcs))}`).join('<br>')}</div>
+    <div class="lbl">Order batal karena kosong (${d.n})</div>`
+    + d.detail.map(x => `<div class="item"><span>${esc(x.toko)}<br><span class="muted">${tgl(x.at)} · ${esc(x.nama)} · #${x.id}<br>ditandai ${esc(x.oleh || '—')}${x.ditandai ? ' ' + tgl(x.ditandai) + ' ' + jam(x.ditandai) : ''}</span></span>
+      <span style="text-align:right"><b>${esc(qtyOrder(d, x))}</b><br>${(SAAT[ksNilai(x)] || (() => '<span class="muted">stok saat itu tidak tercatat</span>'))(x)}</span></div>`).join('');
 }
 
 /* ================= INSENTIF (Full Access) ================= */
@@ -688,7 +1240,7 @@ function aturIns() {
 async function excelIns() {
   if (!INS) return;
   try {
-    if (!window.XLSX) await new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; x.onload = ok; x.onerror = () => no(new Error('Gagal memuat pembuat Excel')); document.head.appendChild(x); });
+    await muatXlsx();
     const K = ['omset', 'oa', 'fokus', 'piutang'], b = $('inBulan').value;
     const aoa = [['Salesman', 'Grup CP', 'Omset bersih', 'Target', 'Omset %', 'Omset Rp', 'Toko aktif %', 'Toko aktif Rp', 'Fokus %', 'Fokus Rp', 'Piutang telat %', 'Piutang Rp', 'Bonus #1 Rp', 'TOTAL', 'Status']];
     INS.rows.filter(d => d.hasil).forEach(d => { const h = d.hasil;
@@ -713,7 +1265,7 @@ tAkun.on('rowClick', (e, row) => formAkun(row.getData()));
 $('akBaru').onclick = () => formAkun({ nama: '', pin: '', aktif: true, kode: [] });
 $('qAkun').oninput = () => { const q = $('qAkun').value.toLowerCase(); tAkun.setFilter(d => !q || (d.nama + ' ' + d.kode.map(k => k.salesman).join(' ')).toLowerCase().includes(q)); };
 async function muatAkun() {
-  try { AK = await rpc('so_akun_list'); tAkun.replaceData(AK.akun); } catch (e) { toast(e.message, true); }
+  try { AK = await rpc('so_akun_list'); AK.akun = AK.akun.filter(a => !/^PO#/.test(a.pin)); tAkun.replaceData(AK.akun); } catch (e) { toast(e.message, true); }
 }
 // semua kode di faktur (180 hari, semua cabang) yang memuat nama orang ini sebagai kata utuh + tebakan divisinya
 function kodeMilik(nama) {
