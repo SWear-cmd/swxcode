@@ -619,17 +619,34 @@ const muatPdf = () => pdfSiap || (pdfSiap = new Promise((ok, no) => { const s = 
   s.src = u + 'pdf.min.js'; s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = u + 'pdf.worker.min.js'; ok(); }; s.onerror = () => { pdfSiap = null; no(new Error('Gagal memuat pembaca PDF, cek internet')); }; document.head.appendChild(s); }));
 // tulisan 1 halaman PDF + posisinya; cari = tulisan pertama yang cocok, kanan = isi di sebelah kanan sebuah label
 async function tulisanPdf(doc, n) {
-  const t = (await (await doc.getPage(n)).getTextContent()).items.map(i => ({ s: i.str.trim(), x: i.transform[4], r: i.transform[4] + i.width, y: i.transform[5] })).filter(i => i.s);
+  const hal = await doc.getPage(n);
+  let t = (await hal.getTextContent()).items.map(i => ({ s: i.str.trim(), x: i.transform[4], r: i.transform[4] + i.width, y: i.transform[5] })).filter(i => i.s);
+  if (t.length < 5) { doc._scan = doc._scan || {}; t = doc._scan[n] = doc._scan[n] || await tulisanScan(hal); }   // hasil scan / foto (CamScanner): tidak ada tulisan, hanya gambar
   const cari = re => t.find(i => re.test(i.s));
   const kanan = (re, pola) => { const k = cari(re); if (!k) return ''; const c = t.filter(i => i !== k && i.x > k.x && i.x < k.x + 220 && Math.abs(i.y - k.y) < 8 && pola.test(i.s)).sort((a, b) => Math.abs(a.y - k.y) - Math.abs(b.y - k.y) || a.x - b.x)[0]; return c ? c.s : ''; };
   return { t, cari, kanan };
 }
+// PDF hasil scan: gambar halaman dibaca di browser ini juga (tesseract.js, gambar tidak dikirim ke mana pun), hasilnya disamakan bentuknya dengan tulisan PDF biasa
+let scanSiap = null;
+const muatScan = () => scanSiap || (scanSiap = (async () => {
+  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const w = await Tesseract.createWorker('eng'); await w.setParameters({ tessedit_pageseg_mode: '11' }); return w;   // 11 = tulisan tersebar (tabel)
+})().catch(() => { scanSiap = null; throw new Error('Gagal memuat pembaca hasil scan, cek internet'); }));
+async function tulisanScan(hal) {
+  const w = await muatScan(), v1 = hal.getViewport({ scale: 1 }), sk = 2400 / v1.width, vp = hal.getViewport({ scale: sk }), c = document.createElement('canvas');
+  c.width = vp.width; c.height = vp.height; await hal.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  const { data } = await w.recognize(c, { rotateAuto: true }); c.width = 0;
+  const kata = data.words.filter(k => /[A-Za-z0-9]/.test(k.text)).map(k => ({ s: k.text.trim().replace(/([A-Z])[!|](?=[A-Z]|$)/g, '$1I'), x: k.bbox.x0 / sk, r: k.bbox.x1 / sk, y: v1.height - (k.baseline?.y0 ?? k.bbox.y1) / sk })).sort((a, b) => a.x - b.x);
+  const hasil = [];                                 // kata yang berdempetan di baris yang sama = 1 tulisan ("KOOL FEVER BAYI"), jarak lebar = kolom lain
+  kata.forEach(k => { const h = hasil.find(i => Math.abs(i.y - k.y) < 3 && k.x - i.r > -2 && k.x - i.r < 4.5); if (h) { h.s += ' ' + k.s; h.r = k.r; } else hasil.push(k); });
+  return hasil;
+}
 async function bacaPdf(buf) {
   await muatPdf();
   const doc = await pdfjsLib.getDocument({ data: buf }).promise, hal1 = await tulisanPdf(doc, 1), { cari } = hal1;
-  if (cari(/FORMULIR PESANAN PEMBELIAN/)) return bacaAlfamidi(doc);
-  if (kepalaSaga(hal1).some(x => /\bSAGA\b/i.test(x))) return bacaSaga(doc);
-  throw new Error('Bukan PO Alfamidi / Saga');
+  if (cari(/FORMULIR PESANAN PEMBELIAN/)) { if (doc._scan) throw new Error('PO Alfamidi hasil scan tidak bisa dibaca, pakai PDF aslinya'); return bacaAlfamidi(doc); }   // PLU Alfamidi tidak punya angka kontrol, salah baca tidak ketahuan
+  if (kepalaSaga(hal1).some(x => /\bSAGA\b/i.test(x))) { const h = await bacaSaga(doc); if (doc._scan) h.forEach(p => p.scan = true); return h; }
+  throw new Error(doc._scan ? 'Hasil scan tidak terbaca sebagai PO Saga' : 'Bukan PO Alfamidi / Saga');
 }
 async function bacaAlfamidi(doc) {                // tabel dibaca dari posisi tulisan: tiap barang = 2 baris, patokan kolom = judul tabel
   const hasil = [];
@@ -666,6 +683,7 @@ async function bacaAlfamidi(doc) {                // tabel dibaca dari posisi tu
 // supaya 2 toko dengan nama sama tapi alamat beda tidak tertukar
 const kepalaSaga = ({ t, cari }) => { const n = cari(/^No\.Nota:/), po = cari(/^Purchase Order/); return n && po ? t.filter(i => i.y > n.y + 5 && i.r < po.x).sort((a, b) => b.y - a.y).map(i => i.s) : []; };
 const tokoSaga = h => h.slice(0, 2).join(' · ').replace(/\s+/g, ' ');
+const barcodeSah = k => k.length !== 13 || [...k].reduce((a, c, i) => a + c * (i % 2 ? 3 : 1), 0) % 10 === 0;   // angka kontrol EAN-13
 async function bacaSaga(doc) {                     // 2 bentuk: Qty "1.00 CRT" (tanpa isi karton) atau "5.00 CRT @72"; patokan baris = nomor urut
   const hasil = [], num = /^[\d,]+(\.\d+)?%?$/;
   for (let n = 1; n <= doc.numPages; n++) {
@@ -687,6 +705,7 @@ async function bacaSaga(doc) {                     // 2 bentuk: Qty "1.00 CRT" (
       if (!q || !jml) throw new Error(`PO ${no}: barang no ${u.s} tidak terbaca`);
       // kunci barang = barcode + satuan (di PO satuannya kadang terpotong: "...099L" / turun ke baris bawah); nama bisa lanjut di baris bawah
       const plu = q[4] + q[2], nama = [q[5], ...isi.filter(i => i.y < u.y - 4 && i.y > batasB && i.x > kode.x + 30 && i.x < hrg.x).sort((a, b) => b.y - a.y || a.x - b.x).map(i => i.s)].join(' ').replace(/\s+/g, ' ');
+      if (doc._scan && !barcodeSah(q[4])) throw new Error(`PO ${no}: barcode ${nama} tidak terbaca jelas, scan ulang`);
       let nilai = angka(hrg.s) * angka(q[1]), potong = 0;
       b1.filter(i => num.test(i.s) && i.x > hrg.r && i.r < jml.x).forEach(i => { const v = angka(i.s.replace('%', '')); if (/%/.test(i.s) || t.some(k => k.s === 'Disc%' && Math.abs(k.y - kNo.y) < 4 && Math.abs(k.r - i.r) < 12)) nilai *= 1 - v / 100; else potong += v; });
       const pas = v => dekat(angka(jml.s), v, Math.max(5, v * .0005)), qty = angka(q[1]);
@@ -717,12 +736,12 @@ $('poFile').onchange = async () => {
   const files = [...$('poFile').files]; $('poFile').value = '';
   $('btnPo').disabled = $('poTambah').disabled = true;
   for (const f of files) {
-    let daftar;
-    try { daftar = await bacaPo(f); } catch (e) { PO.push({ k: ++poNo, st: 'GAGAL', file: f.name, galat: e.message }); gambarPo(); continue; }
+    let daftar; const baca = { k: ++poNo, st: 'BACA', file: f.name }, beres = () => { PO = PO.filter(p => p !== baca); }; PO.push(baca); gambarPo();
+    try { daftar = await bacaPo(f); beres(); } catch (e) { beres(); PO.push({ k: ++poNo, st: 'GAGAL', file: f.name, galat: e.message }); gambarPo(); continue; }
     for (const d of daftar) {
-      if (PO.some(p => p.d && p.d.jar === d.jar && p.d.no_po === d.no_po && p.d.tujuan === d.tujuan)) continue;     // file yang sama dipilih 2x
+      if (PO.some(p => p.d && p.d.jar === d.jar && p.d.no_po === d.no_po && p.d.tujuan === d.tujuan)) { gambarPo(); continue; }     // file yang sama dipilih 2x
       const p = { k: ++poNo, st: 'CEK', file: f.name, d }; PO.push(p); gambarPo();
-      await cekPo(p); if (p.st === 'ISI' && p.h.otomatis) await simpanPo(p);              // semua sudah pernah dicocokkan → langsung jadi order
+      await cekPo(p); if (p.st === 'ISI' && p.h.otomatis && !d.scan) await simpanPo(p);              // semua sudah pernah dicocokkan → langsung jadi order
     }
   }
   $('btnPo').disabled = $('poTambah').disabled = false;
@@ -818,6 +837,7 @@ function gambarPo() {
   wadah.innerHTML = PO.length ? '' : '<div class="muted" style="padding:40px;text-align:center;font-size:15px">Pilih file PO: Indomaret (.TXT), Alfamidi atau Saga (.PDF)<br>Boleh banyak sekaligus</div>';
   PO.forEach(p => {
     const c = document.createElement('div'), d = p.d, h = p.h; c.className = 'pocard' + (p.st === 'JADI' ? ' ok' : p.st === 'GAGAL' ? ' gagal' : ''); wadah.appendChild(c);
+    if (p.st === 'BACA') { c.className = 'pocard'; c.innerHTML = `⏳ Membaca <span class="muted">${esc(p.file)}</span>`; return; }
     if (!d) { c.innerHTML = `<span class="st st-TOLAK">✗ ${esc(p.galat)}</span> <span class="muted">${esc(p.file)}</span>`; return; }
     const kepala = `<b style="font-size:15px">${esc(d.jar)} · ${esc(d.no_po)}</b>${h?.br ? ` <span class="acc-badge acc-${h.br}">${h.br}</span>` : ''} <span class="muted">${esc(d.tujuan)} · ${d.items.length} barang</span>
       ${d.batas ? `<span class="${h?.lewat ? 'st st-TOLAK' : 'muted'}">${h?.lewat ? '⚠ lewat tanggal' : 's/d'} ${tgl(d.batas)}</span>` : ''}<span style="flex:1"></span>`;
@@ -827,6 +847,7 @@ function gambarPo() {
     }
     const pil = PO_PIL[h.br] || { barang: [], toko: [], sales: [] }, sales = h.br ? barisSales(p, pil) : [];
     c.innerHTML = `<div class="pohead">${kepala}<b>Rp ${rp(h.total)}</b><button class="btn teal" data-buat ${h.siap && !p.sibuk ? '' : 'disabled'}>${p.sibuk ? '⏳' : '✓ Buat order'}</button></div>${galat}
+      ${d.scan ? `<div class="pobar"><span class="st st-BARU">📷 Hasil scan</span>Cocokkan dengan kertas · No PO <input class="f" data-nopo inputmode="numeric" value="${esc(d.no_po)}" style="width:110px"> · Tgl kirim <b>${d.batas ? tgl(d.batas) : '⚠ tidak terbaca'}</b></div>` : ''}
       ${h.br ? `<div class="pobar"><span>🏪 Toko NexDist</span><div data-toko></div></div>
         ${sales.map((s, i) => `<div class="pobar"><span>👤 ${esc(s.div || 'Salesman')}</span><div data-sales="${i}"></div>${s.lama ? '' : `<span class="muted" title="Diambil dari faktur terakhir toko ini">${s.saran && s.saran === s.salesman ? '💡 cek dulu' : ''}</span>`}</div>`).join('')}
         <table class="pot"><tr><th style="width:29%">Barang di PO</th><th style="width:90px">Qty PO</th><th>Barang NexDist</th><th style="width:150px" title="Isi 1 karton PO dalam satuan terkecil NexDist">Isi karton</th><th style="width:120px">Jadi order</th></tr>
@@ -838,6 +859,7 @@ function gambarPo() {
       : `<div class="pobar"><span>Cabang</span>${esc(d.supplier)} → ${['KSI', 'ABP', 'DAF'].map(b => `<button class="btn" data-cab="${b}">${b}</button>`).join('')}</div>`}`;
     c.querySelectorAll('[data-cab]').forEach(b => b.onclick = () => { d.br = b.dataset.cab; cekPo(p); });
     c.querySelector('[data-buat]').onclick = () => { if (!h.lewat || confirm(`PO ${d.no_po} sudah lewat tanggal ${tgl(d.batas)}. Tetap buat order?`)) simpanPo(p); };
+    const np = c.querySelector('[data-nopo]'); if (np) np.onchange = () => { const v = np.value.trim().toUpperCase(); if (!v) { np.value = d.no_po; return toast('No PO harus diisi', true); } d.no_po = v; cekPo(p); };
     if (!h.br) return;
     pasangPil(c.querySelector('[data-toko]'), { nilai: h.customer, list: pil.toko.map(v => ({ v, n: v })), teks: { INDOMARET: 'INDOMARET INDOMARCO PRISMATAMA', ALFAMIDI: 'ALFAMIDI ALFA MIDI UTAMA' }[d.jar] || d.tujuan.split(' · ')[0] + ' ' + d.tujuan, pilih: v => { d.customer = v; cekPo(p); } });
     c.querySelectorAll('[data-sales]').forEach(el => { const s = sales[+el.dataset.sales];
