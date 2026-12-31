@@ -645,7 +645,7 @@ async function bacaPdf(buf) {
   await muatPdf();
   const doc = await pdfjsLib.getDocument({ data: buf }).promise, hal1 = await tulisanPdf(doc, 1), { cari } = hal1;
   if (cari(/FORMULIR PESANAN PEMBELIAN/)) { if (doc._scan) throw new Error('PO Alfamidi hasil scan tidak bisa dibaca, pakai PDF aslinya'); return bacaAlfamidi(doc); }   // PLU Alfamidi tidak punya angka kontrol, salah baca tidak ketahuan
-  if (kepalaSaga(hal1).some(x => /\bSAGA\b/i.test(x))) { const h = await bacaSaga(doc); if (doc._scan) h.forEach(p => p.scan = true); return h; }
+  if (kepalaSaga(hal1).some(x => /\bSAGA\b|\bMALEOSAN\s+RETAIL\b/i.test(x))) { const h = await bacaSaga(doc); if (doc._scan) h.forEach(p => p.scan = true); return h; }
   throw new Error(doc._scan ? 'Hasil scan tidak terbaca sebagai PO Saga' : 'Bukan PO Alfamidi / Saga');
 }
 async function bacaAlfamidi(doc) {                // tabel dibaca dari posisi tulisan: tiap barang = 2 baris, patokan kolom = judul tabel
@@ -861,7 +861,7 @@ function gambarPo() {
     c.querySelector('[data-buat]').onclick = () => { if (!h.lewat || confirm(`PO ${d.no_po} sudah lewat tanggal ${tgl(d.batas)}. Tetap buat order?`)) simpanPo(p); };
     const np = c.querySelector('[data-nopo]'); if (np) np.onchange = () => { const v = np.value.trim().toUpperCase(); if (!v) { np.value = d.no_po; return toast('No PO harus diisi', true); } d.no_po = v; cekPo(p); };
     if (!h.br) return;
-    pasangPil(c.querySelector('[data-toko]'), { nilai: h.customer, list: pil.toko.map(v => ({ v, n: v })), teks: { INDOMARET: 'INDOMARET INDOMARCO PRISMATAMA', ALFAMIDI: 'ALFAMIDI ALFA MIDI UTAMA' }[d.jar] || d.tujuan.split(' · ')[0] + ' ' + d.tujuan, pilih: v => { d.customer = v; cekPo(p); } });
+    pasangPil(c.querySelector('[data-toko]'), { nilai: h.customer, list: pil.toko.map(v => ({ v, n: v })), teks: { INDOMARET: 'INDOMARET INDOMARCO PRISMATAMA', ALFAMIDI: 'ALFAMIDI ALFA MIDI UTAMA' }[d.jar] || 'SAGA ' + d.tujuan.split(' · ')[0] + ' ' + d.tujuan, pilih: v => { d.customer = v; cekPo(p); } });
     c.querySelectorAll('[data-sales]').forEach(el => { const s = sales[+el.dataset.sales];
       if (!s.div) { el.className = 'pil'; el.innerHTML = '<input class="f" disabled placeholder="Pilih barang dulu">'; return; }
       pasangPil(el, { nilai: s.salesman, list: pil.sales.map(v => ({ v, n: v })), teks: s.div, pilih: v => { d.sales = [...(d.sales || []).filter(x => x.div !== s.div), { div: s.div, salesman: v }]; cekPo(p); } }); });
